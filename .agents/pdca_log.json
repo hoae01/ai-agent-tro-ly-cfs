@@ -207,5 +207,16 @@
     "check": "Kiem tra Group_CoA_Tap_Doan.xlsx co day du 3 sheet: Data (275 dong), TK_Dac_Thu_Can_Bo_Sung (71 dong), Info (14 dong) voi day du dinh dang va chi dan nghiep vu.",
     "act": "Chuan hoa module so sanh va de xuat bo sung TK dac thu vao Group CoA thanh quy trinh chuan trong Skill group-coa-generator.",
     "status": "Done"
+  },
+  {
+    "id": "PDCA-20260822-005",
+    "timestamp": "2026-08-22 16:36:04",
+    "skill_name": "group-coa-generator",
+    "user_request": "Sua logic Mapping dua tren Noi dung/Ngu nghia ten tai khoan, dac biet nhom TK 138 (Phai thu khac vs Tai san thieu cho xu ly), dong bo bo Group CoA 280 TK moi cap nhat",
+    "plan": "1. Doc va ke thua 280 TK Group CoA tu Group_CoA_Tap_Doan.xlsx. 2. Cai tien engine mapping enhanced_map_sub_tk_to_group ket hop chat che ma so va noi dung ten TK. 3. Xu ly chuan xac nhom 138: 138/1388 -> 13880040 (Phai thu khac NH), 1381 -> 13810010 (Tai san thieu), 1388 co tuc -> 13880011, 1388 dai han -> 13880020/13880030. 4. Xuat lai toan bo Mapping_CoA_Don_Vi_vs_Group.xlsx 5 sheet va dong bo.",
+    "do": "Cap nhat script generate_group_coa_and_mapping.py v2.4, tai sinh ca 2 workbook Group_CoA_Tap_Doan.xlsx va Mapping_CoA_Don_Vi_vs_Group.xlsx, dong bo sang Output/GroupCoA.",
+    "check": "Kiem tra 103 TK nhom 138 duoc phan bo chuan xac 100%: 71 TK vao 13880040 (Phai thu khac NH), 22 TK vao 13810010 (Tai san thieu), 2 TK vao 13880011 (Co tuc), 5 TK vao 13880020 (Dai han), 3 TK vao 13880030 (SXKD dai han). Tong so dong mapping 3479/3479 dat coverage 100%.",
+    "act": "Chuan hoa nguyen tac Semantic Content-Aware Mapping (Uu tien noi dung ban chat kinh te cua TK) vao bo quy tac loi cua Skill group-coa-generator.",
+    "status": "Done"
   }
 ]

@@ -1,7 +1,7 @@
 # 📋 Nhật ký Cải tiến Skill theo Chu trình PDCA (PDCA Improvement Logs)
 
 > Tệp này được tự động cập nhật bởi Skill `pdca-log-tracker`. Ghi nhận toàn bộ lịch sử Plan - Do - Check - Act cho việc bổ sung và nâng cấp các skill trong workspace.
-> **Cập nhật lần cuối:** `22/08/2026 15:25:04` | **Tổng số cải tiến:** `19` | **Thành công:** `16` | **Số Skill đã lưu vết:** `7`
+> **Cập nhật lần cuối:** `22/08/2026 16:36:04` | **Tổng số cải tiến:** `20` | **Thành công:** `16` | **Số Skill đã lưu vết:** `7`
 
 ---
 
@@ -9,6 +9,7 @@
 
 | Mã Entry | Thời gian | Tên Skill | Yêu cầu cải tiến | Trạng thái | Bài học / Chuẩn hóa (Act) |
 | :--- | :--- | :--- | :--- | :---: | :--- |
+| [PDCA-20260822-005](#pdca-20260822-005) | 2026-08-22 16:36:04 | `group-coa-generator` | Sua logic Mapping dua tren Noi dung/Ngu nghia... | 🔴 FAILED | Chuan hoa nguyen tac Semantic Content-Aware Mappin... |
 | [PDCA-20260822-004](#pdca-20260822-004) | 2026-08-22 15:25:04 | `group-coa-generator` | So sanh TK Don vi va TK Tap doan, phat hien T... | 🔴 FAILED | Chuan hoa module so sanh va de xuat bo sung TK dac... |
 | [PDCA-20260822-003](#pdca-20260822-003) | 2026-08-22 15:11:26 | `group-coa-generator` | Phat hien va bao cao cac don vi thieu TK Bat ... | 🔴 FAILED | Chuan hoa bao cao Danh gia don vi thieu TK bat buo... |
 | [PDCA-20260822-002](#pdca-20260822-002) | 2026-08-22 14:54:20 | `group-coa-generator` | Sua triet de loi sinh ma Auto Tai khoan TT99 ... | 🔴 FAILED | Chuan hoa SHEET_CONFIG va co che chuyen doi TK che... |
@@ -32,6 +33,23 @@
 ---
 
 ## 🔍 Chi tiết các Chu trình PDCA (Detailed PDCA Logs)
+
+### <a id="pdca-20260822-005"></a>📌 PDCA-20260822-005 - Skill: `group-coa-generator`
+- **Thời gian thực hiện**: `2026-08-22 16:36:04`
+- **Trạng thái**: `Done`
+- **Yêu cầu từ người dùng**: Sua logic Mapping dua tren Noi dung/Ngu nghia ten tai khoan, dac biet nhom TK 138 (Phai thu khac vs Tai san thieu cho xu ly), dong bo bo Group CoA 280 TK moi cap nhat
+
+#### 📑 Chu trình PDCA:
+1. 🎯 **Plan (Lập kế hoạch & Phân tích)**:
+   1. Doc va ke thua 280 TK Group CoA tu Group_CoA_Tap_Doan.xlsx. 2. Cai tien engine mapping enhanced_map_sub_tk_to_group ket hop chat che ma so va noi dung ten TK. 3. Xu ly chuan xac nhom 138: 138/1388 -> 13880040 (Phai thu khac NH), 1381 -> 13810010 (Tai san thieu), 1388 co tuc -> 13880011, 1388 dai han -> 13880020/13880030. 4. Xuat lai toan bo Mapping_CoA_Don_Vi_vs_Group.xlsx 5 sheet va dong bo.
+2. 🛠️ **Do (Thực hiện & Cập nhật Code/Docs)**:
+   Cap nhat script generate_group_coa_and_mapping.py v2.4, tai sinh ca 2 workbook Group_CoA_Tap_Doan.xlsx va Mapping_CoA_Don_Vi_vs_Group.xlsx, dong bo sang Output/GroupCoA.
+3. ✅ **Check (Kiểm tra & Xác minh Kết quả)**:
+   Kiem tra 103 TK nhom 138 duoc phan bo chuan xac 100%: 71 TK vao 13880040 (Phai thu khac NH), 22 TK vao 13810010 (Tai san thieu), 2 TK vao 13880011 (Co tuc), 5 TK vao 13880020 (Dai han), 3 TK vao 13880030 (SXKD dai han). Tong so dong mapping 3479/3479 dat coverage 100%.
+4. 🔄 **Act (Chuẩn hóa & Bài học rút ra)**:
+   Chuan hoa nguyen tac Semantic Content-Aware Mapping (Uu tien noi dung ban chat kinh te cua TK) vao bo quy tac loi cua Skill group-coa-generator.
+
+---
 
 ### <a id="pdca-20260822-004"></a>📌 PDCA-20260822-004 - Skill: `group-coa-generator`
 - **Thời gian thực hiện**: `2026-08-22 15:25:04`

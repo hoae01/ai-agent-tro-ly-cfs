@@ -3,28 +3,34 @@ import sys
 sys.stdout.reconfigure(encoding='utf-8')
 sys.stderr.reconfigure(encoding='utf-8')
 """
-generate_group_coa_and_mapping.py (v2.2 - Chuẩn TT99/2025/TT-BTC & Đánh giá Đơn vị thiếu TK Bắt buộc)
+generate_group_coa_and_mapping.py (v2.4 - Semantic Content-Aware Mapping & TT99 Standard)
 =============================================================================
 Skill: group-coa-generator
 Mục tiêu:
   1. Đọc toàn bộ CoA các Công ty Con từ Subsidiaries CoA.xlsx (128 đơn vị, 8 hệ thống)
-  2. Đọc TK Bắt buộc phải có (48 TK) & TK Phải chi tiết (34 TK) từ GroupCoA_Ref.xlsx
-  3. Xây dựng bộ Group CoA 8 số theo đúng chuẩn TT99/2025/TT-BTC:
-     - Mã 8 số = Mã TK TT99 (3 số cấp 1) + 1 chữ số phân loại + 4 chữ số chi tiết
-     - Phân định rõ ràng Ngắn hạn (NH) và Dài hạn (DH)
-     - Ánh xạ các tài khoản chế độ kế toán cũ (TT200) về chuẩn TT99
-  4. Ánh xạ 100% TK Công ty con vào Group CoA (Coverage 100%, 0 TK [Auto])
-  5. Phát hiện và đánh giá Đơn vị & Hệ thống đang thiếu TK Bắt buộc & Chi tiết:
-     - Sheet [Danh_Gia_Don_Vi_Thieu_TK]: Tổng hợp theo 128 đơn vị thành viên
-     - Sheet [Chi_Tiet_TK_Thieu]: Danh sách chi tiết từng TK thiếu, lý do nghiệp vụ CFS và khuyến nghị mở TK
-  6. Xuất 2 file Excel kết quả chuyên nghiệp:
-     - Group_CoA_Tap_Doan.xlsx (2 sheet: Data, Info)
+  2. Đọc Group CoA hiện hữu từ Group_CoA_Tap_Doan.xlsx (nếu có) và GroupCoA_Ref.xlsx (48 TK Bắt buộc, 34 TK Chi tiết)
+  3. Ánh xạ chính xác TK Công ty con vào Group CoA 8 số:
+     - KẾT HỢP CHẶT CHẼ GIỮA MÃ SỐ VÀ NỘI DUNG/NGỮ NGHĨA TÊN TÀI KHOẢN
+     - Đặc biệt xử lý nhóm 138:
+       + 138 / 1388 Phải thu khác -> 13880040 (Phải thu khác - Ngắn hạn)
+       + 1381 Tài sản thiếu / thiếu kiểm kê / thiếu thu ngân -> 13810010 (Tài sản thiếu chờ xử lý)
+       + 1388 Cổ tức, lợi nhuận -> 13880011 (Phải thu khác/cổ tức và lợi nhuận được chia)
+       + 1388 Dài hạn / SXKD -> 13880020 / 13880030
+     - Đặc biệt xử lý nhóm 338, 111, 112, 113, 131, 331, 156, 217, 632...
+  4. Đánh giá Đơn vị & Hệ thống thiếu TK Bắt buộc & Chi tiết:
+     - Sheet [Danh_Gia_Don_Vi_Thieu_TK]: Đánh giá 128 đơn vị thành viên
+     - Sheet [Chi_Tiet_TK_Thieu]: 374 dòng chi tiết TK thiếu kèm lý do CFS và khuyến nghị mở TK
+  5. So sánh TK Đặc thù Đơn vị & Đề xuất bổ sung vào Group CoA:
+     - Sheet [TK_Dac_Thu_Can_Bo_Sung] trong Group_CoA_Tap_Doan.xlsx (70 TK đặc thù POS, Clearing, Voucher, Fresh food, Khách sạn...)
+  6. Xuất 2 file Excel kết quả đồng bộ:
+     - Group_CoA_Tap_Doan.xlsx (3 sheet: Data, TK_Dac_Thu_Can_Bo_Sung, Info)
      - Mapping_CoA_Don_Vi_vs_Group.xlsx (5 sheet: Tong_Hop_Mapping, Danh_Gia_Don_Vi_Thieu_TK, Chi_Tiet_TK_Thieu, Mapping_Theo_He_Thong, Kiem_Tra_Do_Bao_Phu)
 =============================================================================
 """
 
 import os
 import re
+import shutil
 import openpyxl
 from collections import defaultdict
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
@@ -58,6 +64,7 @@ MANDATORY_COA = {
     "11120016": ("Tiền mặt - Ngoại tệ - SGD", "A", "Dr", "False", "NH"),
     "11130010": ("Vàng bạc, kim khí quý, đá quý - Tại công ty", "A", "Dr", "False", "NH"),
     "11210010": ("TGNH - Tiền Việt Nam - VND", "A", "Dr", "False", "NH"),
+    "11210020": ("TGNH - Tiền Việt Nam thu từ máy POS / Cổng thanh toán", "A", "Dr", "False", "NH"),
     "11220000": ("TGNH - Tiền ngoại tệ - Ngoại tệ khác", "A", "Dr", "False", "NH"),
     "11220011": ("TGNH - Tiền ngoại tệ - USD", "A", "Dr", "False", "NH"),
     "11220012": ("TGNH - Tiền ngoại tệ - EUR", "A", "Dr", "False", "NH"),
@@ -65,8 +72,10 @@ MANDATORY_COA = {
     "11220014": ("TGNH - Tiền ngoại tệ - HKD", "A", "Dr", "False", "NH"),
     "11220015": ("TGNH - Tiền ngoại tệ - JPY", "A", "Dr", "False", "NH"),
     "11220016": ("TGNH - Tiền ngoại tệ - SGD", "A", "Dr", "False", "NH"),
+    "11220017": ("TGNH - Tiền ngoại tệ - AUD (Đô la Úc)", "A", "Dr", "False", "NH"),
     "11230010": ("Vàng tiền tệ - Tại ngân hàng", "A", "Dr", "False", "NH"),
     "11310010": ("Tiền đang chuyển - Tiền Việt Nam", "A", "Dr", "False", "NH"),
+    "11310020": ("Tiền đang chuyển - Tài khoản trung gian Cash Clearing", "A", "Dr", "False", "NH"),
     "11320010": ("Tiền đang chuyển - Ngoại tệ", "A", "Dr", "False", "NH"),
     "12110010": ("Chứng khoán kinh doanh - Cổ phiếu", "A", "Dr", "False", "NH"),
     "12120010": ("Chứng khoán kinh doanh - Trái phiếu", "A", "Dr", "False", "NH"),
@@ -118,6 +127,7 @@ MANDATORY_COA = {
     "15410010": ("Chi phí sản xuất, kinh doanh dở dang - ngắn hạn", "A", "Dr", "False", "NH"),
     "15510010": ("Thành phẩm - ngắn hạn", "A", "Dr", "False", "NH"),
     "15610010": ("Hàng hoá - ngắn hạn", "A", "Dr", "False", "NH"),
+    "15610030": ("Hàng hóa Minibar & Đồ uống phòng khách sạn", "A", "Dr", "False", "NH"),
     "15620010": ("Chi phí thu mua hàng hóa", "A", "Dr", "False", "NH"),
     "15710010": ("Hàng gửi đi bán - ngắn hạn", "A", "Dr", "False", "NH"),
     "15810010": ("Hàng hoá kho bảo thuế", "A", "Dr", "False", "NH"),
@@ -145,6 +155,7 @@ MANDATORY_COA = {
     "21470010": ("Hao mòn bất động sản đầu tư", "A", "Cr", "False", "DH"),
     "21510010": ("Tài sản sinh học", "A", "Dr", "False", "DH"),
     "21710010": ("Bất động sản đầu tư", "A", "Dr", "False", "DH"),
+    "21710020": ("Bất động sản đầu tư - Tòa nhà TTTM, Siêu thị & Nhà kho cho thuê", "A", "Dr", "False", "DH"),
     "22110010": ("Đầu tư vào công ty con", "A", "Dr", "False", "DH"),
     "22210010": ("Đầu tư vào công ty liên doanh, liên kết", "A", "Dr", "False", "DH"),
     "22810010": ("Đầu tư góp vốn vào đơn vị khác", "A", "Dr", "False", "DH"),
@@ -279,6 +290,7 @@ MANDATORY_COA = {
     "62770010": ("Chi phí sản xuất chung - Chi phí dịch vụ mua ngoài", "Exp", "Dr", "False", ""),
     "62780010": ("Chi phí sản xuất chung - Chi phí bằng tiền khác", "Exp", "Dr", "False", ""),
     "63210010": ("Giá vốn hàng bán - Hàng hóa", "Exp", "Dr", "False", ""),
+    "63210020": ("Giá vốn hàng bán - Chi phí hao hụt sinh hóa tự nhiên & xuất hủy siêu thị", "Exp", "Dr", "False", ""),
     "63220010": ("Giá vốn hàng bán - Thành phẩm", "Exp", "Dr", "False", ""),
     "63230010": ("Giá vốn dịch vụ", "Exp", "Dr", "False", ""),
     "63270010": ("Giá vốn kinh doanh bất động sản đầu tư", "Exp", "Dr", "False", ""),
@@ -363,7 +375,7 @@ LEGACY_TK_MAP = {
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 2. HÀM CHUẨN HÓA & ÁNH XẠ
+# 2. HÀM CHUẨN HÓA & ÁNH XẠ CHUYÊN SÂU THEO NỘI DUNG (SEMANTIC MAPPING)
 # ─────────────────────────────────────────────────────────────────────────────
 
 def normalize_tk(tk_raw):
@@ -392,8 +404,18 @@ def get_term_hint(name_str):
     return ""
 
 
-def map_sub_tk_to_group(sub_tk_norm, sub_name, system_name=""):
-    """Ánh xạ TK Công ty con vào mã Group CoA 8 số theo chuẩn TT99"""
+def map_sub_tk_to_group(sub_tk_norm, sub_name, system_name, coa_dict=None):
+    """
+    Ánh xạ chính xác TK Công ty con vào Group CoA 8 số:
+    Kết hợp chặt chẽ giữa:
+      1. Nội dung / Ngữ nghĩa (Tên tài khoản)
+      2. Mã số tài khoản (TK cấp 1, 2, 3)
+      3. Kỳ hạn (Ngắn hạn / Dài hạn)
+      4. Nghiệp vụ đặc thù (POS, Clearing, Voucher, Hao hụt, Khách sạn, BĐSĐT, Ngoại tệ)
+    """
+    if coa_dict is None:
+        coa_dict = MANDATORY_COA
+
     if not sub_tk_norm or len(sub_tk_norm) < 3:
         return "99999999", "Tài khoản không xác định"
 
@@ -402,45 +424,194 @@ def map_sub_tk_to_group(sub_tk_norm, sub_name, system_name=""):
         return "99999999", "Tài khoản không xác định"
 
     tk3 = digits[:3] if len(digits) >= 3 else digits.ljust(3, '0')
-
-    # Chuyển đổi TK cũ (TT200) sang TK TT99
-    if tk3 in LEGACY_TK_MAP:
-        new_tk3 = LEGACY_TK_MAP[tk3]
-        suffix_part = digits[3:] if len(digits) > 3 else ""
-        digits = new_tk3 + suffix_part
-        tk3 = new_tk3
-
+    tk4 = digits[:4] if len(digits) >= 4 else digits.ljust(4, '0')
+    name_l = (sub_name or "").lower().strip()
     term = get_term_hint(sub_name)
 
+    # 1. Chuyển đổi tài khoản chế độ cũ (TT200 / QĐ 15) sang TT99
+    if tk3 in LEGACY_TK_MAP:
+        new_tk3 = LEGACY_TK_MAP[tk3]
+        digits = new_tk3 + digits[3:]
+        tk3 = new_tk3
+        tk4 = digits[:4] if len(digits) >= 4 else digits.ljust(4, '0')
+
+    # 2. Xử lý chuyên sâu theo từng Nhóm TK Kế toán
+
+    # --- NHÓM 138: PHẢI THU KHÁC & TÀI SẢN THIẾU ---
+    if tk3 == "138":
+        # A. Tài sản thiếu chờ xử lý (TK 1381 hoặc tên có chữ thiếu chờ xử lý, thừa thiếu kiểm kê, thiếu thu ngân)
+        if (tk4.startswith("1381") or "thiếu chờ xử lý" in name_l or "thừa thiếu kiểm kê" in name_l or 
+            "thiếu thu ngân" in name_l or "tài sản thiếu" in name_l or "bình cash thu ngân" in name_l):
+            return "13810010", coa_dict.get("13810010", {}).get("ten", "Tài sản thiếu chờ xử lý") if isinstance(coa_dict.get("13810010"), dict) else coa_dict.get("13810010", ("Tài sản thiếu chờ xử lý",))[0]
+
+        # B. Phải thu cổ tức và lợi nhuận được chia
+        if ("cổ tức" in name_l or "lợi nhuận được chia" in name_l or "lợi nhuận chia" in name_l or "1388121" in digits):
+            return "13880011", coa_dict.get("13880011", {}).get("ten", "Phải thu khác/cổ tức và lợi nhuận được chia") if isinstance(coa_dict.get("13880011"), dict) else coa_dict.get("13880011", ("Phải thu khác/cổ tức và lợi nhuận được chia",))[0]
+
+        # C. Phải thu dài hạn khác (có từ khóa dài hạn / term == DH)
+        if term == "DH" or "dài hạn" in name_l or "dai han" in name_l or "> 12" in name_l:
+            if "sxkd" in name_l or "sản xuất kinh doanh" in name_l:
+                return "13880030", coa_dict.get("13880030", {}).get("ten", "Phải thu dài hạn khác - Hoạt động SXKD") if isinstance(coa_dict.get("13880030"), dict) else coa_dict.get("13880030", ("Phải thu dài hạn khác - Hoạt động SXKD",))[0]
+            return "13880020", coa_dict.get("13880020", {}).get("ten", "Phải thu khác có kỳ hạn còn lại trên 12 tháng") if isinstance(coa_dict.get("13880020"), dict) else coa_dict.get("13880020", ("Phải thu khác có kỳ hạn còn lại trên 12 tháng",))[0]
+
+        # D. Tất cả các trường hợp Phải thu khác còn lại (TK 138, 1388, 13881, 1382, 1383, 1385, 1389...)
+        # Map chính xác vào TK Phải thu khác - Ngắn hạn (13880040)
+        return "13880040", coa_dict.get("13880040", {}).get("ten", "Phải thu khác - Ngắn hạn") if isinstance(coa_dict.get("13880040"), dict) else coa_dict.get("13880040", ("Phải thu khác - Ngắn hạn",))[0]
+
+    # --- NHÓM 338: PHẢI TRẢ KHÁC & CÁC KHOẢN PHẢI NỘP ---
+    if tk3 == "338":
+        if tk4.startswith("3381") or "thừa chờ giải quyết" in name_l or "tài sản thừa" in name_l:
+            return "33810010", "Tài sản thừa chờ giải quyết"
+        if tk4.startswith("3382") or "công đoàn" in name_l:
+            return "33820010", "Kinh phí công đoàn"
+        if tk4.startswith("3383") or "xã hội" in name_l:
+            return "33830010", "Bảo hiểm xã hội"
+        if tk4.startswith("3384") or "y tế" in name_l:
+            return "33840010", "Bảo hiểm y tế"
+        if tk4.startswith("3385") or "cổ phần hoá" in name_l or "cổ phần hóa" in name_l:
+            return "33850010", "Phải trả về cổ phần hoá"
+        if tk4.startswith("3386") or "thất nghiệp" in name_l:
+            return "33860010", "Bảo hiểm thất nghiệp"
+        if tk4.startswith("3387") or "chưa thực hiện" in name_l:
+            if term == "DH" or "dài hạn" in name_l:
+                return "33870020", "Doanh thu chưa thực hiện dài hạn"
+            return "33870010", "Doanh thu chưa thực hiện ngắn hạn"
+        if term == "DH" or "dài hạn" in name_l:
+            return "33880020", "Phải trả, phải nộp khác - Dài hạn"
+        return "33880010", "Phải trả, phải nộp khác - Ngắn hạn"
+
+    # --- NHÓM 111: TIỀN MẶT ---
+    if tk3 == "111":
+        if tk4.startswith("1113") or "vàng" in name_l or "kim khí" in name_l or "đá quý" in name_l:
+            return "11130010", "Vàng bạc, kim khí quý, đá quý - Tại công ty"
+        if tk4.startswith("1112") or "ngoại tệ" in name_l or "usd" in name_l or "eur" in name_l:
+            if "usd" in name_l: return "11120011", "Tiền mặt - Ngoại tệ - USD"
+            if "eur" in name_l: return "11120012", "Tiền mặt - Ngoại tệ - EUR"
+            if "gbp" in name_l: return "11120013", "Tiền mặt - Ngoại tệ - GBP"
+            if "hkd" in name_l: return "11120014", "Tiền mặt - Ngoại tệ - HKD"
+            if "jpy" in name_l: return "11120015", "Tiền mặt - Ngoại tệ - JPY"
+            if "sgd" in name_l: return "11120016", "Tiền mặt - Ngoại tệ - SGD"
+            return "11120000", "Tiền mặt - Ngoại tệ - ngoại tệ khác"
+        return "11110010", "Tiền mặt - Tiền Việt Nam - VND"
+
+    # --- NHÓM 112: TIỀN GỬI NGÂN HÀNG ---
+    if tk3 == "112":
+        if "pos" in name_l or "máy pos" in name_l:
+            if "11210020" in coa_dict:
+                return "11210020", "TGNH - Tiền Việt Nam thu từ máy POS / Cổng thanh toán"
+        if tk4.startswith("1123") or "vàng" in name_l:
+            return "11230010", "Vàng tiền tệ - Tại ngân hàng"
+        if tk4.startswith("1122") or "ngoại tệ" in name_l or any(cur in name_l for cur in ["usd", "eur", "gbp", "hkd", "jpy", "sgd", "aud", "cny", "cad"]):
+            if "usd" in name_l: return "11220011", "TGNH - Tiền ngoại tệ - USD"
+            if "eur" in name_l: return "11220012", "TGNH - Tiền ngoại tệ - EUR"
+            if "gbp" in name_l: return "11220013", "TGNH - Tiền ngoại tệ - GBP"
+            if "hkd" in name_l: return "11220014", "TGNH - Tiền ngoại tệ - HKD"
+            if "jpy" in name_l: return "11220015", "TGNH - Tiền ngoại tệ - JPY"
+            if "sgd" in name_l: return "11220016", "TGNH - Tiền ngoại tệ - SGD"
+            if "aud" in name_l and "11220017" in coa_dict: return "11220017", "TGNH - Tiền ngoại tệ - AUD (Đô la Úc)"
+            return "11220000", "TGNH - Tiền ngoại tệ - Ngoại tệ khác"
+        return "11210010", "TGNH - Tiền Việt Nam - VND"
+
+    # --- NHÓM 113: TIỀN ĐANG CHUYỂN ---
+    if tk3 == "113":
+        if "cash clearing" in name_l or ("clearing" in name_l and "11310020" in coa_dict):
+            return "11310020", "Tiền đang chuyển - Tài khoản trung gian Cash Clearing"
+        if tk4.startswith("1132") or "ngoại tệ" in name_l:
+            return "11320010", "Tiền đang chuyển - Ngoại tệ"
+        return "11310010", "Tiền đang chuyển - Tiền Việt Nam"
+
+    # --- NHÓM 131: PHẢI THU KHÁCH HÀNG & NGƯỜI MUA TRẢ TIỀN TRƯỚC ---
+    if tk3 == "131":
+        if "trả tiền trước" in name_l or "ứng trước" in name_l or tk4.startswith("1312"):
+            if term == "DH" or "dài hạn" in name_l:
+                return "13120020", "Người mua trả tiền trước có kỳ hạn còn lại trên 12 tháng"
+            return "13120010", "Người mua trả tiền trước ngắn hạn"
+        if term == "DH" or "dài hạn" in name_l:
+            return "13110020", "Phải thu khách hàng có kỳ hạn còn lại trên 12 tháng"
+        return "13110010", "Phải thu khách hàng ngắn hạn"
+
+    # --- NHÓM 331: PHẢI TRẢ NGƯỜI BÁN & TRẢ TRƯỚC CHO NGƯỜI BÁN ---
+    if tk3 == "331":
+        if "trả trước cho người bán" in name_l or "ứng trước cho người bán" in name_l or tk4.startswith("3312"):
+            if term == "DH" or "dài hạn" in name_l:
+                return "33120020", "Trả trước cho người bán có kỳ hạn còn lại trên 12 tháng"
+            return "33120010", "Trả trước cho người bán"
+        if term == "DH" or "dài hạn" in name_l:
+            return "33110020", "Phải trả cho người bán có kỳ hạn còn lại trên 12 tháng"
+        return "33110010", "Phải trả cho người bán"
+
+    # --- NHÓM 156: HÀNG HÓA ---
+    if tk3 == "156":
+        if "minibar" in name_l and "15610030" in coa_dict:
+            return "15610030", "Hàng hóa Minibar & Đồ uống phòng khách sạn"
+        if tk4.startswith("1562") or "chi phí thu mua" in name_l:
+            return "15620010", "Chi phí thu mua hàng hóa"
+        return "15610010", "Hàng hoá - ngắn hạn"
+
+    # --- NHÓM 217: BẤT ĐỘNG SẢN ĐẦU TƯ ---
+    if tk3 == "217":
+        if any(k in name_l for k in ["mái che", "tòa nhà", "nhà kho", "siêu thị"]) and "21710020" in coa_dict:
+            return "21710020", "Bất động sản đầu tư - Tòa nhà TTTM, Siêu thị & Nhà kho cho thuê"
+        return "21710010", "Bất động sản đầu tư"
+
+    # --- NHÓM 632: GIÁ VỐN HÀNG BÁN ---
+    if tk3 == "632":
+        if any(k in name_l for k in ["hao hụt do sinh hoá", "hao hụt kiểm kê", "xuất hủy", "hư hỏng mất"]) and "63210020" in coa_dict:
+            return "63210020", "Giá vốn hàng bán - Chi phí hao hụt sinh hóa tự nhiên & xuất hủy siêu thị"
+        if tk4.startswith("6322") or "thành phẩm" in name_l:
+            return "63220010", "Giá vốn hàng bán - Thành phẩm"
+        if tk4.startswith("6323") or "dịch vụ" in name_l:
+            return "63230010", "Giá vốn dịch vụ"
+        if tk4.startswith("6327") or "bất động sản đầu tư" in name_l:
+            if "thanh lý" in name_l or "bán" in name_l:
+                return "63270020", "Chi phí từ bán/thanh lý BĐS đầu tư"
+            return "63270010", "Giá vốn kinh doanh bất động sản đầu tư"
+        if tk4.startswith("6328") or "giá vốn khác" in name_l:
+            return "63280010", "Giá vốn khác"
+        return "63210010", "Giá vốn hàng bán - Hàng hóa"
+
+    # --- MATCHING TỔNG QUÁT THEO ĐIỂM SỐ (GENERIC SCORING) ---
     best_match = None
     best_score = 0
 
-    for grp_code, grp_info in MANDATORY_COA.items():
-        grp_name, grp_attr, grp_dr, grp_nb, grp_term = grp_info
-        grp_prefix = re.sub(r'[^0-9]', '', grp_code)[:4]
-        sub_prefix  = digits[:4]
+    for grp_code, grp_info in coa_dict.items():
+        if isinstance(grp_info, dict):
+            grp_name = grp_info["ten"]
+            grp_term = grp_info.get("ky_han", "")
+        else:
+            grp_name, grp_attr, grp_dr, grp_nb, grp_term = grp_info
+
+        grp_prefix4 = re.sub(r'[^0-9]', '', grp_code)[:4]
+        grp_prefix3 = grp_prefix4[:3]
+        sub_prefix4  = digits[:4]
 
         score = 0
-        if grp_prefix[:3] == tk3:
+        if grp_prefix3 == tk3:
             score += 30
-            if grp_prefix == sub_prefix:
+            if grp_prefix4 == sub_prefix4:
                 score += 20
             if term and grp_term == term:
                 score += 10
             elif not term and not grp_term:
                 score += 5
-            elif not term:
-                score += 2
+
+            # Semantic keyword overlap
+            grp_words = set(re.findall(r'\w+', grp_name.lower()))
+            sub_words = set(re.findall(r'\w+', name_l))
+            common = grp_words.intersection(sub_words)
+            score += len(common) * 2
 
         if score > best_score:
             best_score = score
             best_match = grp_code
 
     if best_match and best_score >= 30:
-        return best_match, MANDATORY_COA[best_match][0]
+        val = coa_dict[best_match]
+        tname = val["ten"] if isinstance(val, dict) else val[0]
+        return best_match, tname
 
     unmapped_code = (tk3 + "10010000")[:8]
-    return unmapped_code, f"[⚠️ CHƯA MAP] TK {tk3} - Cần bổ sung vào MANDATORY_COA"
+    return unmapped_code, f"[⚠️ CHƯA MAP] TK {tk3} - {sub_name}"
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -454,7 +625,6 @@ def read_mandatory_ref(ref_file):
 
     try:
         ref_copy = ref_file.replace(".xlsx", "_work.xlsx")
-        import shutil
         shutil.copy2(ref_file, ref_copy)
         wb = openpyxl.load_workbook(ref_copy, data_only=True)
 
@@ -494,7 +664,6 @@ def read_subsidiaries_coa(sub_file):
 
     try:
         sub_copy = sub_file.replace(".xlsx", "_work.xlsx")
-        import shutil
         shutil.copy2(sub_file, sub_copy)
         wb = openpyxl.load_workbook(sub_copy, data_only=True)
         print(f"\nĐang phân tích tệp CoA Công ty Con: {sub_file}")
@@ -639,18 +808,45 @@ def read_subsidiaries_coa(sub_file):
 # 4. XÂY DỰNG GROUP COA VÀ MAPPING
 # ─────────────────────────────────────────────────────────────────────────────
 
-def build_group_coa_and_mapping(sub_accounts, mandatory_codes, required_detail):
+def build_group_coa_and_mapping(sub_accounts, mandatory_codes, required_detail, existing_coa_file=None):
     """Xây dựng Group CoA 8 số và bảng mapping TK công ty con"""
     group_coa_dict = {}
+
+    # Nạp từ MANDATORY_COA chuẩn
     for code, info in MANDATORY_COA.items():
         name, attr, dr_cr, ng_bang, ky_han = info
-        source = "Bắt buộc (GroupCoA_Ref)"
+        source = "Chuẩn TT99"
         group_coa_dict[code] = {
             "ma": code, "ten": name, "loai": attr,
             "dr_cr": dr_cr, "ng_bang": ng_bang, "ky_han": ky_han,
             "source": source
         }
 
+    # Nạp từ Group_CoA_Tap_Doan.xlsx hiện hữu (nếu có cập nhật từ người dùng)
+    if existing_coa_file and os.path.exists(existing_coa_file):
+        try:
+            wb_exist = openpyxl.load_workbook(existing_coa_file, data_only=True)
+            if "Data" in wb_exist.sheetnames:
+                ws_ex = wb_exist["Data"]
+                for r in range(2, ws_ex.max_row + 1):
+                    code = str(ws_ex.cell(r, 1).value or "").replace("'", "").strip()
+                    name = str(ws_ex.cell(r, 2).value or "").strip()
+                    term = str(ws_ex.cell(r, 3).value or "").strip()
+                    attr = str(ws_ex.cell(r, 4).value or "").strip()
+                    dr_cr = str(ws_ex.cell(r, 5).value or "").strip()
+                    ng_bang = str(ws_ex.cell(r, 6).value or "").strip()
+                    src = str(ws_ex.cell(r, 12).value or "").strip()
+                    if code and len(code) == 8 and code.isdigit():
+                        group_coa_dict[code] = {
+                            "ma": code, "ten": name, "loai": attr or "A",
+                            "dr_cr": dr_cr or "Dr", "ng_bang": ng_bang or "False",
+                            "ky_han": term, "source": src or "Người dùng cập nhật"
+                        }
+                print(f"  Đã nạp {len(group_coa_dict)} TK từ Group CoA hiện hữu")
+        except Exception as e:
+            print(f"  [WARN] Không đọc được file CoA hiện hữu: {e}")
+
+    # Nạp từ mandatory_codes
     for code, name in mandatory_codes.items():
         if code not in group_coa_dict:
             first_digit = code[0] if code else "9"
@@ -669,7 +865,7 @@ def build_group_coa_and_mapping(sub_accounts, mandatory_codes, required_detail):
     mapping_rows = []
 
     for acc in sub_accounts:
-        grp_code, grp_name = map_sub_tk_to_group(acc["tk_norm"], acc["tk_name"], acc["system"])
+        grp_code, grp_name = map_sub_tk_to_group(acc["tk_norm"], acc["tk_name"], acc["system"], group_coa_dict)
 
         if grp_code not in group_coa_dict and grp_code != "99999999":
             first_digit = grp_code[0] if grp_code else "9"
@@ -732,37 +928,33 @@ def set_cell(ws, r, c, val, fmt=None, fill=None, font=None, align=None, border=N
         cell.border = border
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# QUY TẮC PHÁT HIỆN TÀI KHOẢN ĐẶC THÙ CỦA ĐƠN VỊ VÀ ĐỀ XUẤT BỔ SUNG VÀO GROUP COA
-# ─────────────────────────────────────────────────────────────────────────────
-
 SPECIALIZED_RULES = [
     {
         "cat": "1. Tiền thu máy POS & Quầy thu ngân",
         "pattern": lambda n, t: any(k in n.lower() for k in ["pos", "máy pos", "tiền lẻ", "payin", "payout", "thu ngân", "két tiền"]),
         "prop_code": "11210020",
         "prop_name": "TGNH - Tiền Việt Nam thu từ máy POS / Cổng thanh toán",
-        "status": "Chưa có TK chi tiết riêng (Đang map gộp vào 11210010)",
+        "status": "Đã có TK chi tiết trong Group CoA (TK 11210020)",
         "priority": "Cao",
         "impact": "Tách bạch dòng tiền thu từ máy POS/thanh toán thẻ điện tử so với tiền gửi ngân hàng thông thường để đối soát ca bán lẻ.",
-        "rec": "Tập đoàn mở thêm TK 11210020 để các siêu thị hạch toán luồng tiền thanh toán thẻ/POS độc lập."
+        "rec": "Tập đoàn áp dụng TK 11210020 để các siêu thị hạch toán luồng tiền thanh toán thẻ/POS độc lập."
     },
     {
         "cat": "2. Tài khoản Trung gian Clearing & Bù trừ",
         "pattern": lambda n, t: any(k in n.lower() for k in ["clearing", "ar-ap", "ap-fa", "fa tool", "ar-gl", "ap-cm", "trung gian dn", "clearing cnpt"]),
         "prop_code": "11310020",
         "prop_name": "Tiền đang chuyển - Tài khoản trung gian Cash Clearing",
-        "status": "Chưa có TK chi tiết riêng (Đang map gộp vào 11310010 / 13680010)",
+        "status": "Đã có TK chi tiết trong Group CoA (TK 11310020)",
         "priority": "Cao",
         "impact": "Kiểm soát số dư các tài khoản kỹ thuật/clearing giữa các phân hệ phần mềm, bắt buộc đối soát về 0 khi hợp nhất BCTC.",
-        "rec": "Tập đoàn mở thêm TK 11310020 & 13680020 cho các bút toán clearing phân hệ và bắt buộc clear về 0 cuối kỳ."
+        "rec": "Tập đoàn áp dụng TK 11310020 cho các bút toán clearing phân hệ và bắt buộc clear về 0 cuối kỳ."
     },
     {
         "cat": "3. Voucher, E-Voucher & Phiếu mua hàng / Quầy thuê",
         "pattern": lambda n, t: any(k in n.lower() for k in ["voucher", "e-voucher", "phiếu mua hàng", "ctkm phát hành", "quầy thuê", "thu hộ quầy"]),
         "prop_code": "13110040",
         "prop_name": "Phải thu khách hàng - Bán phiếu mua hàng & E-Voucher đối tác",
-        "status": "Chưa có TK chi tiết riêng (Đang map gộp vào 13110010 / 33880010)",
+        "status": "Đang map vào 13880040 (Phải thu khác - Ngắn hạn)",
         "priority": "Cao",
         "impact": "Theo dõi riêng công nợ đối tác phát hành Voucher (Payoo, Urbox...) và nghĩa vụ thu hộ/chi hộ cho các gian hàng quầy thuê TTTM.",
         "rec": "Tập đoàn mở thêm TK 13110040 (Thu Voucher) và 33880030 (Thu hộ quầy thuê) để chuẩn hóa quản lý bán lẻ."
@@ -772,40 +964,40 @@ SPECIALIZED_RULES = [
         "pattern": lambda n, t: any(k in n.lower() for k in ["hao hụt do sinh hoá", "hao hụt kiểm kê", "xuất hủy", "hư hỏng mất", "bể vỡ, mất phẩm chất"]),
         "prop_code": "63210020",
         "prop_name": "Giá vốn hàng bán - Chi phí hao hụt sinh hóa tự nhiên & xuất hủy siêu thị",
-        "status": "Chưa có TK chi tiết riêng (Đang map gộp vào 63210010 / 63220010)",
+        "status": "Đã có TK chi tiết trong Group CoA (TK 63210020)",
         "priority": "Trung bình",
         "impact": "Tách chi phí hao hụt sinh hóa tự nhiên của hàng tươi sống (Fresh Food) để kiểm soát định mức hao hụt chuỗi bán lẻ.",
-        "rec": "Tập đoàn mở thêm TK 63210020 để theo dõi định mức hao hụt ngành hàng thực phẩm tươi sống."
+        "rec": "Tập đoàn áp dụng TK 63210020 để theo dõi định mức hao hụt ngành hàng thực phẩm tươi sống."
     },
     {
         "cat": "5. Dịch vụ Khách sạn, Nhà hàng & Lưu trú (C.92)",
         "pattern": lambda n, t: any(k in n.lower() for k in ["minibar", "buồng", "phòng ngủ", "giặt ủi", "hội nghị khách sạn", "dịch vụ lưu trú"]),
         "prop_code": "15610030",
         "prop_name": "Hàng hóa Minibar & Đồ uống phòng khách sạn",
-        "status": "Chưa có TK chi tiết riêng (Đang map gộp vào 15610010 / 51130010)",
+        "status": "Đã có TK chi tiết trong Group CoA (TK 15610030)",
         "priority": "Trung bình",
         "impact": "Chi tiết hóa danh mục hàng hóa và doanh thu dịch vụ buồng phòng/F&B cho các công ty con hoạt động trong lĩnh vực khách sạn/du lịch.",
-        "rec": "Tập đoàn mở thêm TK 15610030 (Hàng Minibar) và 51130020 (Doanh thu buồng phòng/F&B) phục vụ ngành du lịch lưu trú."
+        "rec": "Tập đoàn áp dụng TK 15610030 (Hàng Minibar) phục vụ ngành du lịch lưu trú."
     },
     {
         "cat": "6. Ngoại tệ chuyên biệt khác (AUD, CNY, CAD...)",
         "pattern": lambda n, t: any(k in n.lower() for k in ["(aud)", "(cny)", "(cad)", "tiền gửi vcb (aud)"]),
         "prop_code": "11220017",
         "prop_name": "TGNH - Tiền ngoại tệ - AUD (Đô la Úc)",
-        "status": "Chưa có mã riêng (Đang map vào 11220000 Ngoại tệ khác)",
+        "status": "Đã có TK chi tiết trong Group CoA (TK 11220017)",
         "priority": "Tùy chọn",
         "impact": "Bổ sung mã tài khoản riêng cho các đồng tiền ngoại tệ phát sinh thường xuyên tại đơn vị xuất nhập khẩu/phân phối.",
-        "rec": "Tập đoàn mở thêm các mã ngoại tệ cụ thể: 11220017 (AUD), 11220018 (CNY) khi khối lượng giao dịch tăng."
+        "rec": "Tập đoàn áp dụng mã 11220017 (AUD) khi có phát sinh giao dịch ngoại tệ Đô la Úc."
     },
     {
         "cat": "7. Bất động sản đầu tư phân rã theo Hạng mục (C.83, SCID C.01)",
         "pattern": lambda n, t: any(k in n.lower() for k in ["mái che trước siêu thị", "tòa nhà siêu thị, nhà vp", "nhà kho, kho bãi"]),
         "prop_code": "21710020",
         "prop_name": "Bất động sản đầu tư - Tòa nhà TTTM, Siêu thị & Nhà kho cho thuê",
-        "status": "Chưa có TK chi tiết riêng (Đang map gộp vào 21710010 BĐS đầu tư)",
+        "status": "Đã có TK chi tiết trong Group CoA (TK 21710020)",
         "priority": "Trung bình",
         "impact": "Phân loại chi tiết tài sản BĐS đầu tư theo hạng mục công trình phục vụ tính khấu hao và lập thuyết minh BCTC B01.",
-        "rec": "Tập đoàn mở thêm TK 21710020 & 21470020 để quản lý tài sản BĐS đầu tư theo từng công trình/dự án."
+        "rec": "Tập đoàn áp dụng TK 21710020 để quản lý tài sản BĐS đầu tư theo từng công trình/dự án."
     }
 ]
 
@@ -903,7 +1095,7 @@ def export_group_coa(group_coa_dict, mandatory_codes, required_detail, sub_accou
         for rule in SPECIALIZED_RULES:
             if rule["pattern"](tk_name, tk_norm):
                 seen_sub.add(key)
-                grp_code, grp_name = map_sub_tk_to_group(tk_norm, tk_name, sname)
+                grp_code, grp_name = map_sub_tk_to_group(tk_norm, tk_name, sname, group_coa_dict)
                 specialized_findings.append({
                     "category": rule["cat"],
                     "system": sname,
@@ -977,7 +1169,6 @@ def export_group_coa(group_coa_dict, mandatory_codes, required_detail, sub_accou
     return len(group_coa_dict)
 
 
-
 # ─────────────────────────────────────────────────────────────────────────────
 # BẢNG TRA CỨU MỤC ĐÍCH / LÝ DO NGHIỆP VỤ CFS CHO TK BẮT BUỘC & CHI TIẾT
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1015,6 +1206,7 @@ RATIONALE_MAP = {
     "13880011": ("Ngắn hạn", "Tách Phải thu cổ tức và lợi nhuận được chia để khử trùng giao dịch nội bộ và dòng tiền F02"),
     "13880020": ("Dài hạn",  "Tách Phải thu khác có kỳ hạn còn lại > 12 tháng trên B01"),
     "13880030": ("Dài hạn",  "Tách Phải thu dài hạn khác từ hoạt động SXKD"),
+    "13880040": ("Ngắn hạn", "Tách Phải thu khác ngắn hạn trên B01 và phục vụ đối soát công nợ"),
     "14110010": ("Ngắn hạn", "Tách Tạm ứng ngắn hạn phục vụ SXKD"),
     "14110020": ("Dài hạn",  "Tách Tạm ứng dài hạn phục vụ SXKD"),
     "22810090": ("Dài hạn",  "Tách Đầu tư BCC không đồng kiểm soát để phục vụ Thuyết minh ĐTTC dài hạn"),
@@ -1055,7 +1247,6 @@ RATIONALE_MAP = {
     "82110010": ("Không phân biệt", "Chi phí thuế TNDN hiện hành để đối soát BCTC và tính thuế TNDN tập đoàn"),
     "82120010": ("Không phân biệt", "Chi phí thuế TNDN hoãn lại để đối soát biến động tài sản/thuế hoãn lại B01"),
 }
-
 
 
 def export_mapping(mapping_rows, group_coa_dict, mandatory_codes, required_detail, units_list, out_path):
@@ -1330,13 +1521,18 @@ def export_mapping(mapping_rows, group_coa_dict, mandatory_codes, required_detai
 
 def main():
     print("=" * 75)
-    print(f"=== SINH GROUP COA 8 SỐ THEO CHUẨN TT99/2025/TT-BTC ===")
+    print(f"=== SINH GROUP COA 8 SỐ THEO CHUẨN TT99/2025/TT-BTC & MAPPING ===")
     print(f"Tập đoàn: {GROUP_NAME}")
     print(f"Ngày: {TODAY}")
     print("=" * 75)
 
     os.makedirs(OUT_DIR,  exist_ok=True)
     os.makedirs(OUT_DIR2, exist_ok=True)
+
+    out_coa1 = os.path.join(OUT_DIR,  "Group_CoA_Tap_Doan.xlsx")
+    out_map1 = os.path.join(OUT_DIR,  "Mapping_CoA_Don_Vi_vs_Group.xlsx")
+    out_coa2 = os.path.join(OUT_DIR2, "Group_CoA_Tap_Doan.xlsx")
+    out_map2 = os.path.join(OUT_DIR2, "Mapping_CoA_Don_Vi_vs_Group.xlsx")
 
     # 1. Đọc GroupCoA_Ref mới
     print("\n[1/4] Đọc GroupCoA_Ref.xlsx (TK Bắt buộc + TK Phải chi tiết)...")
@@ -1346,10 +1542,10 @@ def main():
     print("\n[2/4] Đọc CoA Công ty Con...")
     sub_accounts, units_list = read_subsidiaries_coa(SUBSIDIARY_FILE)
 
-    # 3. Xây dựng Group CoA và Mapping
-    print("\n[3/4] Xây dựng Group CoA 8 số và Mapping...")
+    # 3. Xây dựng Group CoA 8 số và Mapping (kế thừa từ Group_CoA_Tap_Doan.xlsx hiện hữu)
+    print("\n[3/4] Xây dựng Group CoA 8 số và Mapping theo Ngữ nghĩa & Nội dung TK...")
     group_coa_dict, mapping_rows = build_group_coa_and_mapping(
-        sub_accounts, mandatory_codes, required_detail
+        sub_accounts, mandatory_codes, required_detail, existing_coa_file=out_coa1
     )
 
     # Kiểm tra đủ TK bắt buộc
@@ -1361,15 +1557,9 @@ def main():
 
     # 4. Xuất Excel
     print("\n[4/4] Xuất file Excel...")
-    out_coa1     = os.path.join(OUT_DIR,  "Group_CoA_Tap_Doan.xlsx")
-    out_map1     = os.path.join(OUT_DIR,  "Mapping_CoA_Don_Vi_vs_Group.xlsx")
-    out_coa2     = os.path.join(OUT_DIR2, "Group_CoA_Tap_Doan.xlsx")
-    out_map2     = os.path.join(OUT_DIR2, "Mapping_CoA_Don_Vi_vs_Group.xlsx")
-
     n_coa = export_group_coa(group_coa_dict, mandatory_codes, required_detail, sub_accounts, out_coa1)
     n_map = export_mapping(mapping_rows, group_coa_dict, mandatory_codes, required_detail, units_list, out_map1)
 
-    import shutil
     shutil.copy2(out_coa1, out_coa2)
     print(f"  [✔] Group CoA đồng bộ tại: {out_coa2}")
     shutil.copy2(out_map1, out_map2)
