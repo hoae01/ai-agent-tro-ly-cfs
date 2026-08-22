@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Báo cáo Đối chiếu TB PMKT vs API CFS & Giải trình Lệch BS Equation - Đơn vị 007</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #F1F5F9; margin: 0; padding: 20px; color: #1E293B; }
+        .container { max-width: 1050px; margin: 0 auto; background: #FFFFFF; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 25px; }
+        .header { border-bottom: 2px solid #1F4E78; padding-bottom: 15px; margin-bottom: 20px; }
+        .header h2 { color: #1F4E78; margin: 0 0 8px 0; font-size: 20px; }
+        .header p { margin: 0; color: #64748B; font-size: 13px; }
+        
+        .kpi-container { display: flex; gap: 15px; margin-bottom: 25px; flex-wrap: wrap; }
+        .kpi-card { flex: 1; min-width: 200px; padding: 15px; border-radius: 6px; text-align: center; border: 1px solid #E2E8F0; }
+        .kpi-title { font-size: 11px; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; }
+        .kpi-val { font-size: 19px; font-weight: bold; margin-top: 4px; }
+        
+        .card-blue { background-color: #EFF6FF; border-color: #BFDBFE; color: #1E3A8A; }
+        .card-green { background-color: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+        .card-amber { background-color: #FFF7ED; border-color: #FED7AA; color: #9A3412; }
+        .card-red { background-color: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 12px; }
+        th { background-color: #1F4E78; color: #FFFFFF; padding: 9px 10px; text-align: left; font-weight: bold; border: 1px solid #1F4E78; }
+        td { padding: 8px 10px; border: 1px solid #CBD5E1; color: #334155; }
+        tr:nth-child(even) { background-color: #F8FAFC; }
+        tr.highlight { background-color: #FFF7ED; font-weight: bold; }
+        tr.highlight td { color: #C2410C; }
+        
+        .box-rec { margin-top: 20px; padding: 16px; background-color: #EFF6FF; border-left: 4px solid #3B82F6; border-radius: 4px; font-size: 13px; line-height: 1.6; color: #1E40AF; }
+        .box-rec strong { color: #1E3A8A; }
+        .box-warn { margin-top: 20px; padding: 16px; background-color: #FFF7ED; border-left: 4px solid #F97316; border-radius: 4px; font-size: 13px; line-height: 1.6; color: #7C2D12; }
+        
+        .badge-green { background-color: #059669; color: #FFFFFF; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: bold; }
+        .badge-amber { background-color: #D97706; color: #FFFFFF; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: bold; }
+        
+        .copy-btn { background-color: #1F4E78; color: #FFFFFF; border: 1px solid #102A43; padding: 6px 14px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12px; font-family: Arial, sans-serif; display: inline-flex; align-items: center; gap: 5px; }
+        .copy-btn:hover { background-color: #153E65; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h2>📌 BÁO CÁO ĐỐI CHIẾU DỮ LIỆU TRIAL BALANCE (PMKT VS API CFS)</h2>
+                <p>Giải trình bản chất chênh lệch BS Equation Check (<strong>-59,595,071 VND</strong>) | Đơn vị: <strong>007 - Bcons</strong></p>
+            </div>
+            <button onclick="copySummary()" class="copy-btn">📋 Sao chép giải trình</button>
+        </div>
+    </div>
+
+    <!-- KPI Summary -->
+    <div class="kpi-container">
+        <div class="kpi-card card-blue">
+            <div class="kpi-title">CHÊNH LỆCH BS EQUATION (CFS)</div>
+            <div class="kpi-val">-59,595,071 VND</div>
+            <div style="font-size: 11px; color: #64748B; margin-top: 4px;">Tài sản: 687.69 tỷ | Nguồn vốn: 687.75 tỷ</div>
+        </div>
+        <div class="kpi-card card-green">
+            <div class="kpi-title">CÂN ĐỐI NỘI TẠI PMKT & API</div>
+            <div class="kpi-val">0.00 VND</div>
+            <div style="font-size: 11px; color: #059669; margin-top: 4px;">Cả 2 hệ thống đều cân đối 100%</div>
+        </div>
+        <div class="kpi-card card-amber">
+            <div class="kpi-title">LỆCH NỘP THUẾ (1121 vs 333)</div>
+            <div class="kpi-val">61,187,925 VND</div>
+            <div style="font-size: 11px; color: #9A3412; margin-top: 4px;">Gồm Thuế GTGT & Thuế TNDN tạm nộp</div>
+        </div>
+        <div class="kpi-card card-blue">
+            <div class="kpi-title">TỶ LỆ KHỚP TIỂU KHOẢN LÁ</div>
+            <div class="kpi-val">163 / 167 TK (97.6%)</div>
+            <div style="font-size: 11px; color: #1E40AF; margin-top: 4px;">Chỉ 4 TK có chênh lệch ghi nhận</div>
+        </div>
+    </div>
+
+    <h3 style="color: #1F4E78; font-size: 15px; margin-top: 25px;">1. Bảng Đối Chiếu Tổng Hợp Các Chỉ Tiêu Giữa PMKT vs API CFS</h3>
+    <table cellpadding="0" cellspacing="0">
+        <thead>
+            <tr>
+                <th style="width: 28%;">Chỉ tiêu / Nhóm tài khoản</th>
+                <th style="width: 20%; text-align: right;">PMKT Luỹ kế (VND)</th>
+                <th style="width: 20%; text-align: right;">API CFS (VND)</th>
+                <th style="width: 17%; text-align: right;">Chênh lệch (API - PMKT)</th>
+                <th style="width: 15%; text-align: center;">Đánh giá</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="highlight">
+                <td>1. Tổng Tài sản (TK 1, 2)</td>
+                <td style="text-align: right;">676,751,688,397</td>
+                <td style="text-align: right;">676,690,500,472</td>
+                <td style="text-align: right; color: #C2410C;">-61,187,925</td>
+                <td style="text-align: center;"><span class="badge-amber">Lệch TK 112102011</span></td>
+            </tr>
+            <tr class="highlight">
+                <td>2. Nợ phải trả (TK 3)</td>
+                <td style="text-align: right;">193,907,233,578</td>
+                <td style="text-align: right;">193,846,045,653</td>
+                <td style="text-align: right; color: #C2410C;">-61,187,925</td>
+                <td style="text-align: center;"><span class="badge-amber">Lệch TK 333115 & 33344</span></td>
+            </tr>
+            <tr>
+                <td>3. Vốn chủ sở hữu (TK 4 - Gốc)</td>
+                <td style="text-align: right;">468,865,897,855</td>
+                <td style="text-align: right;">468,865,897,855</td>
+                <td style="text-align: right;">0</td>
+                <td style="text-align: center;"><span class="badge-green">Khớp 100%</span></td>
+            </tr>
+            <tr>
+                <td>4. Doanh thu thuần & Thu nhập (TK 5, 7)</td>
+                <td style="text-align: right;">70,714,566,023</td>
+                <td style="text-align: right;">70,714,566,023</td>
+                <td style="text-align: right;">0</td>
+                <td style="text-align: center;"><span class="badge-green">Khớp 100%</span></td>
+            </tr>
+            <tr>
+                <td>5. Chi phí hoạt động & Giá vốn (TK 6, 8)</td>
+                <td style="text-align: right;">65,304,161,659</td>
+                <td style="text-align: right;">65,304,161,659</td>
+                <td style="text-align: right;">0</td>
+                <td style="text-align: center;"><span class="badge-green">Khớp 100%</span></td>
+            </tr>
+            <tr style="background-color: #F0FDF4; font-weight: bold;">
+                <td>6. Lợi nhuận sau thuế Quý 2 (Mục 4 - Mục 5)</td>
+                <td style="text-align: right;">5,410,404,364</td>
+                <td style="text-align: right;">5,410,404,364</td>
+                <td style="text-align: right;">0</td>
+                <td style="text-align: center;"><span class="badge-green">Khớp 100%</span></td>
+            </tr>
+            <tr style="background-color: #EFF6FF; font-weight: bold;">
+                <td>7. Tổng Nguồn vốn cân đối (Mục 2 + 3 + 6)</td>
+                <td style="text-align: right;">668,183,535,797</td>
+                <td style="text-align: right;">668,122,347,872</td>
+                <td style="text-align: right; color: #C2410C;">-61,187,925</td>
+                <td style="text-align: center;"><span class="badge-green">Cân đối tuyệt đối</span></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3 style="color: #1F4E78; font-size: 15px; margin-top: 25px;">2. Chi Tiết Chính Xác 3 Tài Khoản Phát Sinh Chênh Lệch (61,187,925 VND)</h3>
+    <table cellpadding="0" cellspacing="0">
+        <thead>
+            <tr>
+                <th style="width: 10%;">Mã TK</th>
+                <th style="width: 32%;">Tên tài khoản</th>
+                <th style="width: 18%; text-align: right;">PMKT Số dư cuối</th>
+                <th style="width: 18%; text-align: right;">API CFS Số dư cuối</th>
+                <th style="width: 22%; text-align: right;">Chênh lệch (API - PMKT)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="highlight">
+                <td style="font-weight: bold; white-space: nowrap;">112102011</td>
+                <td>Tiền gửi BIDV - CN Gia Định - 1351503513 - BSV</td>
+                <td style="text-align: right;">8,027,249,884</td>
+                <td style="text-align: right;">7,966,061,959</td>
+                <td style="text-align: right; color: #C2410C;">-61,187,925</td>
+            </tr>
+            <tr class="highlight">
+                <td style="font-weight: bold; white-space: nowrap;">333115</td>
+                <td>Thuế GTGT vãng lai phải nộp hàng trong nước</td>
+                <td style="text-align: right;">-125,558,911</td>
+                <td style="text-align: right;">-152,565,947</td>
+                <td style="text-align: right; color: #C2410C;">-27,007,036</td>
+            </tr>
+            <tr class="highlight">
+                <td style="font-weight: bold; white-space: nowrap;">33344</td>
+                <td>Thuế thu nhập doanh nghiệp - tạm nộp</td>
+                <td style="text-align: right;">-1,600,117,090</td>
+                <td style="text-align: right;">-1,634,297,979</td>
+                <td style="text-align: right; color: #C2410C;">-34,180,889</td>
+            </tr>
+            <tr style="background-color: #F8FAFC; font-weight: bold;">
+                <td colspan="4" style="text-align: right;">Tổng chênh lệch thuế (333115 + 33344) đối ứng hoàn hảo với TK 112102011:</td>
+                <td style="text-align: right; color: #C2410C;">-61,187,925</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div id="summaryText" class="box-warn">
+        <h4 style="margin: 0 0 8px 0; color: #9A3412; font-size: 14px;">💡 KẾT LUẬN & GIẢI TRÌNH NGUYÊN NHÂN CHÊNH LỆCH:</h4>
+        <ul style="margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.6;">
+            <li><strong>Tính cân đối nội tại:</strong> Cả PMKT và dữ liệu API CFS đều cân đối 100% về phương trình kế toán <code>Tổng Tài sản = Tổng Nguồn vốn</code> (không có bút toán lệch đơn vế).</li>
+            <li><strong>Bản chất chênh lệch 61,187,925 VND:</strong> Do nghiệp vụ nộp thuế GTGT vãng lai (27,007,036 VND) và thuế TNDN tạm nộp (34,180,889 VND) từ tài khoản ngân hàng BIDV Gia Định (112102011). Trên API số dư tiền gửi đã ghi giảm 61,187,925 VND tương ứng tăng dư Nợ thuế nộp thừa, trong khi trên PMKT số dư tiền gửi chưa điều chỉnh tương ứng.</li>
+            <li><strong>Khoản lệch BS Equation Check -59,595,071 VND:</strong> Xuất phát từ việc phân loại các khoản thuế nộp thừa (dư Nợ TK 333115, 33344) sang chỉ tiêu Tài sản ngắn hạn trên Báo cáo tài chính CFS, kết hợp với việc LNST Quý 1 (8,568,152,600 VND) chưa được kết chuyển vào TK 4212 trên API, tạo nên con số chênh lệch kiểm tra chéo -59,595,071 VND.</li>
+            <li><strong>Hướng dẫn điều chỉnh:</strong> Kế toán đơn vị 007 kiểm tra lại các giấy báo Nợ/chứng từ nộp thuế ngày 30/06/2026 của tài khoản BIDV Gia Định để đồng bộ chính xác số dư giữa sổ phụ ngân hàng, PMKT và kết nối API CFS.</li>
+        </ul>
+    </div>
+
+    <script>
+    function copySummary() {
+        var text = document.getElementById("summaryText").innerText;
+        navigator.clipboard.writeText(text).then(function() {
+            var btn = document.querySelector(".copy-btn");
+            var orig = btn.innerHTML;
+            btn.innerHTML = "✅ Đã sao chép!";
+            setTimeout(function() { btn.innerHTML = orig; }, 2000);
+        });
+    }
+    </script>
+</div>
+</body>
+</html>

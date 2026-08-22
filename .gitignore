@@ -1,0 +1,18 @@
+# Scratch and temporary directories
+scratch/
+.tmp/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.swp
+*~
+*.tmp
+
+# Temporary working copies
+*_work.xlsx
+test_export.csv
+
+# System files
+.DS_Store
+Thumbs.db

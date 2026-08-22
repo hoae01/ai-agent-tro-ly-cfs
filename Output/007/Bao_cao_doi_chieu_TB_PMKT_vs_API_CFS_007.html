@@ -1,0 +1,168 @@
+import os
+import sys
+
+out_dir = "Output/007"
+os.makedirs(out_dir, exist_ok=True)
+html_file = os.path.join(out_dir, "Bao_cao_doi_chieu_TB_PMKT_vs_API_CFS_007.html")
+
+html_content = """<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Báo cáo Đối chiếu Bảng Cân đối Phát sinh Quý 2 (01/04 - 30/06/2026) - Đơn vị 007</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #F1F5F9; margin: 0; padding: 20px; color: #1E293B; }
+        .container { max-width: 1100px; margin: 0 auto; background: #FFFFFF; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 25px; }
+        .header { border-bottom: 2px solid #1F4E78; padding-bottom: 15px; margin-bottom: 20px; }
+        .header h2 { color: #1F4E78; margin: 0 0 8px 0; font-size: 20px; }
+        .header p { margin: 0; color: #64748B; font-size: 13px; }
+        
+        .kpi-container { display: flex; gap: 15px; margin-bottom: 25px; }
+        .kpi-card { flex: 1; padding: 15px; border-radius: 6px; text-align: center; border: 1px solid #E2E8F0; }
+        .kpi-title { font-size: 11px; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; }
+        .kpi-val { font-size: 18px; font-weight: bold; }
+        
+        .card-blue { background-color: #EFF6FF; border-color: #BFDBFE; color: #1E3A8A; }
+        .card-emerald { background-color: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+        .card-amber { background-color: #FEF3C7; border-color: #FDE68A; color: #78350F; }
+        .card-red { background-color: #FEE2E2; border-color: #FCA5A5; color: #7F1D1D; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 12.5px; }
+        th { background-color: #1F4E78; color: #FFFFFF; padding: 9px 10px; text-align: left; font-weight: bold; border: 1px solid #1F4E78; }
+        td { padding: 8px 10px; border: 1px solid #CBD5E1; color: #334155; }
+        tr:nth-child(even) { background-color: #F8FAFC; }
+        tr.highlight { background-color: #FFF7ED; }
+        tr.highlight td { color: #C2410C; font-weight: bold; }
+        tr.total-row { background-color: #FFF7ED; font-weight: bold; }
+        tr.total-row td { color: #C2410C; border-top: 2px solid #F97316; font-size: 13px; }
+        
+        .box-rec { margin-top: 20px; padding: 15px; background-color: #F0F9FF; border-left: 4px solid #0284C7; border-radius: 4px; font-size: 13px; line-height: 1.6; color: #0369A1; }
+        .box-rec strong { color: #0369A1; }
+        
+        .badge-green { background-color: #10B981; color: #FFFFFF; padding: 1.5px 6px; border-radius: 3px; font-size: 11px; font-weight: bold; }
+        .badge-red { background-color: #EF4444; color: #FFFFFF; padding: 1.5px 6px; border-radius: 3px; font-size: 11px; font-weight: bold; }
+        .badge-amber { background-color: #F59E0B; color: #FFFFFF; padding: 1.5px 6px; border-radius: 3px; font-size: 11px; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h2>📌 BÁO CÁO ĐỐI CHIẾU BẢNG CÂN ĐỐI PHÁT SINH QUÝ 2 (01/04 - 30/06/2026) - ĐƠN VỊ 007</h2>
+        <p>Quy trình kiểm tra 3 tệp dữ liệu: <code>911.xlsx</code> | <code>Bảng cân đối phát sinh các tài khoản - PMKT.xlsx</code> | <code>TB API CFS.csv</code></p>
+    </div>
+
+    <!-- KPI Summary -->
+    <div class="kpi-container">
+        <div class="kpi-card card-blue">
+            <div class="kpi-title">DOANH THU THÔ QUÝ 2 (PMKT)</div>
+            <div class="kpi-val">77,537,716,023</div>
+        </div>
+        <div class="kpi-card card-emerald">
+            <div class="kpi-title">DOANH THU QUÝ 2 (API CFS)</div>
+            <div class="kpi-val">77,537,716,023</div>
+        </div>
+        <div class="kpi-card card-amber">
+            <div class="kpi-title">CHI PHÍ THÔ QUÝ 2 (PMKT)</div>
+            <div class="kpi-val">65,772,213,315</div>
+        </div>
+        <div class="kpi-card card-emerald">
+            <div class="kpi-title">CHI PHÍ QUÝ 2 (API CFS)</div>
+            <div class="kpi-val">65,772,213,315</div>
+        </div>
+    </div>
+
+    <h3 style="color: #1F4E78; font-size: 15px; margin-top: 20px;">1. Kết Quả Bóc Tách Phát Sinh 911 Quý 2 (01/04 - 30/06/2026)</h3>
+    <p style="font-size: 13px; line-height: 1.6;">
+        Thực hiện lọc bóc tách <strong>chỉ các bút toán kết chuyển 911 của Quý 2 (Tháng 4, 5, 6)</strong> đối ứng với các tài khoản Doanh thu và Chi phí ra khỏi Bảng Cân đối Phát sinh PMKT. Sau khi đối chiếu với <code>TB API CFS.csv</code>:
+    </p>
+
+    <table cellpadding="0" cellspacing="0">
+        <thead>
+            <tr>
+                <th style="width: 5%; text-align: center;">STT</th>
+                <th style="width: 30%;">Chỉ tiêu phát sinh Quý 2 (Tháng 4 - Tháng 6)</th>
+                <th style="width: 22%; text-align: right;">PMKT Thô (Đã loại 911 Q2)</th>
+                <th style="width: 22%; text-align: right;">TB API CFS Trả Về</th>
+                <th style="width: 21%; text-align: center;">Trạng thái Đối chiếu</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="text-align: center;">1</td>
+                <td><strong>Tổng Phát sinh Doanh thu & Thu nhập (5xx, 7xx)</strong></td>
+                <td style="text-align: right; font-weight: bold;">77,537,716,023</td>
+                <td style="text-align: right; font-weight: bold;">77,537,716,023</td>
+                <td style="text-align: center;"><span class="badge-green">KHỚP 100% (0.00 VND)</span></td>
+            </tr>
+            <tr>
+                <td style="text-align: center;">2</td>
+                <td><strong>Tổng Phát sinh Chi phí & Chi phí khác (6xx, 8xx)</strong></td>
+                <td style="text-align: right; font-weight: bold;">65,772,213,315</td>
+                <td style="text-align: right; font-weight: bold;">65,772,213,315</td>
+                <td style="text-align: center;"><span class="badge-green">KHỚP 100% (0.00 VND)</span></td>
+            </tr>
+            <tr class="highlight">
+                <td style="text-align: center;">3</td>
+                <td><strong>Lợi nhuận sau thuế phát sinh Quý 2 (DT - CP)</strong></td>
+                <td style="text-align: right; font-weight: bold; color: #065F46;">11,765,502,708</td>
+                <td style="text-align: right; font-weight: bold; color: #065F46;">11,765,502,708</td>
+                <td style="text-align: center;"><span class="badge-green">KHỚP 100% (0.00 VND)</span></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3 style="color: #1F4E78; font-size: 15px; margin-top: 25px;">2. Chi Tiết Các Bút Toán Kết Chuyển 911 Quý 2 Cần Chú Ý Trong Sổ 911</h3>
+    <table cellpadding="0" cellspacing="0">
+        <thead>
+            <tr>
+                <th style="width: 8%; text-align: center;">Dòng 911</th>
+                <th style="width: 12%; text-align: center;">Ngày / Số CT</th>
+                <th style="width: 14%;">TK 911 / TK ĐƯ</th>
+                <th style="width: 32%;">Diễn giải & Nguyên nhân</th>
+                <th style="width: 16%; text-align: right;">Số tiền (VND)</th>
+                <th style="width: 18%;">Hướng xử lý</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="highlight">
+                <td style="text-align: center;">761</td>
+                <td style="text-align: center;">30/06/2026<br>202606</td>
+                <td>911 vs <strong>642</strong> (TK Cha)</td>
+                <td>Kết chuyển Chi phí QLDN vào TK Cha <code>642</code> thay vì tiểu khoản lá (6421, 6424...). API CFS bỏ qua.</td>
+                <td style="text-align: right; font-weight: bold;">588,000</td>
+                <td>Sửa 642 -> 6421</td>
+            </tr>
+            <tr class="highlight">
+                <td style="text-align: center;">549</td>
+                <td style="text-align: center;">30/04/2026<br>202604</td>
+                <td>911 vs <strong>5152</strong> (Mã lạ)</td>
+                <td>Kết chuyển Thu nhập tài chính vào mã TK <code>5152</code> (không có trong PMKT). API CFS bỏ qua.</td>
+                <td style="text-align: right; font-weight: bold;">7,046</td>
+                <td>Sửa 5152 -> 51511</td>
+            </tr>
+            <tr class="highlight">
+                <td style="text-align: center;">680</td>
+                <td style="text-align: center;">31/05/2026<br>202605</td>
+                <td>911 vs <strong>5152</strong> (Mã lạ)</td>
+                <td>Kết chuyển Thu nhập tài chính vào mã TK <code>5152</code> (không có trong PMKT). API CFS bỏ qua.</td>
+                <td style="text-align: right; font-weight: bold;">7,079</td>
+                <td>Sửa 5152 -> 51511</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="box-rec">
+        💡 <strong>KẾT LUẬN QUY TRÌNH ĐỐI CHIẾU QUÝ 2:</strong><br>
+        1. <strong>Doanh thu & Chi phí Quý 2:</strong> Toàn bộ số phát sinh thô của các tiểu khoản lá Doanh thu và Chi phí Quý 2 trong PMKT (sau khi bóc tách 911 Q2) khớp <strong>100%</strong> với số liệu <code>dr_value</code> và <code>cr_value</code> do API CFS trả về (Tổng Doanh thu Q2 = <code>77,537,716,023 VND</code>, Tổng Chi phí Q2 = <code>65,772,213,315 VND</code>, Lợi nhuận Q2 = <code>11,765,502,708 VND</code>).<br>
+        2. <strong>Nguyên nhân gây lệch BCTC Quý 2 duy nhất:</strong> Là 3 bút toán kết chuyển vào TK Cha (dòng 761: <code>588,000 VND</code>) và mã TK lạ (dòng 549 & 680: <code>14,125 VND</code>) làm hệ thống CFS bỏ sót khi tự động tổng hợp Lợi nhuận sau thuế chưa phân phối năm nay (TK 4212).<br>
+        3. <strong>Tệp Excel Báo cáo Quý 2:</strong> Đã được lưu tại <code>Check TB Detail/Output/BS_Equation_Check_007_Q2_Reconciliation.xlsx</code>.
+    </div>
+</div>
+</body>
+</html>
+"""
+
+with open(html_file, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Đã tạo báo cáo HTML Quý 2 thành công tại: {html_file}")

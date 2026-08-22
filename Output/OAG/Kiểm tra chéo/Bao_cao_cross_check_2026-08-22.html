@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Báo cáo Kiểm tra Chéo BCTC - OpenAsia</title>
+    <style>
+        th.sortable { cursor: pointer; user-select: none; position: relative; }
+        th.sortable:hover { background-color: #163C5E; }
+        .sort-icon { font-size: 10px; margin-left: 4px; opacity: 0.6; }
+        .top-row { background-color: #FFF7ED !important; font-weight: bold; }
+        .top-row td { color: #C2410C !important; }
+        .dropdown-panel { display: none; position: absolute; background: #FFFFFF; border: 1px solid #CBD5E1; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border-radius: 6px; padding: 12px; z-index: 100; min-width: 220px; }
+        .dropdown-panel label { display: block; margin-bottom: 6px; font-size: 12px; cursor: pointer; color: #334155; }
+        .filter-btn { background-color: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; font-family: Arial, sans-serif; display: flex; align-items: center; gap: 5px; }
+        .filter-btn:hover { background-color: #F1F5F9; }
+    </style>
+</head>
+<body style="background-color: #F1F5F9; padding: 20px; font-family: Arial, sans-serif;">
+<div style="max-width: 1050px; margin: 0 auto;">
+    <div style="background-color: #E2E8F0; padding: 10px 16px; border-top-left-radius: 8px; border-top-right-radius: 8px; font-weight: bold; color: #1E293B; border: 1px solid #CBD5E1; border-bottom: none; font-size: 14px; display: flex; justify-content: space-between; align-items: center;">
+        <span>✂️ PHẦN 1: TIN NHẮN GỬI TẬP ĐOÀN (Dành để Copy-Paste nhanh)</span>
+        <button onclick="copyMessage()" style="background-color: #1F4E78; color: #FFFFFF; border: 1px solid #102A43; padding: 5px 14px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12px; font-family: Arial, sans-serif; display: flex; align-items: center; gap: 5px;">📋 Sao chép tin nhắn</button>
+    </div>
+    <div style="margin-bottom: 30px; border: 2px dashed #3B82F6; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);">
+        <div id="msgContent" style="font-family: Arial, sans-serif; font-size: 13.5px; color: #000000; line-height: 1.6; padding: 18px; background-color: #FFFFFF;">
+            <p style="margin-top:0;">Kính gửi anh/chị kế toán Tập đoàn <strong>OpenAsia</strong>,</p>
+            <p>Em xin gửi cập nhật tiến độ kiểm tra chéo ngày <strong>22/08/2026</strong>:</p>
+            <p style="background-color: #FFF7ED; padding: 10px 14px; border-left: 4px solid #F97316; color: #7C2D12; font-size: 13px;">
+                ⚠️ <strong>Đơn vị trọng điểm cần tập trung xử lý:</strong> TSHN, TSHCM, THBD, CN VB, ADJ@OAG.CS
+            </p>
+            <p>Nhờ anh/chị tiếp tục rà soát, điều chỉnh số liệu sổ sách.</p>
+            <p><strong>Thời hạn:</strong> 17/7/2026 (Đã quá hạn)</p>
+            <p>Trân trọng cảm ơn anh/chị.</p>
+            <p style="margin-bottom:0;"><strong>Tài liệu hướng dẫn:</strong> <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="color: #1F4E78; text-decoration: underline;">https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true</a></p>
+        </div>
+    </div>
+    <div style="background-color: #E2E8F0; padding: 10px 16px; border-top-left-radius: 8px; border-top-right-radius: 8px; font-weight: bold; color: #1E293B; border: 1px solid #CBD5E1; border-bottom: none; font-size: 14px; display: flex; justify-content: space-between; align-items: center;">
+        <span>📊 PHẦN 2: BÁO CÁO CHI TIẾT CÁC ĐƠN VỊ (Chi tiết theo 6 Nhóm Kiểm Tra Chéo)</span>
+        <button onclick="exportPart2ToExcel()" style="background-color: #1F4E78; color: #FFFFFF; border: 1px solid #102A43; padding: 5px 14px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12px; font-family: Arial, sans-serif; display: flex; align-items: center; gap: 5px;">
+            📥 Xuất Excel Chi Tiết (Phần 2)
+        </button>
+    </div>
+    <div style="border: 1px solid #CBD5E1; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); background-color: #FFFFFF; padding: 20px; margin-bottom: 30px;">
+        <div style="margin-bottom: 20px; background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 15px;">
+            <h3 style="margin-top:0; margin-bottom: 10px; color: #1F4E78; font-size: 15px;">TÓM TẮT CHỈ SỐ KIỂM TRA CHÉO - OpenAsia</h3>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 180px; background-color: #EFF6FF; border: 1px solid #BFDBFE; padding: 10px; border-radius: 6px; text-align: center;">
+                    <div style="font-size: 11px; color: #1E40AF; font-weight: bold;">TỔNG SỐ DÒNG CHÊNH LỆCH</div>
+                    <div style="font-size: 20px; font-weight: bold; color: #1E3A8A; margin-top: 4px;">40</div>
+                </div>
+                <div style="flex: 1; min-width: 180px; background-color: #FEF3C7; border: 1px solid #FDE68A; padding: 10px; border-radius: 6px; text-align: center;">
+                    <div style="font-size: 11px; color: #92400E; font-weight: bold;">SỐ ĐƠN VỊ CÓ CHÊNH LỆCH</div>
+                    <div style="font-size: 20px; font-weight: bold; color: #78350F; margin-top: 4px;">9</div>
+                </div>
+                <div style="flex: 1; min-width: 180px; background-color: #FEE2E2; border: 1px solid #FCA5A5; padding: 10px; border-radius: 6px; text-align: center;">
+                    <div style="font-size: 11px; color: #991B1B; font-weight: bold;">SỐ NHÓM CHECK THỰC TẾ</div>
+                    <div style="font-size: 20px; font-weight: bold; color: #7F1D1D; margin-top: 4px;">3</div>
+                </div>
+            </div>
+        </div>
+        <div class="part2-group-block" data-group-name="III. Nhóm [BS, PL, CF]" style="margin-top: 25px; margin-bottom: 15px;">
+            <div style="background-color: #1F4E78; color: #FFFFFF; padding: 8px 12px; font-weight: bold; font-size: 13.5px; border-radius: 4px 4px 0 0; display: flex; justify-content: space-between; align-items: center;">
+                <span>III. Nhóm [BS, PL, CF]</span>
+                <span style="font-family: Arial, sans-serif; font-size: 11px; background-color: #3B82F6; padding: 2px 8px; border-radius: 10px;">16 chỉ tiêu</span>
+            </div>
+            <table cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; font-family:Arial, sans-serif; font-size:12px; border: 1px solid #CBD5E1;">
+                <thead>
+                    <tr style="background-color:#E2E8F0; color:#1E293B;">
+                        <th style="width: 14%; padding: 8px 12px; text-align:left; border-right: 1px solid #CBD5E1;">Đơn vị</th>
+                        <th style="width: 32%; padding: 8px 12px; text-align:left; border-right: 1px solid #CBD5E1;">Chỉ tiêu / Nguồn đối chiếu</th>
+                        <th style="width: 18%; padding: 8px 12px; text-align:right; border-right: 1px solid #CBD5E1;">Giá trị A</th>
+                        <th style="width: 18%; padding: 8px 12px; text-align:right; border-right: 1px solid #CBD5E1;">Giá trị B</th>
+                        <th style="width: 18%; padding: 8px 12px; text-align:right;">Chênh lệch</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHCM</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">Cash/CF vs. Cash/BS (TT99) - Xử lý hết lệch Nhóm II là phần này tự khớp <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(Cash/CF | Cash/BS)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">172,025,774,782</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">68,866,226,311</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">103,159,548,471</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHN</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">PBT/CF vs. PBT/PnL (TT99) <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(PBT/CF | PBT/PnL)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">314,815,247,806</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">368,877,416,713</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">-54,062,168,907</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHN</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">LỢI NHUẬN SAU THUẾ <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(MGT REPORT | PL-TT99)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">251,852,198,245</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">305,914,367,152</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">-54,062,168,907</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHN</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">Cash/CF vs. Cash/BS (TT99) - Xử lý hết lệch Nhóm II là phần này tự khớp <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(Cash/CF | Cash/BS)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">600,572,192,576</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">649,567,144,970</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">-48,994,952,394</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHCM</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">PBT/CF vs. PBT/PnL (TT99) <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(PBT/CF | PBT/PnL)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">515,797,742,362</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">546,185,911,071</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">-30,388,168,709</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHCM</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">LỢI NHUẬN SAU THUẾ <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(MGT REPORT | PL-TT99)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">412,638,193,891</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">443,026,362,600</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">-30,388,168,709</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHN</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">BS Equation <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(TỔNG TÀI SẢN | TỔNG NGUỒN VỐN)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">2,231,515,894,929</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">2,229,113,886,696</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">2,402,008,233</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHN</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">BS Equation Check (TT99) <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(Tổng tài sản | Tổng nguồn vốn)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">2,231,515,894,929</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">2,229,113,886,696</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">2,402,008,233</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">THBD</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">LỢI NHUẬN SAU THUẾ <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(MGT REPORT | PL-TT99)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-18,775,491,605</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-18,761,998,569</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">-13,493,036</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">THBD</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">PBT/CF vs. PBT/PnL (TT99) <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(PBT/CF | PBT/PnL)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-18,775,491,605</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-18,761,998,569</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">-13,493,036</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">ADJ@OAV.CS</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">PBT/CF vs. PBT/PnL (TT99) <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(PBT/CF | PBT/PnL)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-1,460,470,632</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-1,463,533,132</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">3,062,500</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">ADJ@OAV.CS</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">LỢI NHUẬN SAU THUẾ <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(MGT REPORT | PL-TT99)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-1,460,470,632</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-1,463,533,132</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">3,062,500</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">ADJ@OAG.CS</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">LỢI NHUẬN SAU THUẾ <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(MGT REPORT | PL-TT99)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">2,311,280,382</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">2,309,877,604</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">1,402,778</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">ADJ@OAG.CS</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">PBT/CF vs. PBT/PnL (TT99) <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(PBT/CF | PBT/PnL)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">3,860,773,469</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">3,859,370,691</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">1,402,778</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHCM</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">BS Equation Check (TT99) <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(Tổng tài sản | Tổng nguồn vốn)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">1,733,570,642,178</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">1,733,570,201,178</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">441,000</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHCM</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">BS Equation <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(TỔNG TÀI SẢN | TỔNG NGUỒN VỐN)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">1,733,570,642,178</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">1,733,570,201,178</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">441,000</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div style="margin-top: 8px; padding: 8px 12px; background-color: #F0F9FF; border-left: 3px solid #0284C7; font-size: 11.5px; color: #0369A1;">
+                💡 <strong>Khuyến nghị hành động chung:</strong> Rà soát Bảng cân đối số phát sinh (TB) xem đã cân giữa Tổng Tài sản và Tổng Nguồn vốn, đồng thời đối chiếu tiền mặt/tiền gửi trên BS và CF.
+            </div>
+        </div>
+        <div class="part2-group-block" data-group-name="IV. Nhóm [CF Check]" style="margin-top: 25px; margin-bottom: 15px;">
+            <div style="background-color: #1F4E78; color: #FFFFFF; padding: 8px 12px; font-weight: bold; font-size: 13.5px; border-radius: 4px 4px 0 0; display: flex; justify-content: space-between; align-items: center;">
+                <span>IV. Nhóm [CF Check]</span>
+                <span style="font-family: Arial, sans-serif; font-size: 11px; background-color: #3B82F6; padding: 2px 8px; border-radius: 10px;">12 chỉ tiêu</span>
+            </div>
+            <table cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; font-family:Arial, sans-serif; font-size:12px; border: 1px solid #CBD5E1;">
+                <thead>
+                    <tr style="background-color:#E2E8F0; color:#1E293B;">
+                        <th style="width: 14%; padding: 8px 12px; text-align:left; border-right: 1px solid #CBD5E1;">Đơn vị</th>
+                        <th style="width: 32%; padding: 8px 12px; text-align:left; border-right: 1px solid #CBD5E1;">Chỉ tiêu / Nguồn đối chiếu</th>
+                        <th style="width: 18%; padding: 8px 12px; text-align:right; border-right: 1px solid #CBD5E1;">Giá trị A</th>
+                        <th style="width: 18%; padding: 8px 12px; text-align:right; border-right: 1px solid #CBD5E1;">Giá trị B</th>
+                        <th style="width: 18%; padding: 8px 12px; text-align:right;">Chênh lệch</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHCM</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">Chi phí thuế TNDN <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(Chi phí TK 8211 - CP thuế TNDN Hiện hành | PS Có TK 3334 - Thuế TNDN phải nộp (phải thu))</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">103,159,548,471</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">0</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">103,159,548,471</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHN</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">Chi phí thuế TNDN <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(Chi phí TK 8211 - CP thuế TNDN Hiện hành | PS Có TK 3334 - Thuế TNDN phải nộp (phải thu))</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">62,963,049,561</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">110,946,470,912</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">-47,983,421,351</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">ADJ@OAG.CS</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">Chi phí lãi vay <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(Chi phí TK 635 - Chi phí lãi vay | PS Có TK 335, 338 - Chi phí lãi vay phải trả)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-54,687,875,255</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-24,102,660,123</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">-30,585,215,132</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">ADJ@OAG.CS</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">Lãi tiền gửi, tiền cho vay <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(PS Nợ TK 138x - Phải thu lãi tiền gửi, tiền cho vay | Doanh thu TK 515 - Lãi tiền gửi, tiền cho vay)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-24,102,660,123</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-54,687,875,255</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">30,585,215,132</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">ADJ@Opal.CS</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">Chi phí lãi vay <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(Chi phí TK 635 - Chi phí lãi vay | PS Có TK 335, 338 - Chi phí lãi vay phải trả)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-1,935,931,506</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-898,780,822</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">-1,037,150,684</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">ADJ@Opal.CS</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">Lãi tiền gửi, tiền cho vay <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(PS Nợ TK 138x - Phải thu lãi tiền gửi, tiền cho vay | Doanh thu TK 515 - Lãi tiền gửi, tiền cho vay)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-898,780,822</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-1,935,931,506</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">1,037,150,684</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">ADJ@OAV.CS</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">Lãi tiền gửi, tiền cho vay <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(PS Nợ TK 138x - Phải thu lãi tiền gửi, tiền cho vay | Doanh thu TK 515 - Lãi tiền gửi, tiền cho vay)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-616,333,099</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-1,206,711,181</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">590,378,082</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">ADJ@OAV.CS</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">Chi phí lãi vay <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(Chi phí TK 635 - Chi phí lãi vay | PS Có TK 335, 338 - Chi phí lãi vay phải trả)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-1,206,711,181</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-616,333,099</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">-590,378,082</td>
+                    </tr>
+                    <tr style="background-color: #FFFFFF;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #0F172A; ">ADJ@VB.CS</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; ">Chi phí lãi vay <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(Chi phí TK 635 - Chi phí lãi vay | PS Có TK 335, 338 - Chi phí lãi vay phải trả)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; ">-403,455,891</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; ">-186,691,397</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; ">-216,764,494</td>
+                    </tr>
+                    <tr style="background-color: #F8FAFC;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #0F172A; ">ADJ@VB.CS</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; ">Lãi tiền gửi, tiền cho vay <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(PS Nợ TK 138x - Phải thu lãi tiền gửi, tiền cho vay | Doanh thu TK 515 - Lãi tiền gửi, tiền cho vay)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; ">-186,691,397</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; ">-403,455,891</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; ">216,764,494</td>
+                    </tr>
+                    <tr style="background-color: #FFFFFF;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #0F172A; ">ADJ@Omvest.CS</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; ">Lãi tiền gửi, tiền cho vay <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(PS Nợ TK 138x - Phải thu lãi tiền gửi, tiền cho vay | Doanh thu TK 515 - Lãi tiền gửi, tiền cho vay)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; ">-165,871,561</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; ">-358,462,468</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; ">192,590,907</td>
+                    </tr>
+                    <tr style="background-color: #F8FAFC;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #0F172A; ">ADJ@Omvest.CS</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; ">Chi phí lãi vay <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(Chi phí TK 635 - Chi phí lãi vay | PS Có TK 335, 338 - Chi phí lãi vay phải trả)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; ">-358,462,468</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; ">-165,871,561</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; ">-192,590,907</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div style="margin-top: 8px; padding: 8px 12px; background-color: #F0F9FF; border-left: 3px solid #0284C7; font-size: 11.5px; color: #0369A1;">
+                💡 <strong>Khuyến nghị hành động chung:</strong> Kiểm tra sơ đồ hạch toán và công thức tính lưu chuyển tiền tệ, lãi tiền gửi/cho vay, chi phí lãi vay.
+            </div>
+        </div>
+        <div class="part2-group-block" data-group-name="VI. Nhóm [Phải thu phải trả]" style="margin-top: 25px; margin-bottom: 15px;">
+            <div style="background-color: #1F4E78; color: #FFFFFF; padding: 8px 12px; font-weight: bold; font-size: 13.5px; border-radius: 4px 4px 0 0; display: flex; justify-content: space-between; align-items: center;">
+                <span>VI. Nhóm [Phải thu phải trả]</span>
+                <span style="font-family: Arial, sans-serif; font-size: 11px; background-color: #3B82F6; padding: 2px 8px; border-radius: 10px;">12 chỉ tiêu</span>
+            </div>
+            <table cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; font-family:Arial, sans-serif; font-size:12px; border: 1px solid #CBD5E1;">
+                <thead>
+                    <tr style="background-color:#E2E8F0; color:#1E293B;">
+                        <th style="width: 14%; padding: 8px 12px; text-align:left; border-right: 1px solid #CBD5E1;">Đơn vị</th>
+                        <th style="width: 32%; padding: 8px 12px; text-align:left; border-right: 1px solid #CBD5E1;">Chỉ tiêu / Nguồn đối chiếu</th>
+                        <th style="width: 18%; padding: 8px 12px; text-align:right; border-right: 1px solid #CBD5E1;">Giá trị A</th>
+                        <th style="width: 18%; padding: 8px 12px; text-align:right; border-right: 1px solid #CBD5E1;">Giá trị B</th>
+                        <th style="width: 18%; padding: 8px 12px; text-align:right;">Chênh lệch</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHN</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">Phải thu dài hạn khác <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(BS | Note AR/AP)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">770,939,863,302</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">90,939,863,302</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">680,000,000,000</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHN</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">Phải thu ngắn hạn khác <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(BS | Note AR/AP)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">21,525,750,415</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">701,525,750,415</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">-680,000,000,000</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHN</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">Đầu tư nắm giữ đến ngày đáo hạn - Tiền gửi có kỳ hạn ngắn hạn <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(BS | Note theo đối tượng)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">136,466,682,622</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">0</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">136,466,682,622</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHN</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">DOANH THU VÀ CÁC KHOẢN GIẢM TRỪ DOANH THU <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(PL | Note)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">1,478,564,480,025</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">1,532,626,648,932</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">-54,062,168,907</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHCM</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">DOANH THU VÀ CÁC KHOẢN GIẢM TRỪ DOANH THU <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(PL | Note)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">1,644,063,618,152</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">1,674,451,786,861</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">-30,388,168,709</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHCM</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">Đầu tư nắm giữ đến ngày đáo hạn - Tiền gửi có kỳ hạn ngắn hạn <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(BS | Note theo đối tượng)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">17,070,880,024</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">0</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">17,070,880,024</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHCM</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">Trả trước cho nhà cung cấp ngắn hạn <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(BS | Note AR/AP)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">18,112,969,584</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">20,413,676,784</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">-2,300,707,200</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHCM</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">Dự phòng phải trả ngắn hạn <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(BS | Note AR/AP)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">1,345,751,044</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">0</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">1,345,751,044</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">CN VB</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">Phải thu ngắn hạn khác <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(BS | Note AR/AP)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">2,444,280,704</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">2,405,000,000</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">39,280,704</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">THBD</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">DOANH THU VÀ CÁC KHOẢN GIẢM TRỪ DOANH THU <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(PL | Note)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">59,773,349,418</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">59,786,842,454</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">-13,493,036</td>
+                    </tr>
+                    <tr style="background-color: #FFF7ED;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">ADJ@OAV.CS</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; font-weight: bold;">DOANH THU VÀ CÁC KHOẢN GIẢM TRỪ DOANH THU <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(PL | Note)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-21,055,926,380</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; font-weight: bold;">-21,058,988,880</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; font-weight: bold;">3,062,500</td>
+                    </tr>
+                    <tr style="background-color: #FFFFFF;">
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; color: #0F172A; ">ADJ@OAG.CS</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; color: #334155; ">DOANH THU VÀ CÁC KHOẢN GIẢM TRỪ DOANH THU <a href="https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a><br><span style="font-size: 10.5px; color: #64748B;">(PL | Note)</span></td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; ">-69,826,086,080</td>
+                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #334155; ">-69,827,488,858</td>
+                        <td style="border-bottom:1px solid #E2E8F0; padding:6px 12px; text-align:right; white-space:nowrap; color: #DC2626; ">1,402,778</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div style="margin-top: 8px; padding: 8px 12px; background-color: #F0F9FF; border-left: 3px solid #0284C7; font-size: 11.5px; color: #0369A1;">
+                💡 <strong>Khuyến nghị hành động chung:</strong> Đối chiếu chi tiết công nợ phải thu, phải trả, trả trước, vay nợ giữa Bảng cân đối kế toán và các phụ lục Thuyết minh báo cáo tài chính.
+            </div>
+        </div>
+    </div>
+    <div style="background-color: #E2E8F0; padding: 10px 16px; border-top-left-radius: 8px; border-top-right-radius: 8px; font-weight: bold; color: #1E293B; border: 1px solid #CBD5E1; border-bottom: none; font-size: 14px;">
+        PHẦN 3: THỐNG KÊ ĐƠN VỊ LỆCH TẠI NHIỀU PHÉP KIỂM TRA NHẤT
+    </div>
+    <div style="border: 1px solid #CBD5E1; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); background-color: #FFFFFF; padding: 20px;">
+        <div style="margin-bottom: 8px; font-size: 13px; color: #334155; font-weight: bold;">
+            Bảng tổng hợp thống kê chênh lệch theo đơn vị (Thứ tự mặc định: Đơn vị trực thuộc → Số nhóm lệch giảm dần → Giá trị tuyệt đối giảm dần → Bộ sổ ADJ@ ở cuối)
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 14px; background-color: #F8FAFC; padding: 12px; border: 1px solid #E2E8F0; border-radius: 6px;">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="🔍 Tìm theo mã đơn vị..." style="padding: 6px 10px; border: 1px solid #CBD5E1; border-radius: 4px; font-size: 12px; width: 150px; font-family: Arial, sans-serif;">
+                <select id="typeFilter" onchange="filterTable()" style="padding: 6px 8px; border: 1px solid #CBD5E1; border-radius: 4px; font-size: 12px; font-family: Arial, sans-serif;">
+                    <option value="ALL">Tất cả bộ sổ</option>
+                    <option value="UNIT">Chỉ đơn vị trực thuộc</option>
+                    <option value="ADJ">Chỉ bộ sổ điều chỉnh (ADJ@)</option>
+                </select>
+                <div style="position: relative; display: inline-block;">
+                    <button class="filter-btn" type="button" onclick="toggleDropdown('groupFilterPanel')">
+                        🏷️ Lọc theo Nhóm <span id="groupFilterCount" style="background: #3B82F6; color: white; padding: 1px 6px; border-radius: 10px; font-size: 10px;">Tất cả</span> ▾
+                    </button>
+                    <div id="groupFilterPanel" class="dropdown-panel" style="min-width: 250px;">
+                        <div style="font-weight: bold; margin-bottom: 8px; border-bottom: 1px solid #E2E8F0; padding-bottom: 4px;">Chọn nhóm chênh lệch:</div>
+                        <label><input type="checkbox" class="grp-checkbox" value="I" onchange="filterTable()" checked> Sale vs AR nội bộ</label>
+                        <label><input type="checkbox" class="grp-checkbox" value="II" onchange="filterTable()" checked> Purchase vs AP nội bộ</label>
+                        <label><input type="checkbox" class="grp-checkbox" value="III" onchange="filterTable()" checked> Cân đối BS, PL, CF</label>
+                        <label><input type="checkbox" class="grp-checkbox" value="IV" onchange="filterTable()" checked> CF Check</label>
+                        <label><input type="checkbox" class="grp-checkbox" value="V" onchange="filterTable()" checked> Biến động vốn chủ sở hữu</label>
+                        <label><input type="checkbox" class="grp-checkbox" value="VI" onchange="filterTable()" checked> Phải thu phải trả</label>
+                        <div style="margin-top: 8px; pt: 4px; border-top: 1px solid #E2E8F0; display: flex; justify-content: space-between;">
+                            <a href="javascript:void(0)" onclick="selectAllGroups(true)" style="font-size: 11px; color: #0284C7; text-decoration: none;">Chọn tất cả</a>
+                            <a href="javascript:void(0)" onclick="selectAllGroups(false)" style="font-size: 11px; color: #DC2626; text-decoration: none;">Bỏ chọn hết</a>
+                        </div>
+                    </div>
+                </div>
+                <div style="position: relative; display: inline-block;">
+                    <button class="filter-btn" type="button" onclick="toggleDropdown('colTogglePanel')">
+                        👁️ Hiện/Ẩn Cột ▾
+                    </button>
+                    <div id="colTogglePanel" class="dropdown-panel">
+                        <div style="font-weight: bold; margin-bottom: 8px; border-bottom: 1px solid #E2E8F0; padding-bottom: 4px;">Hiển thị cột trong bảng:</div>
+                        <label><input type="checkbox" onchange="toggleColumn(0, this.checked)" checked> Cột 1: Mã đơn vị / Bộ sổ</label>
+                        <label><input type="checkbox" onchange="toggleColumn(1, this.checked)" checked> Cột 2: Tên các nhóm chênh lệch</label>
+                        <label><input type="checkbox" onchange="toggleColumn(2, this.checked)" checked> Cột 3: Số nhóm chênh lệch</label>
+                        <label><input type="checkbox" onchange="toggleColumn(3, this.checked)" checked> Cột 4: Tổng giá trị chênh lệch</label>
+                        <label><input type="checkbox" onchange="toggleColumn(4, this.checked)" checked> Cột 5: Đánh giá ưu tiên</label>
+                    </div>
+                </div>
+                <button onclick="resetDefaultSort()" style="background-color: #0284C7; color: #FFFFFF; border: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12px; font-family: Arial, sans-serif;" title="Sắp xếp lại theo Ưu tiên: Đơn vị trực thuộc -> Số nhóm giảm dần -> Giá trị giảm dần -> ADJ@ ở cuối">
+                    ↻ Sort Ưu Tiên Mặc Định
+                </button>
+            </div>
+            <button onclick="exportToExcel()" style="background-color: #1F4E78; color: #FFFFFF; border: 1px solid #102A43; padding: 6px 14px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12px; font-family: Arial, sans-serif;">
+                Xuất Excel (.csv)
+            </button>
+        </div>
+        <table id="statsTable" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; font-family:Arial, sans-serif; font-size:12px; border: 1px solid #CBD5E1;">
+            <thead>
+                <tr style="background-color:#1F4E78; color:#FFFFFF;">
+                    <th class="sortable col-0" onclick="sortTable(0)" style="width: 15%; padding: 10px 12px; text-align:left; border-right: 1px solid #334155;">Mã đơn vị / Bộ sổ <span id="sortCol0" class="sort-icon">⇅</span></th>
+                    <th class="sortable col-1" onclick="sortTable(1)" style="width: 30%; padding: 10px 12px; text-align:left; border-right: 1px solid #334155;">Các nhóm chênh lệch <span id="sortCol1" class="sort-icon">⇅</span></th>
+                    <th class="sortable col-2" onclick="sortTable(2)" style="width: 15%; padding: 10px 12px; text-align:center; border-right: 1px solid #334155;">Số nhóm lệch <span id="sortCol2" class="sort-icon">⇅</span></th>
+                    <th class="sortable col-3" onclick="sortTable(3)" style="width: 22%; padding: 10px 12px; text-align:right; border-right: 1px solid #334155;">Tổng giá trị chênh lệch (VND) <span id="sortCol3" class="sort-icon">⇅</span></th>
+                    <th class="sortable col-4" onclick="sortTable(4)" style="width: 18%; padding: 10px 12px; text-align:center;">Đánh giá ưu tiên <span id="sortCol4" class="sort-icon">⇅</span></th>
+                </tr>
+            </thead>
+            <tbody id="statsBody">
+                <tr class="top-row" style="background-color: #FFF7ED;" data-comcode="TSHN" data-isadj="0" data-groupcount="3" data-absdiff="1760435579554.0" data-groups="III,IV,VI" data-groupsread="Cân đối BS, PL, CF; CF Check; Phải thu phải trả" data-priority="Ưu tiên cao (3/3 nhóm)" data-priorityrank="70.00000000000057">
+                    <td class="col-0" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHN</td>
+                    <td class="col-1" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:left; color: #334155; font-weight: bold;">Cân đối BS, PL, CF; CF Check; Phải thu phải trả</td>
+                    <td class="col-2" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; font-weight: bold;">3 / 3</td>
+                    <td class="col-3" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:right; white-space:nowrap; color: #C2410C; font-weight: bold;">1,760,435,579,554</td>
+                    <td class="col-4" style="border-bottom:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; color: #334155; font-weight: bold;">Ưu tiên cao (3/3 nhóm)</td>
+                </tr>
+                <tr class="top-row" style="background-color: #FFF7ED;" data-comcode="TSHCM" data-isadj="0" data-groupcount="3" data-absdiff="318201823337.0" data-groups="III,IV,VI" data-groupsread="Cân đối BS, PL, CF; CF Check; Phải thu phải trả" data-priority="Ưu tiên cao (3/3 nhóm)" data-priorityrank="70.00000000000314">
+                    <td class="col-0" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">TSHCM</td>
+                    <td class="col-1" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:left; color: #334155; font-weight: bold;">Cân đối BS, PL, CF; CF Check; Phải thu phải trả</td>
+                    <td class="col-2" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; font-weight: bold;">3 / 3</td>
+                    <td class="col-3" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:right; white-space:nowrap; color: #C2410C; font-weight: bold;">318,201,823,337</td>
+                    <td class="col-4" style="border-bottom:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; color: #334155; font-weight: bold;">Ưu tiên cao (3/3 nhóm)</td>
+                </tr>
+                <tr class="" style="background-color: #FFFFFF;" data-comcode="THBD" data-isadj="0" data-groupcount="2" data-absdiff="40479108.0" data-groups="III,VI" data-groupsread="Cân đối BS, PL, CF; Phải thu phải trả" data-priority="Ưu tiên cao (2/3 nhóm)" data-priorityrank="80.00000002470411">
+                    <td class="col-0" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; white-space:nowrap; color: #0F172A; font-weight: bold;">THBD</td>
+                    <td class="col-1" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:left; color: #334155; font-weight: bold;">Cân đối BS, PL, CF; Phải thu phải trả</td>
+                    <td class="col-2" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; font-weight: bold;">2 / 3</td>
+                    <td class="col-3" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:right; white-space:nowrap; color: #0F172A; font-weight: bold;">40,479,108</td>
+                    <td class="col-4" style="border-bottom:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; color: #334155; font-weight: bold;">Ưu tiên cao (2/3 nhóm)</td>
+                </tr>
+                <tr class="" style="background-color: #F8FAFC;" data-comcode="CN VB" data-isadj="0" data-groupcount="1" data-absdiff="39280704.0" data-groups="VI" data-groupsread="Phải thu phải trả" data-priority="Thông thường (1/3 nhóm)" data-priorityrank="90.0000000254578">
+                    <td class="col-0" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; white-space:nowrap; color: #0F172A; ">CN VB</td>
+                    <td class="col-1" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:left; color: #334155; ">Phải thu phải trả</td>
+                    <td class="col-2" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; ">1 / 3</td>
+                    <td class="col-3" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:right; white-space:nowrap; color: #0F172A; ">39,280,704</td>
+                    <td class="col-4" style="border-bottom:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; color: #334155; ">Thông thường (1/3 nhóm)</td>
+                </tr>
+                <tr class="top-row" style="background-color: #FFF7ED;" data-comcode="ADJ@OAG.CS" data-isadj="1" data-groupcount="3" data-absdiff="61174638598.0" data-groups="III,IV,VI" data-groupsread="Cân đối BS, PL, CF; CF Check; Phải thu phải trả" data-priority="Ưu tiên cao (3/3 nhóm) - Điều chỉnh CS" data-priorityrank="1070.0000000000164">
+                    <td class="col-0" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">ADJ@OAG.CS</td>
+                    <td class="col-1" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:left; color: #334155; font-weight: bold;">Cân đối BS, PL, CF; CF Check; Phải thu phải trả</td>
+                    <td class="col-2" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; font-weight: bold;">3 / 3</td>
+                    <td class="col-3" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:right; white-space:nowrap; color: #C2410C; font-weight: bold;">61,174,638,598</td>
+                    <td class="col-4" style="border-bottom:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; color: #334155; font-weight: bold;">Ưu tiên cao (3/3 nhóm) - Điều chỉnh CS</td>
+                </tr>
+                <tr class="top-row" style="background-color: #FFF7ED;" data-comcode="ADJ@OAV.CS" data-isadj="1" data-groupcount="3" data-absdiff="1189943664.0" data-groups="III,IV,VI" data-groupsread="Cân đối BS, PL, CF; CF Check; Phải thu phải trả" data-priority="Ưu tiên cao (3/3 nhóm) - Điều chỉnh CS" data-priorityrank="1070.0000000008404">
+                    <td class="col-0" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">ADJ@OAV.CS</td>
+                    <td class="col-1" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:left; color: #334155; font-weight: bold;">Cân đối BS, PL, CF; CF Check; Phải thu phải trả</td>
+                    <td class="col-2" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; font-weight: bold;">3 / 3</td>
+                    <td class="col-3" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:right; white-space:nowrap; color: #C2410C; font-weight: bold;">1,189,943,664</td>
+                    <td class="col-4" style="border-bottom:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; color: #334155; font-weight: bold;">Ưu tiên cao (3/3 nhóm) - Điều chỉnh CS</td>
+                </tr>
+                <tr class="top-row" style="background-color: #FFF7ED;" data-comcode="ADJ@Opal.CS" data-isadj="1" data-groupcount="1" data-absdiff="2074301368.0" data-groups="IV" data-groupsread="CF Check" data-priority="Thông thường (1/3 nhóm) - Điều chỉnh CS" data-priorityrank="1090.000000000482">
+                    <td class="col-0" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; white-space:nowrap; color: #C2410C; font-weight: bold;">ADJ@Opal.CS</td>
+                    <td class="col-1" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:left; color: #334155; font-weight: bold;">CF Check</td>
+                    <td class="col-2" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; font-weight: bold;">1 / 3</td>
+                    <td class="col-3" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:right; white-space:nowrap; color: #C2410C; font-weight: bold;">2,074,301,368</td>
+                    <td class="col-4" style="border-bottom:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; color: #334155; font-weight: bold;">Thông thường (1/3 nhóm) - Điều chỉnh CS</td>
+                </tr>
+                <tr class="" style="background-color: #F8FAFC;" data-comcode="ADJ@VB.CS" data-isadj="1" data-groupcount="1" data-absdiff="433528988.0" data-groups="IV" data-groupsread="CF Check" data-priority="Thông thường (1/3 nhóm) - Điều chỉnh CS" data-priorityrank="1090.0000000023067">
+                    <td class="col-0" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; white-space:nowrap; color: #0F172A; ">ADJ@VB.CS</td>
+                    <td class="col-1" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:left; color: #334155; ">CF Check</td>
+                    <td class="col-2" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; ">1 / 3</td>
+                    <td class="col-3" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:right; white-space:nowrap; color: #0F172A; ">433,528,988</td>
+                    <td class="col-4" style="border-bottom:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; color: #334155; ">Thông thường (1/3 nhóm) - Điều chỉnh CS</td>
+                </tr>
+                <tr class="" style="background-color: #FFFFFF;" data-comcode="ADJ@Omvest.CS" data-isadj="1" data-groupcount="1" data-absdiff="385181814.0" data-groups="IV" data-groupsread="CF Check" data-priority="Thông thường (1/3 nhóm) - Điều chỉnh CS" data-priorityrank="1090.0000000025962">
+                    <td class="col-0" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; white-space:nowrap; color: #0F172A; ">ADJ@Omvest.CS</td>
+                    <td class="col-1" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:left; color: #334155; ">CF Check</td>
+                    <td class="col-2" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; ">1 / 3</td>
+                    <td class="col-3" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:right; white-space:nowrap; color: #0F172A; ">385,181,814</td>
+                    <td class="col-4" style="border-bottom:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; color: #334155; ">Thông thường (1/3 nhóm) - Điều chỉnh CS</td>
+                </tr>
+            </tbody>
+        </table>
+        <div style="margin-top: 15px; padding: 10px 14px; background-color: #F8FAFC; border-left: 4px solid #1F4E78; font-size: 12px; color: #334155;">
+            <strong>Hướng dẫn tương tác:</strong> Nhấp vào tiêu đề bất kỳ cột nào để sắp xếp (Tăng/Giảm hoặc Sort theo Thứ tự Ưu tiên). Sử dụng nút Lọc theo Nhóm để chọn các đơn vị có phát sinh chênh lệch ở các nhóm tương ứng. Sử dụng nút Hiện/Ẩn Cột để tùy chỉnh giao diện xem.
+        </div>
+    </div>
+    <script>
+    function copyMessage() {
+        var msgElement = document.getElementById("msgContent");
+        if (!msgElement) return;
+        var msgText = msgElement.innerText;
+        navigator.clipboard.writeText(msgText).then(function() {
+            alert("Đã sao chép nội dung tin nhắn gửi Tập đoàn!");
+        }).catch(function(err) {
+            alert("Không thể sao chép tự động. Vui lòng chọn và sao chép thủ công.");
+        });
+    }
+    var currentSortCol = -1;
+    var sortAsc = false;
+    function toggleDropdown(panelId) {
+        var panel = document.getElementById(panelId);
+        var isVisible = panel.style.display === "block";
+        document.querySelectorAll(".dropdown-panel").forEach(function(p) { p.style.display = "none"; });
+        if (!isVisible) panel.style.display = "block";
+    }
+    document.addEventListener("click", function(e) {
+        if (!e.target.closest(".dropdown-panel") && !e.target.closest(".filter-btn")) {
+            document.querySelectorAll(".dropdown-panel").forEach(function(p) { p.style.display = "none"; });
+        }
+    });
+    function selectAllGroups(selectState) {
+        document.querySelectorAll(".grp-checkbox").forEach(function(cb) { cb.checked = selectState; });
+        filterTable();
+    }
+    function filterTable() {
+        var search = document.getElementById("searchInput").value.toLowerCase().trim();
+        var type = document.getElementById("typeFilter").value;
+        
+        // Get checked group checkboxes
+        var selectedGroups = [];
+        document.querySelectorAll(".grp-checkbox:checked").forEach(function(cb) { selectedGroups.push(cb.value); });
+        
+        var totalGrpCheckboxes = document.querySelectorAll(".grp-checkbox").length;
+        var countBadge = document.getElementById("groupFilterCount");
+        if (selectedGroups.length === totalGrpCheckboxes) {
+            countBadge.innerText = "Tất cả";
+        } else if (selectedGroups.length === 0) {
+            countBadge.innerText = "Không chọn";
+        } else {
+            countBadge.innerText = selectedGroups.length + " nhóm";
+        }
+        
+        var tbody = document.getElementById("statsBody");
+        var rows = tbody.getElementsByTagName("tr");
+        
+        for (var i = 0; i < rows.length; i++) {
+            var row = rows[i];
+            var comCode = row.getAttribute("data-comcode").toLowerCase();
+            var isAdj = row.getAttribute("data-isadj") === "1";
+            var rowGroups = (row.getAttribute("data-groups") || "").split(",");
+            
+            var matchSearch = comCode.indexOf(search) !== -1;
+            var matchType = true;
+            if (type === "UNIT") matchType = !isAdj;
+            if (type === "ADJ") matchType = isAdj;
+            
+            var matchGroup = false;
+            if (selectedGroups.length === 0) {
+                matchGroup = false;
+            } else if (selectedGroups.length === totalGrpCheckboxes) {
+                matchGroup = true;
+            } else {
+                for (var g = 0; g < rowGroups.length; g++) {
+                    if (selectedGroups.indexOf(rowGroups[g].trim()) !== -1) {
+                        matchGroup = true;
+                        break;
+                    }
+                }
+            }
+            
+            if (matchSearch && matchType && matchGroup) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        }
+    }
+    function toggleColumn(colIdx, isChecked) {
+        var displayVal = isChecked ? "" : "none";
+        document.querySelectorAll(".col-" + colIdx).forEach(function(el) {
+            el.style.display = displayVal;
+        });
+    }
+    function sortTable(colIdx) {
+        var tbody = document.getElementById("statsBody");
+        var rows = Array.from(tbody.getElementsByTagName("tr"));
+        
+        if (currentSortCol === colIdx) {
+            sortAsc = !sortAsc;
+        } else {
+            currentSortCol = colIdx;
+            sortAsc = (colIdx === 0 || colIdx === 1); // Alphabetical asc for col 0 & 1, desc for numbers
+        }
+        
+        // Update icons
+        for (var c = 0; c < 5; c++) {
+            var icon = document.getElementById("sortCol" + c);
+            if (c === colIdx) {
+                icon.innerText = sortAsc ? "▲" : "▼";
+                icon.style.opacity = "1";
+            } else {
+                icon.innerText = "⇅";
+                icon.style.opacity = "0.6";
+            }
+        }
+        
+        rows.sort(function(a, b) {
+            var valA, valB;
+            if (colIdx === 0) {
+                valA = a.getAttribute("data-comcode").toLowerCase();
+                valB = b.getAttribute("data-comcode").toLowerCase();
+                return sortAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+            } else if (colIdx === 1) {
+                valA = a.getAttribute("data-groupsread").toLowerCase();
+                valB = b.getAttribute("data-groupsread").toLowerCase();
+                return sortAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+            } else if (colIdx === 2) {
+                valA = parseInt(a.getAttribute("data-groupcount"));
+                valB = parseInt(b.getAttribute("data-groupcount"));
+                return sortAsc ? valA - valB : valB - valA;
+            } else if (colIdx === 3) {
+                valA = parseFloat(a.getAttribute("data-absdiff"));
+                valB = parseFloat(b.getAttribute("data-absdiff"));
+                return sortAsc ? valA - valB : valB - valA;
+            } else if (colIdx === 4) {
+                valA = parseFloat(a.getAttribute("data-priorityrank"));
+                valB = parseFloat(b.getAttribute("data-priorityrank"));
+                return sortAsc ? valA - valB : valB - valA;
+            }
+        });
+        
+        rows.forEach(function(row) { tbody.appendChild(row); });
+    }
+    function resetDefaultSort() {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("typeFilter").value = "ALL";
+        selectAllGroups(true);
+        currentSortCol = 4; // Priority rank column
+        sortAsc = true;
+        for (var c = 0; c < 5; c++) {
+            var icon = document.getElementById("sortCol" + c);
+            if (c === 4) {
+                icon.innerText = "▲";
+                icon.style.opacity = "1";
+            } else {
+                icon.innerText = "⇅";
+                icon.style.opacity = "0.6";
+            }
+        }
+        var tbody = document.getElementById("statsBody");
+        var rows = Array.from(tbody.getElementsByTagName("tr"));
+        rows.sort(function(a, b) {
+            var rankA = parseFloat(a.getAttribute("data-priorityrank"));
+            var rankB = parseFloat(b.getAttribute("data-priorityrank"));
+            return rankA - rankB;
+        });
+        rows.forEach(function(row) {
+            row.style.display = "";
+            tbody.appendChild(row);
+        });
+    }
+    function exportToExcel() {
+        var table = document.getElementById("statsTable");
+        var csv = [];
+        for (var i = 0; i < table.rows.length; i++) {
+            var row = [], cols = table.rows[i].querySelectorAll("td, th");
+            if (table.rows[i].style.display === "none") continue;
+            for (var j = 0; j < cols.length; j++) {
+                if (cols[j].style.display === "none") continue;
+                var text = cols[j].innerText.replace(/⇅|▲|▼/g, "").replace(/\n/g, " ").trim();
+                row.push('"' + text.replace(/"/g, '""') + '"');
+            }
+            csv.push(row.join(","));
+        }
+        var csvString = "\uFEFF" + csv.join("\n");
+        var blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+        var link = document.createElement("a");
+        var url = URL.createObjectURL(blob);
+       link.setAttribute("href", url);
+       link.setAttribute("download", "Thong_ke_don_vi_lech_cross_check_OAG_2026-08-22.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function exportPart2ToExcel() {
+        var csv = [];
+        csv.push(['"Nhóm kiểm tra"', '"Đơn vị"', '"Chỉ tiêu / Nguồn đối chiếu"', '"Giá trị A"', '"Giá trị B"', '"Chênh lệch"' ].join(","));
+        var blocks = document.querySelectorAll(".part2-group-block");
+        blocks.forEach(function(block) {
+            var grpName = block.getAttribute("data-group-name") || "";
+            var rows = block.querySelectorAll("table tbody tr");
+            rows.forEach(function(tr) {
+                var cols = tr.querySelectorAll("td");
+                if (cols.length >= 5) {
+                    var unit = cols[0].innerText.replace(/\n/g, " ").trim();
+                    var item = cols[1].innerText.replace(/HD/g, "").replace(/\n/g, " ").replace(/\s+/g, " ").trim();
+                    var valA = cols[2].innerText.replace(/\n/g, " ").trim();
+                    var valB = cols[3].innerText.replace(/\n/g, " ").trim();
+                    var diff = cols[4].innerText.replace(/\n/g, " ").trim();
+                    var rowData = [
+                        '"' + grpName.replace(/"/g, '""') + '"',
+                        '="' + unit.replace(/"/g, '""') + '"',
+                        '"' + item.replace(/"/g, '""') + '"',
+                        '"' + valA.replace(/"/g, '""') + '"',
+                        '"' + valB.replace(/"/g, '""') + '"',
+                        '"' + diff.replace(/"/g, '""') + '"'
+                    ];
+                    csv.push(rowData.join(","));
+                }
+            });
+        });
+        var csvString = "\uFEFF" + csv.join("\n");
+        var blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+        var link = document.createElement("a");
+        var url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+       link.setAttribute("download", "Chi_tiet_cross_check_Phan_2_OAG_2026-08-22.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+    </script>
+</div>
+</body>
+</html>

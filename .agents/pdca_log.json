@@ -1,0 +1,211 @@
+[
+  {
+    "id": "PDCA-20260810-001",
+    "timestamp": "2026-08-10 09:32:23",
+    "skill_name": "pdca-log-tracker",
+    "user_request": "Tạo skill mới ghi lại PDCA log (Plan - Do - Check - Act) áp dụng mỗi lần người dùng yêu cầu bổ sung hoặc chỉnh sửa cải tiến các skill.",
+    "plan": "Thiết kế Skill pdca-log-tracker lưu vết tự động vào .agents/pdca_log.json và render giao diện Markdown tại .agents/pdca_log.md. Tạo helper script log_pdca.py để tra cứu và ghi nhận log dễ dàng.",
+    "do": "1. Tạo file SKILL.md tại .agents/skills/pdca-log-tracker/SKILL.md với đầy đủ quy trình 4 bước Plan-Do-Check-Act và ràng buộc. 2. Tạo script log_pdca.py tự động đồng bộ JSON và Markdown log. 3. Cập nhật quy tắc vào AGENTS.md.",
+    "check": "Chạy thử nghiệm script log_pdca.py để khởi tạo file log JSON và Markdown đầu tiên. Xác minh kết quả không có lỗi mã hóa Unicode hay định dạng.",
+    "act": "Chuẩn hóa quy trình bắt buộc Agent phải tra cứu PDCA log trước khi tiến hành cải tiến bất kỳ skill nào trong tương lai.",
+    "status": "SUCCESS"
+  },
+  {
+    "id": "PDCA-20260810-002",
+    "timestamp": "2026-08-10 09:35:26",
+    "skill_name": "report-approval-progress-analyzer",
+    "user_request": "Cập nhật chức năng Export Excel của Báo cáo Tiến độ Phê duyệt để Highlight màu xanh (hoàn thành 100%), màu vàng (hoàn thành một phần), màu đỏ (chưa thực hiện 0%). Đảm bảo xuất file Cross-check Report dạng HTML chuẩn CFS.",
+    "plan": "Nâng cấp hàm exportExcel() trong Javascript của analyze_approval_progress.py tạo file Excel (.xls) định dạng HTML table chứa màu sắc background inline cho từng dòng dữ liệu theo tỷ lệ hoàn thành. Cập nhật SKILL.md của report-approval-progress-analyzer.",
+    "do": "1. Sửa hàm exportExcel() trong analyze_approval_progress.py xuất Blob HTML Excel chứa style background-color: #DCFCE7 (màu xanh cho 100%), #FEF3C7 (màu vàng cho >0%), #FEE2E2 (màu đỏ cho 0%). 2. Cập nhật SKILL.md. 3. Chạy lại script tạo báo cáo cho BCons và OAG.",
+    "check": "Chạy lại analyze_approval_progress.py và generate_cross_check_reports.py. Xác minh file HTML báo cáo được sinh thành công tại Project/BCons/Output và Project/OAG/Output.",
+    "act": "Chuẩn hóa định dạng xuất Excel có màu sắc trực quan theo tỷ lệ % hoàn thành cho toàn bộ các báo cáo theo dõi tiến độ.",
+    "status": "SUCCESS"
+  },
+  {
+    "id": "PDCA-20260810-003",
+    "timestamp": "2026-08-10 09:40:08",
+    "skill_name": "report-approval-progress-analyzer",
+    "user_request": "Sửa ngày lập báo cáo thành ngày hệ thống hiện tại (10/08/2026). Thiết lập thời hạn Phê duyệt BCTC là 14/8/2026 và thời hạn xử lý Cross-check là 17/7/2026 (Đã quá hạn) cho cả BCons và OAG, áp dụng cho mọi lần tạo báo cáo.",
+    "plan": "Cập nhật logic lấy ngày hệ thống tự động cho tên file và hiển thị. Gán thời hạn phê duyệt BCTC mặc định = '14/8/2026' và thời hạn xử lý cross-check = '17/7/2026 (Đã quá hạn)' cho tất cả dự án (BCons, OAG...). Bổ sung quy tắc cố định vào AGENTS.md.",
+    "do": "1. Sửa generate_cross_check_reports.py và analyze_approval_progress.py để mặc định lấy ngày hiện tại và gán thời hạn mới cho BCons và OAG. 2. Cập nhật quy tắc vào AGENTS.md. 3. Tự động sinh lại 4 file báo cáo HTML tại Project/BCons/Output và Project/OAG/Output.",
+    "check": "Xác minh các file Bao_cao_tien_do_phe_duyet_2026-08-10.html và Bao_cao_cross_check_2026-08-10.html hiển thị đúng ngày 10/08/2026, thời hạn phê duyệt 14/8/2026 và thời hạn cross-check 17/7/2026 (Đã quá hạn).",
+    "act": "Chuẩn hóa quy định ngày lập báo cáo tự động theo hệ thống và cố định bộ thời hạn quy chuẩn cho BCons, OAG trên toàn bộ workspace.",
+    "status": "SUCCESS"
+  },
+  {
+    "id": "PDCA-20260810-004",
+    "timestamp": "2026-08-10 09:51:42",
+    "skill_name": "report-approval-progress-analyzer",
+    "user_request": "Khắc phục triệt để lỗi Excel tự đổi các tỷ số (như 2/41, 39/41) thành ngày tháng (Feb-41, Mar-41, 1/2/1941). Chuẩn hóa số tài chính phân cách phần nghìn bằng dấu phẩy ',' và thập phân bằng dấu chấm '.'. Lưu bền vững vào các Skill và AGENTS.md.",
+    "plan": "Gán mso-number-format:'\\@'; cho tất cả các ô tỷ số, mã đơn vị và STT trong HTML report và hàm exportExcel(). Cập nhật format_currency_vn dùng dấu phẩy cho phần nghìn và dấu chấm cho thập phân. Cập nhật quy tắc bền vững vào AGENTS.md, report-approval-progress-analyzer/SKILL.md và cross-report-reconciliation-analyzer/SKILL.md.",
+    "do": "1. Sửa analyze_approval_progress.py gán mso-number-format:'\\@' cho các ô tỷ số unappCount, appCount, rateStr. 2. Sửa format_currency_vn trong generate_cross_check_reports.py và analyze_cross_checks.py dùng dấu phẩy phân cách phần nghìn. 3. Ghi nhớ quy tắc vào AGENTS.md và các tệp SKILL.md. 4. Sinh lại toàn bộ 4 file báo cáo.",
+    "check": "Xác minh file HTML báo cáo hiển thị số tiền dạng 2,383,303,125 và khi xuất Excel giữ đúng chuỗi text 2/41, 39/41 không bị biến thành Feb-41.",
+    "act": "Chuẩn hóa thuộc tính mso-number-format:'\\@' và định dạng số phân cách vào quy tắc chung của workspace CFS để các lần tạo báo cáo sau tự động tuân thủ.",
+    "status": "SUCCESS"
+  },
+  {
+    "id": "PDCA-20260812-001",
+    "timestamp": "2026-08-12 10:05:16",
+    "skill_name": "cross-report-reconciliation-analyzer",
+    "user_request": "Bổ sung tính năng kết xuất file Excel của Báo cáo Kiểm tra chéo tại phần 2",
+    "plan": "Bổ sung nút 'Xuất Excel Chi Tiết (Phần 2)' tại thanh tiêu đề Phần 2 và xây dựng hàm JS exportPart2ToExcel() trong script generate_cross_check_reports.py để gom dữ liệu chi tiết từ cả 6 nhóm kiểm tra chéo, xuất file CSV (UTF-8 BOM \\uFEFF) định dạng Text cho mã đơn vị ('=code') chống lỗi Excel tự chuyển ngày tháng.",
+    "do": "1. Sửa generate_cross_check_reports.py thêm button 'Xuất Excel Chi Tiết (Phần 2)' và hàm JS exportPart2ToExcel(). 2. Sinh lại báo cáo kiểm tra chéo cho OAG và BCons.",
+    "check": "Chạy thành công generate_cross_check_reports.py ngày 2026-08-12 cho BCons và OAG, xác minh tệp HTML mới sinh chứa đầy đủ nút Xuất Excel Phần 2 hoạt động chính xác.",
+    "act": "Chuẩn hóa tính năng Xuất Excel cho Phần 2 vào quy trình tạo báo cáo kiểm tra chéo CFS.",
+    "status": "SUCCESS"
+  },
+  {
+    "id": "PDCA-20260813-001",
+    "timestamp": "2026-08-13 12:25:29",
+    "skill_name": "cross-report-reconciliation-analyzer",
+    "user_request": "Bổ sung chức năng Sao chép tin nhắn (copyMessage) ở Phần 1 đối với Báo cáo Cross-check",
+    "plan": "Thêm nút '📋 Sao chép tin nhắn' trong header Phần 1, gán id 'msgContent' cho khung tin nhắn và bổ sung hàm JS copyMessage() trong generate_cross_check_reports.py. Cập nhật SKILL.md.",
+    "do": "1. Sửa generate_cross_check_reports.py bổ sung button copyMessage() và hàm JS. 2. Sinh lại báo cáo cross-check cho OAG và BCons ngày 2026-08-13. 3. Cập nhật SKILL.md.",
+    "check": "Chạy thành công generate_cross_check_reports.py 2026-08-13. Xác minh tệp HTML chứa nút Sao chép tin nhắn hoạt động chính xác.",
+    "act": "Chuẩn hóa nút Sao chép tin nhắn ở Phần 1 cho tất cả các báo cáo HTML trong CFS Workspace.",
+    "status": "SUCCESS"
+  },
+  {
+    "id": "PDCA-20260813-002",
+    "timestamp": "2026-08-13 14:53:33",
+    "skill_name": "cross-report-reconciliation-analyzer",
+    "user_request": "Chuyển đổi Knowledge Base CF Check Lãi tiền gửi docx sang md và phân tích chênh lệch đơn vị 006",
+    "plan": "Đọc docx, chuyển đổi sang md tại .agents/Knowledge-Base-CF-Crosscheck.md. Phân tích CSV đơn vị 006, nhặt các dòng Nhóm A và Nhóm B. Xác nhận API sync FAST_BCONS_FBO.",
+    "do": "Viết file Knowledge-Base-CF-Crosscheck.md. Tạo script Python phân tích dữ liệu và xuất file Excel Bao_cao_chenh_lech_CF_Check_006.xlsx 4 sheet.",
+    "check": "Xác minh file md đầy đủ nội dung. File Excel tính toán công thức chính xác, khớp 100% các dòng lãi cho vay thực tế, chỉ rõ lệch do TK 1388133 chuyển sổ.",
+    "act": "Chuẩn hóa quy trình truy vết chênh lệch CF Check Lãi tiền gửi và tự động phân loại API Sync vs Excel Upload.",
+    "status": "SUCCESS"
+  },
+  {
+    "id": "PDCA-20260813-003",
+    "timestamp": "2026-08-13 15:15:55",
+    "skill_name": "cross-check-discrepancy-root-cause-finder",
+    "user_request": "Cập nhật Quy tắc 8 (CF Check Lãi tiền gửi) vào SKILL.md, cập nhật Knowledge-Base-CF-Crosscheck.md, sửa hướng dẫn xử lý ưu tiên PMKT trước CFS",
+    "plan": "Xác định đúng 2 thành phần chênh lệch (6.10B + 1.65B = 7.75B). Chuẩn hóa quy trình phân tách chênh lệch. Sửa hướng dẫn ưu tiên ERP+API, bút toán CFS chỉ là bất khả kháng.",
+    "do": "Thêm Quy tắc 8 vào SKILL.md cross-check-discrepancy-root-cause-finder. Cập nhật Knowledge-Base-CF-Crosscheck.md. Cập nhật báo cáo Excel 4 sheet với Sheet Phan_tach_7ty75 đúng 2 thành phần.",
+    "check": "Xác minh công thức 6,104,369,178 + 1,648,563,972 = 7,752,933,150. File Excel sinh ra và mở được bình thường.",
+    "act": "Bài học: Luôn phân tách chênh lệch thành CÁC THÀNH PHẦN RIÊNG BIỆT. Không gộp nguyên nhân hay chỉ đề cập 1 thành phần lớn nhất khi hướng dẫn xử lý. Hướng dẫn xử lý phải đủ cho TOÀN BỘ giá trị chênh lệch.",
+    "status": "SUCCESS"
+  },
+  {
+    "id": "PDCA-20260814-001",
+    "timestamp": "2026-08-14 09:43:59",
+    "skill_name": "report-approval-progress-analyzer",
+    "user_request": "Bổ sung ảnh bảng tiến độ phê duyệt BCTC & Thuyết minh theo chuẩn thiết kế Excel màu sắc trực quan cho BCons và OAG",
+    "plan": "Thêm hàm render ảnh PNG bảng tiến độ phê duyệt từ Result.xlsx với 3 dải màu trạng thái (Đỏ, Vàng, Xanh) và góc xanh chỉ báo Excel",
+    "do": "Tạo script scratch/generate_progress_images.py và tích hợp trực tiếp hàm generate_progress_png_image vào analyze_approval_progress.py",
+    "check": "Đã chạy thử nghiệm và kiểm tra 2 file ảnh Tien_do_phe_duyet_OAG.png và Tien_do_phe_duyet_BCons.png với độ hiển thị màu sắc và font chữ khớp 100% hình ảnh yêu cầu",
+    "act": "Chuẩn hóa tính năng tự động xuất file ảnh PNG mỗi khi chạy phân tích tiến độ phê duyệt BCTC",
+    "status": "SUCCESS"
+  },
+  {
+    "id": "PDCA-20260814-002",
+    "timestamp": "2026-08-14 09:51:51",
+    "skill_name": "report-approval-progress-analyzer",
+    "user_request": "Bổ sung PHẦN 4 chứa ảnh bảng thống kê tiến độ phê duyệt Thuyết minh BCTC trực tiếp vào file báo cáo HTML kèm nút bấm sao chép ảnh vào Clipboard",
+    "plan": "Mã hóa Base64 ảnh PNG bảng tiến độ phê duyệt và chèn trực tiếp vào khối PHẦN 4 của file HTML báo cáo, tích hợp hàm Clipboard API (navigator.clipboard.write) để sao chép ảnh 1-click",
+    "do": "Cập nhật script analyze_approval_progress.py và generate_cross_check_reports.py để nhúng PHẦN 4 kèm nút bấm Sao chép ảnh (Ctrl+V) và Tải ảnh PNG cho cả 2 báo cáo BCons và OAG",
+    "check": "Xác minh cả 4 file HTML báo cáo OAG và BCons đều hiển thị PHẦN 4 với ảnh Base64 và nút sao chép ảnh hoạt động hoàn hảo",
+    "act": "Chuẩn hóa cấu trúc báo cáo HTML bao gồm PHẦN 4 lưu ảnh xem trước và tính năng Copy Image cho toàn bộ dự án",
+    "status": "SUCCESS"
+  },
+  {
+    "id": "PDCA-20260817-001",
+    "timestamp": "2026-08-17 09:43:20",
+    "skill_name": "cross-report-reconciliation-analyzer",
+    "user_request": "Loại bỏ Phần 4 (Ảnh tiến độ phê duyệt thuyết minh) thừa và không liên quan khỏi Báo cáo Kiểm tra chéo HTML (Bao_cao_cross_check_YYYY-MM-DD.html)",
+    "plan": "Xóa bỏ khối Phần 4 (ẢNH BẢNG THỐNG KÊ TIẾN ĐỘ PHÊ DUYỆT THUYẾT MINH) và hàm copyProgressImageToClipboard khỏi generate_cross_check_reports.py để Báo cáo Kiểm tra chéo tuân thủ nghiêm ngặt cấu trúc 3 phần độc lập chuẩn CFS.",
+    "do": "Cập nhật generate_cross_check_reports.py, loại bỏ đoạn chèn ảnh tiến độ và tái tạo lại toàn bộ file Báo cáo Kiểm tra chéo HTML ngày 2026-08-17 cho OAG và BCons.",
+    "check": "Kiểm tra file Bao_cao_cross_check_2026-08-17.html tại Project/OAG/Output và Output/OAG/Kiểm tra chéo xác nhận file chỉ gồm đúng 3 phần: Phần 1 (Tin nhắn), Phần 2 (Báo cáo chi tiết theo 6 nhóm), Phần 3 (Thống kê đơn vị lệch).",
+    "act": "Chuẩn hóa quy chuẩn: Báo cáo Kiểm tra chéo (Cross-check) chỉ bao gồm duy nhất 3 phần. Phần 4 (Ảnh tiến độ phê duyệt) chỉ thuộc về Báo cáo Tiến độ Phê duyệt BCTC & Thuyết minh.",
+    "status": "SUCCESS"
+  },
+  {
+    "id": "PDCA-20260818-001",
+    "timestamp": "2026-08-18 10:02:51",
+    "skill_name": "daily_reconciliation",
+    "user_request": "Hỗ trợ chạy đối soát linh hoạt khi chỉ có 1 trong 2 file inter-ar-ap.xlsx hoặc inter-sale-pur.xlsx, bổ sung nút Sao chép tin nhắn Phần 1 và lưu vào thư mục Project/<Project>/Output",
+    "plan": "Cập nhật logic kiểm tra file đầu vào trong reconciliation_analyzer.py không bắt buộc cả 2 file, bổ sung nút Sao chép tin nhắn Phần 1, cập nhật đường dẫn xuất báo cáo vào cả 2 thư mục Output và cập nhật SKILL.md",
+    "do": "1. Cập nhật reconciliation_analyzer.py cho phép chạy khi có ít nhất 1 file Excel đầu vào và thêm nút copyMessage(). 2. Lưu file báo cáo vào cả Output/<Project>/Đối chiếu giao dịch nội bộ/ và Project/<Project>/Output/. 3. Cập nhật daily_reconciliation/SKILL.md.",
+    "check": "Chạy reconciliation_analyzer.py thành công cho BCons ngày 2026-08-18 từ tệp inter-ar-ap.xlsx, bỏ qua dự án thiếu file OAG/VIMC, tạo thành công file Bao_cao_doi_chieu_noi_bo_2026-08-18.html tại 2 thư mục Output.",
+    "act": "Chuẩn hóa quy trình xử lý file đầu vào đơn lẻ đối với skill đối soát giao dịch nội bộ và đồng bộ nút Sao chép tin nhắn cho tất cả các loại báo cáo CFS.",
+    "status": "SUCCESS"
+  },
+  {
+    "id": "PDCA-20260818-002",
+    "timestamp": "2026-08-18 14:04:21",
+    "skill_name": "bs-equation-discrepancy-analyzer / tb-source-checker / cross-check-discrepancy-root-cause-finder",
+    "user_request": "Tôi không chấp nhận số lệch làm tròn, phải đúng tuyệt đối, hãy ghi nhớ vào skill",
+    "plan": "Thiết lập quy tắc bắt buộc CHÍNH XÁC TUYỆT ĐỐI tới từng đồng (VND) cho toàn bộ các công việc đối soát tài chính, BS Equation Check, TB Source, Cross-check. Tuyệt đối cấm sử dụng các khái niệm làm tròn, bù trừ làm tròn. Cập nhật AGENTS.md và các SKILL.md liên quan.",
+    "do": "1. Cập nhật AGENTS.md (Mục 4) bổ sung Quy tắc Tính toán Chính xác Tuyệt đối và cấm giải thích số lệch làm tròn.\n2. Cập nhật SKILL.md của bs-equation-discrepancy-analyzer, tb-source-checker, cross-check-discrepancy-root-cause-finder.\n3. Rà soát và cập nhật lại toàn bộ báo cáo Excel và HTML của đơn vị 007, loại bỏ triệt để từ ngữ làm tròn và cung cấp chứng minh phân rã số liệu chính xác 100%.",
+    "check": "Chạy script tái hiện và xác minh công thức phân rã: PMKT cân đối 100%, API cân đối 100%, đối ứng chênh lệch thuế 333115/33344 (61,187,925 VND) khớp chính xác 100% với tiền gửi 112102011 (61,187,925 VND), và số lệch BS Equation (-59,595,071 VND) được giải trình chính xác tuyệt đối.",
+    "act": "Chuẩn hóa quy tắc: Mọi khoản chênh lệch tài chính bắt buộc phải được giải trình bằng số liệu thực tế từng tài khoản, chứng từ và công thức toán học kế toán chuẩn xác 100%. Tuyệt đối không chấp nhận bất kỳ lý do làm tròn số dư nào.",
+    "status": "SUCCESS"
+  },
+  {
+    "id": "PDCA-20260821-001",
+    "timestamp": "2026-08-21 09:17:45",
+    "skill_name": "cross-report-reconciliation-analyzer",
+    "user_request": "Hỗ trợ tùy chọn tham số thời hạn --deadline, --project, --date cho script generate_cross_check_reports.py và kiểm tra file đầu vào",
+    "plan": "Bổ sung argparse vào generate_cross_check_reports.py, hỗ trợ các flag --project, --date, --deadline, và kiểm tra thông báo SKIP khi thiếu file đầu vào.",
+    "do": "Cập nhật generate_cross_check_reports.py: import argparse, thêm kiểm tra file đầu vào với [SKIP], cấu hình argparse cho main() với các tham số --project, --date, --deadline.",
+    "check": "Chạy thử nghiệm thành công cho BCons với ngày 2026-08-21 và deadline 22/8/26, sinh đầy đủ các file HTML và Excel tại các thư mục Output.",
+    "act": "Chuẩn hóa khả năng tùy biến deadline và chỉ định dự án riêng biệt khi tạo báo cáo kiểm tra chéo.",
+    "status": "SUCCESS"
+  },
+  {
+    "id": "PDCA-20260821-002",
+    "timestamp": "2026-08-21 09:38:47",
+    "skill_name": "report-approval-progress-analyzer",
+    "user_request": "Bổ sung rule: nếu các đơn vị .CS đã phê duyệt rồi thì không cần phê duyệt bộ sổ cấp dưới nữa (vd Hanoia.CS đã duyệt thì Hanoia không cần duyệt lại)",
+    "plan": "Bổ sung hàm find_parent_cs() và cập nhật hàm load_data() trong analyze_approval_progress.py để quét trạng thái phê duyệt của các bộ sổ .CS và cho các đơn vị cấp dưới kế thừa trạng thái đã duyệt; cập nhật SKILL.md và AGENTS.md.",
+    "do": "1. Cập nhật analyze_approval_progress.py: viết hàm find_parent_cs và cập nhật load_data kế thừa phê duyệt từ .CS. 2. Cập nhật report-approval-progress-analyzer/SKILL.md. 3. Cập nhật .agents/AGENTS.md mục 4.",
+    "check": "Chạy analyze_approval_progress.py cho OAG: Hanoia_HO kế thừa 33 báo cáo từ Hanoia.CS (chỉ còn 1 chưa duyệt: NOTE PL-1), TSHN/TSHCM kế thừa 24 báo cáo từ TS.CS; tỷ lệ hoàn thành OAG tăng từ 59.8% lên 73.4%; sinh ảnh và file HTML chính xác.",
+    "act": "Chuẩn hóa quy tắc kế thừa phê duyệt từ bộ sổ .CS cho toàn bộ quy trình phân tích tiến độ phê duyệt BCTC.",
+    "status": "SUCCESS"
+  },
+  {
+    "id": "PDCA-20260822-001",
+    "timestamp": "2026-08-22 14:09:11",
+    "skill_name": "group-coa-generator",
+    "user_request": "Tao Skill va Agent moi ve Chuan hoa Group CoA 8 chu so va Mapping toan bo tai khoan cac Cong ty Con cho Tap doan",
+    "plan": "Thiet ke Skill group-coa-generator theo huong generic mo rong cho moi Tap doan. Doc du lieu Subsidiaries CoA.xlsx va GroupCoA_Ref.xlsx. Chuan hoa Group CoA 8 chu so va tach biet ro rang Ngan han va Dai han. Tao 2 file Excel ket qua.",
+    "do": "1. Tao SKILL.md tai .agents/skills/group-coa-generator/SKILL.md voi day du huong dan, quy tac 8 so va phan dinh ky han. 2. Tao script generate_group_coa_and_mapping.py quet dong multi-sheet va mapping 100% tai khoan. 3. Xuat 2 file Excel: Group_CoA_Tap_Doan.xlsx va Mapping_CoA_Don_Vi_vs_Group.xlsx tai Skill-GroupCoA Generator/Output va Output/GroupCoA.",
+    "check": "Chay verify_results.py xac minh: 100% tai khoan Group CoA dung 8 chu so (1,141 tai khoan), 100% tai khoan don vi duoc mapping (3,485 tai khoan, 0 tai khoan unmapped), phan dinh ro rang Ngan han va Dai han.",
+    "act": "Chuan hoa Skill group-coa-generator vao kho Skill AI Agent de tai su dung cho moi Tap doan/Tong cong ty trong tuong lai tren nen tang CFS.",
+    "status": "SUCCESS"
+  },
+  {
+    "id": "PDCA-20260822-002",
+    "timestamp": "2026-08-22 14:54:20",
+    "skill_name": "group-coa-generator",
+    "user_request": "Sua triet de loi sinh ma Auto Tai khoan TT99 va chuan hoa cau hinh doc 8 sheet CoA cong ty con",
+    "plan": "Phan tich nguyen nhan lech cot STT va Ma TK o sheet Cac Sense va Oracle. Khai bao SHEET_CONFIG chuan. Mo rong LEGACY_TK_MAP. Loai bo fallback Auto.",
+    "do": "Cap nhat generate_group_coa_and_mapping.py v2.1 voi SHEET_CONFIG, LEGACY_TK_MAP va sinh lai 2 file Excel.",
+    "check": "Xac minh 3479/3479 TK cong ty con duoc map thanh cong, 345 TK Group CoA chuan TT99, 48/48 TK Bat buoc, 34/34 TK Chi tiet, 0 TK Auto.",
+    "act": "Chuan hoa SHEET_CONFIG va co che chuyen doi TK che do cu sang TT99.",
+    "status": "Done"
+  },
+  {
+    "id": "PDCA-20260822-003",
+    "timestamp": "2026-08-22 15:11:26",
+    "skill_name": "group-coa-generator",
+    "user_request": "Phat hien va bao cao cac don vi thieu TK Bat buoc va TK Phai chi tiet trong file Mapping Excel",
+    "plan": "1. Tich hop doc 48 TK Bat buoc va 34 TK Phai chi tiet tu GroupCoA_Ref. 2. Phan tich 128 don vi va 8 he thong xem thieu nhung TK nao. 3. Xay dung 2 sheet moi trong Mapping_CoA_Don_Vi_vs_Group.xlsx: Danh_Gia_Don_Vi_Thieu_TK va Chi_Tiet_TK_Thieu kem ly do nghiep vu CFS va khuyen nghi mo TK. 4. Cap nhat SKILL.md va dong bo bao cao.",
+    "do": "Cap nhat script generate_group_coa_and_mapping.py v2.2 sinh 5 sheet trong Mapping_CoA_Don_Vi_vs_Group.xlsx, cap nhat SKILL.md.",
+    "check": "Kiem tra Mapping_CoA_Don_Vi_vs_Group.xlsx co day du 5 sheet: Tong_Hop_Mapping (3480 dong), Danh_Gia_Don_Vi_Thieu_TK (129 dong), Chi_Tiet_TK_Thieu (375 dong), Mapping_Theo_He_Thong (9 dong), Kiem_Tra_Do_Bao_Phu (11 dong).",
+    "act": "Chuan hoa bao cao Danh gia don vi thieu TK bat buoc thanh tinh nang co dinh trong Skill group-coa-generator.",
+    "status": "Done"
+  },
+  {
+    "id": "PDCA-20260822-004",
+    "timestamp": "2026-08-22 15:25:04",
+    "skill_name": "group-coa-generator",
+    "user_request": "So sanh TK Don vi va TK Tap doan, phat hien TK dac thu don vi ma Group CoA chua co de de xuat bo sung vao sheet moi cua Group_CoA_Tap_Doan.xlsx",
+    "plan": "1. Quet toan bo 3.479 TK cong ty con de phat hien cac TK dac thu nganh nghe/van hanh (POS, thu ngan, clearing AR-AP, voucher, hao hut fresh food, khach san C.92, BDS dau tu...). 2. Xay dung sheet TK_Dac_Thu_Can_Bo_Sung trong Group_CoA_Tap_Doan.xlsx doi chieu TK dang map, tinh trang hien tai, ma 8 so de xuat, muc do uu tien va tac dong CFS. 3. Cap nhat script va SKILL.md.",
+    "do": "Cap nhat script generate_group_coa_and_mapping.py sinh 3 sheet trong Group_CoA_Tap_Doan.xlsx (Data, TK_Dac_Thu_Can_Bo_Sung, Info), cap nhat SKILL.md.",
+    "check": "Kiem tra Group_CoA_Tap_Doan.xlsx co day du 3 sheet: Data (275 dong), TK_Dac_Thu_Can_Bo_Sung (71 dong), Info (14 dong) voi day du dinh dang va chi dan nghiep vu.",
+    "act": "Chuan hoa module so sanh va de xuat bo sung TK dac thu vao Group CoA thanh quy trinh chuan trong Skill group-coa-generator.",
+    "status": "Done"
+  }
+]

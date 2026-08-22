@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo cáo Giải trình Chênh lệch BS Check - Đơn vị 025</title>
+    <style>
+        :root {
+            --primary: #1e293b;
+            --primary-light: #334155;
+            --accent: #2563eb;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --success: #16a34a;
+            --warning: #d97706;
+            --warning-bg: #fffbeb;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px 0;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            margin: 0;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .card-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .card-value.danger {
+            color: var(--danger);
+        }
+
+        .section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0 0 16px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .explanation-box {
+            background-color: var(--warning-bg);
+            border-left: 4px solid var(--warning);
+            padding: 16px 20px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 20px;
+        }
+
+        .explanation-box h4 {
+            margin: 0 0 8px 0;
+            color: var(--warning);
+            font-size: 16px;
+        }
+
+        .explanation-box ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .explanation-box li {
+            margin-bottom: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: var(--primary);
+            text-align: left;
+            padding: 12px 14px;
+            font-weight: 700;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .num {
+            text-align: right;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .badge-danger {
+            background-color: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .badge-warning {
+            background-color: var(--warning-bg);
+            color: var(--warning);
+        }
+
+        .highlight-row {
+            background-color: #fef2f2 !important;
+            font-weight: bold;
+        }
+
+        .btn-export {
+            display: inline-block;
+            background-color: var(--success);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            margin-top: 12px;
+            transition: background 0.2s;
+        }
+
+        .btn-export:hover {
+            background-color: #15803d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>BÁO CÁO GIẢI TRÌNH CHÊNH LỆCH BS EQUATION CHECK</h1>
+            <p>Đơn vị: <strong>HNNS 025</strong> &nbsp;|&nbsp; Ngày lập: 28/07/2026 15:47 &nbsp;|&nbsp; Hệ thống: CFS Engine</p>
+        </div>
+
+        <!-- Metric Cards -->
+        <div class="grid-cards">
+            <div class="card">
+                <div class="card-title">Tổng Tài Sản</div>
+                <div class="card-value">768,296,169,618 đ</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Tổng Nguồn Vốn</div>
+                <div class="card-value">768,419,623,276 đ</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Chênh lệch BS Check</div>
+                <div class="card-value danger">-123,453,658 đ</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Trạng thái Phương trình</div>
+                <div class="card-value"><span class="badge badge-danger">LỆCH (NV > TS)</span></div>
+            </div>
+        </div>
+
+        <!-- Root Cause Explanation -->
+        <div class="section">
+            <div class="section-title">📌 PHÂN TÍCH NGUYÊN NHÂN CỐT LỎI (ROOT CAUSE)</div>
+            
+            <div class="explanation-box">
+                <h4>⚠️ Bản chất chênh lệch -123,453,658 VNĐ:</h4>
+                <ul>
+                    <li><strong>Dữ liệu TB CFS chỉ chứa phát sinh Quý II/2026:</strong> Tệp <code>TB CFS.csv</code> đưa vào hệ thống CFS chỉ chứa phát sinh Doanh thu & Chi phí của riêng Quý II (Lợi nhuận thuần Q2 = <code>+4,616,753,689</code> VNĐ).</li>
+                    <li><strong>Phát sinh Lỗ thuần Quý I/2026 chưa được phản ánh vào Nguồn vốn:</strong> Trong Sổ chi tiết TK 911, Quý I/2026 đơn vị có kết quả kinh doanh là <strong>LỖ THUẦN -123,453,658 VNĐ</strong> (Doanh thu Q1 = <code>1,822,278,109</code> VNĐ < Chi phí Q1 = <code>1,945,731,767</code> VNĐ).</li>
+                    <li><strong>Nguyên nhân lệch BCTC:</strong> Số lỗ Quý I (<code>-123,453,658</code> VNĐ) đã được hạch toán vào TK 4212 trên sổ kế toán nhưng <strong>KHÔNG có trong tệp <code>TB CFS.csv</code></strong> (do TB CFS chỉ lấy phát sinh Q2 và đặt số dư TK 4212 = 0). Dẫn đến Tổng Nguồn vốn trên hệ thống CFS bị tính cao hơn Tổng Tài sản đúng <code>123,453,658</code> VNĐ.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q1 Detailed 911 Entries Table -->
+        <div class="section">
+            <div class="section-title">📊 CHI TIẾT SỔ TK 911 QUÝ I/2026 (XÁC ĐỊNH KHOẢN LỖ -123,453,658 VNĐ)</div>
+            <p>Bảng tổng hợp tất cả các bút toán kết chuyển KQKD qua TK 911 trong Quý I/2026 từ sổ chi tiết đơn vị 025:</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ngày CT</th>
+                        <th>Số CT</th>
+                        <th>TK Đối ứng</th>
+                        <th>Diễn giải bút toán</th>
+                        <th class="num">Phát sinh Nợ (Chi phí)</th>
+                        <th class="num">Phát sinh Có (Doanh thu)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>31/01/2026</td>
+                        <td>202601</td>
+                        <td><strong>63522</strong></td>
+                        <td>Kết chuyển chi phí tài chính vào KQKD - 911, 635</td>
+                        <td class="num">562,385,425</td>
+                        <td class="num">0</td>
+                    </tr>
+                    <tr>
+                        <td>31/01/2026</td>
+                        <td>202601</td>
+                        <td><strong>6421</strong></td>
+                        <td>Kết chuyển chi phí quản lý doanh nghiệp vào KQKD - 911, 642</td>
+                        <td class="num">12,935,000</td>
+                        <td class="num">0</td>
+                    </tr>
+                    <tr>
+                        <td>31/01/2026</td>
+                        <td>202601</td>
+                        <td><strong>6427</strong></td>
+                        <td>Kết chuyển chi phí quản lý doanh nghiệp vào KQKD - 911, 642</td>
+                        <td class="num">23,816,340</td>
+                        <td class="num">0</td>
+                    </tr>
+                    <tr>
+                        <td>31/01/2026</td>
+                        <td>202601</td>
+                        <td><strong>51511</strong></td>
+                        <td>Kết chuyển thu nhập tài chính vào KQKD - 515, 911</td>
+                        <td class="num">0</td>
+                        <td class="num">6,226</td>
+                    </tr>
+                    <tr class="highlight-row">
+                        <td>31/01/2026</td>
+                        <td>202601</td>
+                        <td><strong>4212</strong></td>
+                        <td>Kết chuyển LỖ Tháng 1/2026 sang TK 4212</td>
+                        <td class="num">0</td>
+                        <td class="num">599,130,539</td>
+                    </tr>
+                    <tr>
+                        <td>28/02/2026</td>
+                        <td>202602</td>
+                        <td><strong>63522</strong></td>
+                        <td>Kết chuyển chi phí tài chính vào KQKD - 911, 635</td>
+                        <td class="num">582,050,282</td>
+                        <td class="num">0</td>
+                    </tr>
+                    <tr>
+                        <td>28/02/2026</td>
+                        <td>202602</td>
+                        <td><strong>6421</strong></td>
+                        <td>Kết chuyển chi phí quản lý doanh nghiệp vào KQKD - 911, 642</td>
+                        <td class="num">12,935,000</td>
+                        <td class="num">0</td>
+                    </tr>
+                    <tr>
+                        <td>28/02/2026</td>
+                        <td>202602</td>
+                        <td><strong>6427</strong></td>
+                        <td>Kết chuyển chi phí quản lý doanh nghiệp vào KQKD - 911, 642</td>
+                        <td class="num">772,500</td>
+                        <td class="num">0</td>
+                    </tr>
+                    <tr>
+                        <td>28/02/2026</td>
+                        <td>202602</td>
+                        <td><strong>51511</strong></td>
+                        <td>Kết chuyển thu nhập tài chính vào KQKD - 515, 911</td>
+                        <td class="num">0</td>
+                        <td class="num">4,595</td>
+                    </tr>
+                    <tr class="highlight-row">
+                        <td>28/02/2026</td>
+                        <td>202602</td>
+                        <td><strong>4212</strong></td>
+                        <td>Kết chuyển LỖ Tháng 2/2026 sang TK 4212</td>
+                        <td class="num">0</td>
+                        <td class="num">595,753,187</td>
+                    </tr>
+                    <tr>
+                        <td>31/03/2026</td>
+                        <td>202603</td>
+                        <td><strong>63522</strong></td>
+                        <td>Kết chuyển chi phí tài chính vào KQKD - 911, 635</td>
+                        <td class="num">649,729,710</td>
+                        <td class="num">0</td>
+                    </tr>
+                    <tr>
+                        <td>31/03/2026</td>
+                        <td>202603</td>
+                        <td><strong>6421</strong></td>
+                        <td>Kết chuyển chi phí quản lý doanh nghiệp vào KQKD - 911, 642</td>
+                        <td class="num">12,935,000</td>
+                        <td class="num">0</td>
+                    </tr>
+                    <tr>
+                        <td>31/03/2026</td>
+                        <td>202603</td>
+                        <td><strong>6427</strong></td>
+                        <td>Kết chuyển chi phí quản lý doanh nghiệp vào KQKD - 911, 642</td>
+                        <td class="num">88,172,510</td>
+                        <td class="num">0</td>
+                    </tr>
+                    <tr>
+                        <td>31/03/2026</td>
+                        <td>202603</td>
+                        <td><strong>51511</strong></td>
+                        <td>Kết chuyển thu nhập tài chính vào KQKD - 515, 911</td>
+                        <td class="num">0</td>
+                        <td class="num">20,046</td>
+                    </tr>
+                    <tr>
+                        <td>31/03/2026</td>
+                        <td>202603</td>
+                        <td><strong>7118</strong></td>
+                        <td>Kết chuyển thu nhập khác vào KQKD - 711, 911</td>
+                        <td class="num">0</td>
+                        <td class="num">1,822,247,242</td>
+                    </tr>
+                    <tr class="highlight-row">
+                        <td>31/03/2026</td>
+                        <td>202603</td>
+                        <td><strong>4212</strong></td>
+                        <td>Kết chuyển LÃI Tháng 3/2026 sang TK 4212</td>
+                        <td class="num">1,071,430,068</td>
+                        <td class="num">0</td>
+                    </tr>
+                    <tr style="background-color: #e2e8f0; font-weight: bold;">
+                        <td colspan="4">TỔNG PHÁT SINH NỢ / CÓ QUÝ I</td>
+                        <td class="num">1,945,731,767</td>
+                        <td class="num">1,822,278,109</td>
+                    </tr>
+                    <tr class="highlight-row" style="font-size: 15px;">
+                        <td colspan="4">KẾT QUẢ LỢI NHUẬN THUẦN QUÝ I (DOANH THU - CHI PHÍ)</td>
+                        <td class="num" style="color: var(--danger);" colspan="2">-123,453,658 VNĐ (LỖ QUÝ I)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="section">
+            <div class="section-title">💡 HƯỚNG DẪN KHẮC PHỤC DÀNH CHO KẾ TOÁN</div>
+            <ul>
+                <li><strong>Phương án 1 (Điều chỉnh trực tiếp Nguồn vốn):</strong> Cập nhật số dư TK 4212 (hoặc TK 4211) trong tệp <code>TB CFS.csv</code> giảm bớt <strong>123,453,658 VNĐ</strong> để phản ánh đúng khoản lỗ Quý I tích lũy chuyển sang.</li>
+                <li><strong>Phương án 2 (Đồng bộ phát sinh 6 tháng):</strong> Đẩy dữ liệu phát sinh 6 tháng đầu năm (thay vì chỉ phát sinh riêng Q2) lên hệ thống CFS để các tài khoản doanh thu, chi phí phản ánh đầy đủ cả Q1 và Q2.</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
