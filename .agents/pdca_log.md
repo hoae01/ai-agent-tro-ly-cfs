@@ -1,7 +1,7 @@
 # 📋 Nhật ký Cải tiến Skill theo Chu trình PDCA (PDCA Improvement Logs)
 
 > Tệp này được tự động cập nhật bởi Skill `pdca-log-tracker`. Ghi nhận toàn bộ lịch sử Plan - Do - Check - Act cho việc bổ sung và nâng cấp các skill trong workspace.
-> **Cập nhật lần cuối:** `22/08/2026 16:36:04` | **Tổng số cải tiến:** `20` | **Thành công:** `16` | **Số Skill đã lưu vết:** `7`
+> **Cập nhật lần cuối:** `22/08/2026 17:22:44` | **Tổng số cải tiến:** `21` | **Thành công:** `16` | **Số Skill đã lưu vết:** `7`
 
 ---
 
@@ -9,6 +9,7 @@
 
 | Mã Entry | Thời gian | Tên Skill | Yêu cầu cải tiến | Trạng thái | Bài học / Chuẩn hóa (Act) |
 | :--- | :--- | :--- | :--- | :---: | :--- |
+| [PDCA-20260822-006](#pdca-20260822-006) | 2026-08-22 17:22:44 | `group-coa-generator` | Bo sung Sheet tong hop TK co Rui ro sai Mappi... | 🔴 FAILED | Chuan hoa nguyen tac Leaf-Only Mapping (Chi mappin... |
 | [PDCA-20260822-005](#pdca-20260822-005) | 2026-08-22 16:36:04 | `group-coa-generator` | Sua logic Mapping dua tren Noi dung/Ngu nghia... | 🔴 FAILED | Chuan hoa nguyen tac Semantic Content-Aware Mappin... |
 | [PDCA-20260822-004](#pdca-20260822-004) | 2026-08-22 15:25:04 | `group-coa-generator` | So sanh TK Don vi va TK Tap doan, phat hien T... | 🔴 FAILED | Chuan hoa module so sanh va de xuat bo sung TK dac... |
 | [PDCA-20260822-003](#pdca-20260822-003) | 2026-08-22 15:11:26 | `group-coa-generator` | Phat hien va bao cao cac don vi thieu TK Bat ... | 🔴 FAILED | Chuan hoa bao cao Danh gia don vi thieu TK bat buo... |
@@ -33,6 +34,23 @@
 ---
 
 ## 🔍 Chi tiết các Chu trình PDCA (Detailed PDCA Logs)
+
+### <a id="pdca-20260822-006"></a>📌 PDCA-20260822-006 - Skill: `group-coa-generator`
+- **Thời gian thực hiện**: `2026-08-22 17:22:44`
+- **Trạng thái**: `Done`
+- **Yêu cầu từ người dùng**: Bo sung Sheet tong hop TK co Rui ro sai Mapping [Rui_Ro_Mapping], loc loai bo cac TK me chi lay TK con o cap thap nhat (Leaf accounts), va ghi danh sach TK me loai bo sang sheet [Danh_Sach_TK_Me_Loai_Bo]
+
+#### 📑 Chu trình PDCA:
+1. 🎯 **Plan (Lập kế hoạch & Phân tích)**:
+   1. Xay dung thuat toan phan tach TK Me (534 TK) va TK La cap thap nhat (2945 TK). 2. Cap nhat Tong_Hop_Mapping chi chua 2945 TK La. 3. Xay dung Dong co Phat hien Rui ro Mapping [Rui_Ro_Mapping] phan loai muc do Cao/TB cho 61 TK lech ky han, noi bo, clearing, voucher. 4. Tao sheet [Danh_Sach_TK_Me_Loai_Bo] chua 534 TK me. 5. Cap nhat Mapping_CoA_Don_Vi_vs_Group.xlsx len 7 sheet va dong bo.
+2. 🛠️ **Do (Thực hiện & Cập nhật Code/Docs)**:
+   Cap nhat script generate_group_coa_and_mapping.py v2.5, sinh day du 7 sheet trong Mapping_CoA_Don_Vi_vs_Group.xlsx, bo sung ham safe_save_workbook voi retry logic, dong bo sang Output/GroupCoA.
+3. ✅ **Check (Kiểm tra & Xác minh Kết quả)**:
+   Kiem tra 7 sheet: Tong_Hop_Mapping (2945 TK la), Rui_Ro_Mapping (61 TK rui ro), Danh_Sach_TK_Me_Loai_Bo (534 TK me), Danh_Gia_Don_Vi_Thieu_TK (128 DV), Chi_Tiet_TK_Thieu (378 dong), Mapping_Theo_He_Thong (8 he thong), Kiem_Tra_Do_Bao_Phu (QC 100%).
+4. 🔄 **Act (Chuẩn hóa & Bài học rút ra)**:
+   Chuan hoa nguyen tac Leaf-Only Mapping (Chi mapping tren tieu khoan la truc tiep phat sinh so lieu) va Risk Warning Engine vao Skill group-coa-generator.
+
+---
 
 ### <a id="pdca-20260822-005"></a>📌 PDCA-20260822-005 - Skill: `group-coa-generator`
 - **Thời gian thực hiện**: `2026-08-22 16:36:04`

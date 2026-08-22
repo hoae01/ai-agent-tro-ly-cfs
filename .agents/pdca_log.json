@@ -218,5 +218,16 @@
     "check": "Kiem tra 103 TK nhom 138 duoc phan bo chuan xac 100%: 71 TK vao 13880040 (Phai thu khac NH), 22 TK vao 13810010 (Tai san thieu), 2 TK vao 13880011 (Co tuc), 5 TK vao 13880020 (Dai han), 3 TK vao 13880030 (SXKD dai han). Tong so dong mapping 3479/3479 dat coverage 100%.",
     "act": "Chuan hoa nguyen tac Semantic Content-Aware Mapping (Uu tien noi dung ban chat kinh te cua TK) vao bo quy tac loi cua Skill group-coa-generator.",
     "status": "Done"
+  },
+  {
+    "id": "PDCA-20260822-006",
+    "timestamp": "2026-08-22 17:22:44",
+    "skill_name": "group-coa-generator",
+    "user_request": "Bo sung Sheet tong hop TK co Rui ro sai Mapping [Rui_Ro_Mapping], loc loai bo cac TK me chi lay TK con o cap thap nhat (Leaf accounts), va ghi danh sach TK me loai bo sang sheet [Danh_Sach_TK_Me_Loai_Bo]",
+    "plan": "1. Xay dung thuat toan phan tach TK Me (534 TK) va TK La cap thap nhat (2945 TK). 2. Cap nhat Tong_Hop_Mapping chi chua 2945 TK La. 3. Xay dung Dong co Phat hien Rui ro Mapping [Rui_Ro_Mapping] phan loai muc do Cao/TB cho 61 TK lech ky han, noi bo, clearing, voucher. 4. Tao sheet [Danh_Sach_TK_Me_Loai_Bo] chua 534 TK me. 5. Cap nhat Mapping_CoA_Don_Vi_vs_Group.xlsx len 7 sheet va dong bo.",
+    "do": "Cap nhat script generate_group_coa_and_mapping.py v2.5, sinh day du 7 sheet trong Mapping_CoA_Don_Vi_vs_Group.xlsx, bo sung ham safe_save_workbook voi retry logic, dong bo sang Output/GroupCoA.",
+    "check": "Kiem tra 7 sheet: Tong_Hop_Mapping (2945 TK la), Rui_Ro_Mapping (61 TK rui ro), Danh_Sach_TK_Me_Loai_Bo (534 TK me), Danh_Gia_Don_Vi_Thieu_TK (128 DV), Chi_Tiet_TK_Thieu (378 dong), Mapping_Theo_He_Thong (8 he thong), Kiem_Tra_Do_Bao_Phu (QC 100%).",
+    "act": "Chuan hoa nguyen tac Leaf-Only Mapping (Chi mapping tren tieu khoan la truc tiep phat sinh so lieu) va Risk Warning Engine vao Skill group-coa-generator.",
+    "status": "Done"
   }
 ]

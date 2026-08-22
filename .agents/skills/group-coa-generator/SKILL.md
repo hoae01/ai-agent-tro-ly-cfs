@@ -111,12 +111,17 @@ Bao gồm 3 sheet:
 - **`Info`**: Metadata tổng quan, ngày xuất, số lượng TK theo từng nhóm và bảng chú thích màu sắc, chỉ dẫn nghiệp vụ.
 
 ### 2. Tệp `Mapping_CoA_Don_Vi_vs_Group.xlsx`
-Bao gồm 5 sheet phân tích chuyên sâu:
-1. **`Tong_Hop_Mapping`**: Bảng tổng hợp toàn bộ các dòng tài khoản của các đơn vị kèm mã Group CoA 8 số đích, tên Group CoA, gợi ý kỳ hạn (NH/DH), chỉ dấu TK Bắt buộc (`✔`) và TK Phải chi tiết (`✔`).
-2. **`Danh_Gia_Don_Vi_Thieu_TK`**: Đánh giá mức độ tuân thủ của từng Đơn vị thành viên (128 đơn vị) và Hệ thống phần mềm kế toán, thống kê tỷ lệ đạt/thiếu TK Bắt buộc (`x/48`) và TK Phải chi tiết (`y/34`), điểm hoàn thành (%), trạng thái đánh giá và khuyến nghị hành động cụ thể.
-3. **`Chi_Tiet_TK_Thieu`**: Bảng kê chi tiết từng tài khoản Bắt buộc và tài khoản Chi tiết bị thiếu ở từng đơn vị/hệ thống, chỉ rõ mục đích nghiệp vụ CFS (dòng tiền F02, Bảng CĐKT B01, Thuyết minh thuế, Khử trùng nội bộ...) và khuyến nghị mở tiểu khoản tại đơn vị.
-4. **`Mapping_Theo_He_Thong`**: Thống kê số lượng đơn vị sử dụng, số lượng TK đã map và tỷ lệ hoàn thành theo từng hệ thống phần mềm kế toán.
-5. **`Kiem_Tra_Do_Bao_Phu`**: Bảng tổng hợp kiểm soát chất lượng (Độ bao phủ 100%, 0 TK `[Auto]`, đảm bảo 48/48 TK Bắt buộc và 34/34 TK Phải chi tiết).
+Bao gồm **7 sheet** phân tích chuyên sâu:
+1. **`Tong_Hop_Mapping`**: Bảng tổng hợp toàn bộ các dòng **Tài khoản con cấp thấp nhất (Leaf Accounts)** được dùng để hạch toán thực tế kèm mã Group CoA 8 số đích, tên Group CoA, gợi ý kỳ hạn (NH/DH), chỉ dấu TK Bắt buộc (`✔`) và TK Phải chi tiết (`✔`). Đã tự động loại bỏ các tài khoản mẹ tổng hợp cấp trên.
+2. **`Rui_Ro_Mapping`**: **Bảng tổng hợp các Tài khoản có rủi ro sai về mặt Mapping**:
+   - Cảnh báo các tài khoản lá có rủi ro lệch Kỳ hạn (Ngắn hạn vs Dài hạn), rủi ro Giao dịch Nội bộ (chưa map vào 136/336), rủi ro TK Kỹ thuật / Trung gian Clearing (AP-AR, AP-FA, Cash clearing), rủi ro Công nợ Voucher / Đối tác phát hành.
+   - Phân loại Mức độ Rủi ro (`Cao`, `Trung bình`, `Thấp`), chỉ rõ Mô tả Rủi ro Chi tiết và Khuyến nghị Điều chỉnh / Kiểm tra.
+3. **`Danh_Sach_TK_Me_Loai_Bo`**: **Bảng danh sách các Tài khoản mẹ tổng hợp được loại bỏ khỏi bảng mapping lá**:
+   - Thống kê chi tiết các tài khoản mẹ cấp trên (ví dụ: `138`, `1388`, `13881`), độ dài cấp mã, số lượng tài khoản con trực thuộc, danh sách tài khoản con đại diện và lý do loại bỏ ("Là tài khoản mẹ tổng hợp, đơn vị chỉ hạch toán trên các tiểu khoản lá cấp chi tiết nhất").
+4. **`Danh_Gia_Don_Vi_Thieu_TK`**: Đánh giá mức độ tuân thủ của từng Đơn vị thành viên (128 đơn vị) và Hệ thống phần mềm kế toán, thống kê tỷ lệ đạt/thiếu TK Bắt buộc (`x/48`) và TK Phải chi tiết (`y/34`), điểm hoàn thành (%), trạng thái đánh giá và khuyến nghị hành động cụ thể.
+5. **`Chi_Tiet_TK_Thieu`**: Bảng kê chi tiết từng tài khoản Bắt buộc và tài khoản Chi tiết bị thiếu ở từng đơn vị/hệ thống, chỉ rõ mục đích nghiệp vụ CFS (dòng tiền F02, Bảng CĐKT B01, Thuyết minh thuế, Khử trùng nội bộ...) và khuyến nghị mở tiểu khoản tại đơn vị.
+6. **`Mapping_Theo_He_Thong`**: Thống kê số lượng đơn vị sử dụng, số lượng TK lá đã map và tỷ lệ hoàn thành theo từng hệ thống phần mềm kế toán.
+7. **`Kiem_Tra_Do_Bao_Phu`**: Bảng tổng hợp kiểm soát chất lượng (Độ bao phủ 100%, phân loại chuẩn xác Leaf/Parent Accounts, 0 TK `[Auto]`, đảm bảo 48/48 TK Bắt buộc và 34/34 TK Phải chi tiết).
 
 ---
 

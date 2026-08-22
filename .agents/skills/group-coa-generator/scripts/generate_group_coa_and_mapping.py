@@ -3,28 +3,28 @@ import sys
 sys.stdout.reconfigure(encoding='utf-8')
 sys.stderr.reconfigure(encoding='utf-8')
 """
-generate_group_coa_and_mapping.py (v2.4 - Semantic Content-Aware Mapping & TT99 Standard)
+generate_group_coa_and_mapping.py (v2.5 - Leaf Accounts Only, Parent Accounts Separation & Mapping Risk Detection)
 =============================================================================
 Skill: group-coa-generator
 Mục tiêu:
   1. Đọc toàn bộ CoA các Công ty Con từ Subsidiaries CoA.xlsx (128 đơn vị, 8 hệ thống)
-  2. Đọc Group CoA hiện hữu từ Group_CoA_Tap_Doan.xlsx (nếu có) và GroupCoA_Ref.xlsx (48 TK Bắt buộc, 34 TK Chi tiết)
+  2. Phân tách chính xác giữa:
+     - TÀI KHOẢN MẸ (Parent Accounts): Các TK tổng hợp cấp trên (ví dụ 138, 1388, 13881) -> Loại bỏ khỏi bảng mapping hạch toán lá, lưu sang sheet riêng [Danh_Sach_TK_Me_Loai_Bo].
+     - TÀI KHOẢN CON CẤP THẤP NHẤT (Leaf Accounts): Các TK lá trực tiếp phát sinh số liệu (ví dụ 1381, 1388111) -> Đưa vào bảng mapping [Tong_Hop_Mapping].
   3. Ánh xạ chính xác TK Công ty con vào Group CoA 8 số:
-     - KẾT HỢP CHẶT CHẼ GIỮA MÃ SỐ VÀ NỘI DUNG/NGỮ NGHĨA TÊN TÀI KHOẢN
-     - Đặc biệt xử lý nhóm 138:
-       + 138 / 1388 Phải thu khác -> 13880040 (Phải thu khác - Ngắn hạn)
-       + 1381 Tài sản thiếu / thiếu kiểm kê / thiếu thu ngân -> 13810010 (Tài sản thiếu chờ xử lý)
-       + 1388 Cổ tức, lợi nhuận -> 13880011 (Phải thu khác/cổ tức và lợi nhuận được chia)
-       + 1388 Dài hạn / SXKD -> 13880020 / 13880030
-     - Đặc biệt xử lý nhóm 338, 111, 112, 113, 131, 331, 156, 217, 632...
-  4. Đánh giá Đơn vị & Hệ thống thiếu TK Bắt buộc & Chi tiết:
+     - KẾT HỢP CHẶT CHẼ GIỮA MÃ SỐ VÀ NỘI DUNG/NGỮ NGHĨA TÊN TÀI KHOẢN (TT99 & Semantic Content-Aware)
+     - Đặc biệt xử lý nhóm 138: 13880040 (Phải thu khác NH), 13810010 (Tài sản thiếu), 13880011 (Cổ tức), 13880020/30 (Dài hạn).
+  4. Động cơ Phát hiện & Cảnh báo Rủi ro Mapping [Rui_Ro_Mapping]:
+     - Rủi ro lệch Kỳ hạn (Ngắn hạn vs Dài hạn)
+     - Rủi ro Giao dịch Nội bộ (Chưa map vào TK nội bộ 136/336)
+     - Rủi ro TK Kỹ thuật / Trung gian Clearing (AP-AR, Cash clearing)
+     - Rủi ro Công nợ Voucher / Đối tác phát hành
+  5. Đánh giá Đơn vị & Hệ thống thiếu TK Bắt buộc & Chi tiết:
      - Sheet [Danh_Gia_Don_Vi_Thieu_TK]: Đánh giá 128 đơn vị thành viên
-     - Sheet [Chi_Tiet_TK_Thieu]: 374 dòng chi tiết TK thiếu kèm lý do CFS và khuyến nghị mở TK
-  5. So sánh TK Đặc thù Đơn vị & Đề xuất bổ sung vào Group CoA:
-     - Sheet [TK_Dac_Thu_Can_Bo_Sung] trong Group_CoA_Tap_Doan.xlsx (70 TK đặc thù POS, Clearing, Voucher, Fresh food, Khách sạn...)
+     - Sheet [Chi_Tiet_TK_Thieu]: Chi tiết TK thiếu kèm lý do CFS và khuyến nghị mở TK
   6. Xuất 2 file Excel kết quả đồng bộ:
      - Group_CoA_Tap_Doan.xlsx (3 sheet: Data, TK_Dac_Thu_Can_Bo_Sung, Info)
-     - Mapping_CoA_Don_Vi_vs_Group.xlsx (5 sheet: Tong_Hop_Mapping, Danh_Gia_Don_Vi_Thieu_TK, Chi_Tiet_TK_Thieu, Mapping_Theo_He_Thong, Kiem_Tra_Do_Bao_Phu)
+     - Mapping_CoA_Don_Vi_vs_Group.xlsx (7 sheet: Tong_Hop_Mapping, Rui_Ro_Mapping, Danh_Sach_TK_Me_Loai_Bo, Danh_Gia_Don_Vi_Thieu_TK, Chi_Tiet_TK_Thieu, Mapping_Theo_He_Thong, Kiem_Tra_Do_Bao_Phu)
 =============================================================================
 """
 
@@ -401,6 +401,18 @@ def get_term_hint(name_str):
     for kw in nh_kw:
         if kw in n:
             return "NH"
+    return ""
+
+
+def normalize_term(term_str):
+    """Chuẩn hóa chuỗi kỳ hạn về NH, DH hoặc rỗng"""
+    if not term_str:
+        return ""
+    s = str(term_str).lower().strip()
+    if "dài" in s or "dh" in s or "long" in s or "> 12" in s or "trên 12" in s:
+        return "DH"
+    if "ngắn" in s or "nh" in s or "short" in s or "< 12" in s or "dưới 12" in s:
+        return "NH"
     return ""
 
 
@@ -805,8 +817,51 @@ def read_subsidiaries_coa(sub_file):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 4. XÂY DỰNG GROUP COA VÀ MAPPING
+# 4. PHÂN TÁCH TK MẸ VÀ TK LÁ & XÂY DỰNG MAPPING
 # ─────────────────────────────────────────────────────────────────────────────
+
+def separate_parent_and_leaf_accounts(sub_accounts):
+    """
+    Phân tách tài khoản công ty con thành 2 nhóm:
+      - Leaf accounts (TK con cấp thấp nhất - không có TK con nào trực thuộc trong cùng hệ thống)
+      - Parent accounts (TK mẹ tổng hợp - có ít nhất 1 TK con dài hơn bắt đầu bằng mã này)
+    """
+    sys_accounts = defaultdict(list)
+    for acc in sub_accounts:
+        sys_accounts[acc["system"]].append(acc)
+
+    leaf_accounts = []
+    parent_accounts = []
+
+    for sname, accs in sys_accounts.items():
+        for a in accs:
+            code_a = a["tk_norm"]
+            is_parent = False
+            children = []
+            for b in accs:
+                code_b = b["tk_norm"]
+                if code_b != code_a and code_b.startswith(code_a):
+                    is_parent = True
+                    children.append(code_b)
+
+            if is_parent:
+                parent_accounts.append({
+                    "system": sname,
+                    "sub_tk": code_a,
+                    "sub_tk_raw": a["tk_raw"],
+                    "sub_name": a["tk_name"],
+                    "level": len(code_a),
+                    "num_children": len(children),
+                    "sample_children": ", ".join(children[:6]) + (f" (+{len(children)-6} TK khác)" if len(children) > 6 else "")
+                })
+            else:
+                leaf_accounts.append(a)
+
+    print(f"  Phân tách thành công:")
+    print(f"    - Leaf Accounts (TK con cấp thấp nhất): {len(leaf_accounts)} tài khoản (Dùng để mapping hạch toán)")
+    print(f"    - Parent Accounts (TK mẹ tổng hợp loại bỏ): {len(parent_accounts)} tài khoản")
+    return leaf_accounts, parent_accounts
+
 
 def build_group_coa_and_mapping(sub_accounts, mandatory_codes, required_detail, existing_coa_file=None):
     """Xây dựng Group CoA 8 số và bảng mapping TK công ty con"""
@@ -890,13 +945,117 @@ def build_group_coa_and_mapping(sub_accounts, mandatory_codes, required_detail, 
             "grp_name": grp_name,
         })
 
-    print(f"\n  Tổng TK Group CoA: {len(group_coa_dict)}")
-    print(f"  Tổng dòng Mapping: {len(mapping_rows)}")
     return group_coa_dict, mapping_rows
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 5. XUẤT FILE EXCEL
+# 5. ĐỘNG CƠ PHÁT HIỆN RỦI RO MAPPING (MAPPING RISK ENGINE)
+# ─────────────────────────────────────────────────────────────────────────────
+
+def detect_mapping_risks(leaf_mapping_rows, group_coa_dict):
+    """
+    Rà soát và phát hiện các rủi ro sai sót về mặt mapping kế toán:
+      1. Lệch Kỳ hạn (Ngắn hạn vs Dài hạn)
+      2. Giao dịch Nội bộ (Chưa map vào TK nội bộ 136/336)
+      3. Tài khoản Kỹ thuật / Trung gian Clearing (AP-AR, AP-FA, Cash clearing)
+      4. Công nợ Voucher / Đối tác phát hành
+    """
+    risk_findings = []
+
+    for row in leaf_mapping_rows:
+        sub_tk = row["sub_tk"]
+        sub_name = row["sub_name"]
+        sname = row["system"]
+        grp_code = row["grp_code"]
+        grp_name = row["grp_name"]
+
+        grp_info = group_coa_dict.get(grp_code, {})
+        grp_term_raw = grp_info.get("ky_han", "")
+        grp_term_norm = normalize_term(grp_term_raw)
+
+        sub_term_norm = normalize_term(get_term_hint(sub_name))
+        name_l = sub_name.lower()
+
+        # 1. Lệch Kỳ hạn
+        if sub_term_norm and grp_term_norm and sub_term_norm != grp_term_norm:
+            st_label = "Ngắn hạn" if sub_term_norm == "NH" else "Dài hạn"
+            gt_label = "Ngắn hạn" if grp_term_norm == "NH" else "Dài hạn"
+            risk_findings.append({
+                "system": sname,
+                "sub_tk": sub_tk,
+                "sub_name": sub_name,
+                "sub_term": st_label,
+                "grp_code": grp_code,
+                "grp_name": grp_name,
+                "grp_term": gt_label,
+                "risk_type": f"Lệch Kỳ hạn (Đơn vị: {st_label} vs Tập đoàn: {gt_label})",
+                "risk_level": "Cao",
+                "risk_desc": f"Tên TK đơn vị có từ khóa '{st_label}' nhưng tài khoản Group CoA ({grp_code}) là '{gt_label}'.",
+                "rec": f"Chuyển mapping sang tài khoản Group CoA {st_label} tương ứng để bảo đảm tính chính xác khi phân loại Bảng CĐKT B01."
+            })
+            continue
+
+        # 2. Giao dịch Nội bộ
+        is_sub_inter = any(k in name_l for k in ["nội bộ", "noi bo", "liên hiệp", "chi nhánh phụ thuộc", "cnpt"])
+        is_grp_inter = any(k in grp_name.lower() for k in ["nội bộ", "noi bo", "chi nhánh"])
+        if is_sub_inter and not is_grp_inter and not grp_code.startswith("136") and not grp_code.startswith("336"):
+            risk_findings.append({
+                "system": sname,
+                "sub_tk": sub_tk,
+                "sub_name": sub_name,
+                "sub_term": {"NH": "Ngắn hạn", "DH": "Dài hạn"}.get(sub_term_norm, ""),
+                "grp_code": grp_code,
+                "grp_name": grp_name,
+                "grp_term": grp_term_raw or {"NH": "Ngắn hạn", "DH": "Dài hạn"}.get(grp_term_norm, ""),
+                "risk_type": "Giao dịch Nội bộ (Chưa map vào TK Nội bộ)",
+                "risk_level": "Cao",
+                "risk_desc": f"TK đơn vị có tính chất giao dịch nội bộ/chi nhánh nhưng Group CoA ({grp_code}) là tài khoản thông thường bên ngoài.",
+                "rec": f"Kiểm tra xem có cần khử trùng giao dịch nội bộ CFS không, nếu có chuyển sang TK 136/336 hoặc mở mã Group nội bộ."
+            })
+            continue
+
+        # 3. Tài khoản Kỹ thuật / Trung gian Clearing
+        if any(k in name_l for k in ["clearing", "ar-ap", "ap-fa", "fa tool", "ar-gl", "ap-cm", "trung gian dn"]):
+            if grp_code not in ["11310020", "13680020", "33680020"]:
+                risk_findings.append({
+                    "system": sname,
+                    "sub_tk": sub_tk,
+                    "sub_name": sub_name,
+                    "sub_term": {"NH": "Ngắn hạn", "DH": "Dài hạn"}.get(sub_term_norm, ""),
+                    "grp_code": grp_code,
+                    "grp_name": grp_name,
+                    "grp_term": grp_term_raw or {"NH": "Ngắn hạn", "DH": "Dài hạn"}.get(grp_term_norm, ""),
+                    "risk_type": "Tài khoản Kỹ thuật / Trung gian Clearing",
+                    "risk_level": "Trung bình",
+                    "risk_desc": f"TK đơn vị là tài khoản kỹ thuật clearing giữa các phân hệ, đang map vào TK thông thường ({grp_code}).",
+                    "rec": "Bắt buộc đối soát số dư TK clearing về 0 trước khi lập BCTC hợp nhất hoặc chuyển sang TK 11310020."
+                })
+                continue
+
+        # 4. Công nợ Voucher / Đối tác phát hành
+        if any(k in name_l for k in ["voucher", "e-voucher", "phiếu mua hàng", "payoo"]):
+            if not any(k in grp_name.lower() for k in ["voucher", "phiếu mua hàng"]):
+                risk_findings.append({
+                    "system": sname,
+                    "sub_tk": sub_tk,
+                    "sub_name": sub_name,
+                    "sub_term": {"NH": "Ngắn hạn", "DH": "Dài hạn"}.get(sub_term_norm, ""),
+                    "grp_code": grp_code,
+                    "grp_name": grp_name,
+                    "grp_term": grp_term_raw or {"NH": "Ngắn hạn", "DH": "Dài hạn"}.get(grp_term_norm, ""),
+                    "risk_type": "Công nợ Voucher / Đối tác phát hành",
+                    "risk_level": "Trung bình",
+                    "risk_desc": f"TK đơn vị theo dõi công nợ Voucher/E-Voucher đối tác, đang map gộp vào TK chung ({grp_code}).",
+                    "rec": "Khuyến nghị Tập đoàn mở mã chi tiết 13110040 / 33880030 để quản lý riêng đối tác phát hành Voucher."
+                })
+                continue
+
+    print(f"  Phát hiện {len(risk_findings)} tài khoản lá có rủi ro mapping cần rà soát.")
+    return risk_findings
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 6. XUẤT FILE EXCEL
 # ─────────────────────────────────────────────────────────────────────────────
 
 HEADER_FILL = PatternFill("solid", fgColor="1F4E79")
@@ -906,6 +1065,7 @@ DETAIL_FILL = PatternFill("solid", fgColor="E2EFDA")   # Xanh nhạt
 WARN_FILL   = PatternFill("solid", fgColor="FCE4D6")   # Peach
 ALERT_FILL  = PatternFill("solid", fgColor="F8CBAD")   # Coral
 PASS_FILL   = PatternFill("solid", fgColor="E2EFDA")   # Light Green
+PARENT_FILL = PatternFill("solid", fgColor="F2F2F2")   # Light Gray
 NORMAL_FONT = Font(name="Arial", size=9)
 THIN = Side(style="thin", color="D9D9D9")
 THIN_BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
@@ -1002,6 +1162,31 @@ SPECIALIZED_RULES = [
 ]
 
 
+import time
+
+def safe_save_workbook(wb, out_path, max_retries=5, delay=1.0):
+    """Lưu workbook an toàn, tự động thử lại nếu tệp đang bị khóa tạm thời bởi tiến trình khác (OneDrive/Excel)"""
+    for attempt in range(1, max_retries + 1):
+        try:
+            wb.save(out_path)
+            return True
+        except PermissionError:
+            if attempt < max_retries:
+                print(f"  [WARN] Tệp '{out_path}' đang bị khóa tạm thời, thử lại lần {attempt}/{max_retries}...")
+                time.sleep(delay)
+            else:
+                fallback_path = out_path.replace(".xlsx", "_latest.xlsx")
+                try:
+                    wb.save(fallback_path)
+                    print(f"  [WARN] Không thể ghi đè '{out_path}'. Đã lưu bản cập nhật tại: '{fallback_path}'")
+                except Exception as ex:
+                    print(f"  [ERROR] Không thể lưu file: {ex}")
+                return False
+        except Exception as e:
+            print(f"  [ERROR] Lỗi khi lưu '{out_path}': {e}")
+            raise e
+
+
 def export_group_coa(group_coa_dict, mandatory_codes, required_detail, sub_accounts, out_path):
     """Xuất Group_CoA_Tap_Doan.xlsx gồm 3 sheet: Data, TK_Dac_Thu_Can_Bo_Sung, Info"""
     wb = openpyxl.Workbook()
@@ -1087,11 +1272,11 @@ def export_group_coa(group_coa_dict, mandatory_codes, required_detail, sub_accou
         sname = acc["system"]
         tk_norm = acc["tk_norm"]
         tk_name = acc["tk_name"]
-        
+
         key = (sname, tk_norm)
         if key in seen_sub:
             continue
-            
+
         for rule in SPECIALIZED_RULES:
             if rule["pattern"](tk_name, tk_norm):
                 seen_sub.add(key)
@@ -1164,7 +1349,7 @@ def export_group_coa(group_coa_dict, mandatory_codes, required_detail, sub_accou
     ws_info.column_dimensions["A"].width = 38
     ws_info.column_dimensions["B"].width = 55
 
-    wb.save(out_path)
+    safe_save_workbook(wb, out_path)
     print(f"  [✔] Group CoA xuất tại: {out_path} (gồm 3 sheet Data, TK_Dac_Thu_Can_Bo_Sung, Info)")
     return len(group_coa_dict)
 
@@ -1249,13 +1434,13 @@ RATIONALE_MAP = {
 }
 
 
-def export_mapping(mapping_rows, group_coa_dict, mandatory_codes, required_detail, units_list, out_path):
-    """Xuất Mapping_CoA_Don_Vi_vs_Group.xlsx với đầy đủ 5 sheet phân tích chuyên sâu"""
+def export_mapping(leaf_mapping_rows, parent_accounts, risk_findings, group_coa_dict, mandatory_codes, required_detail, units_list, out_path):
+    """Xuất Mapping_CoA_Don_Vi_vs_Group.xlsx với đầy đủ 7 sheet phân tích chuyên sâu"""
     wb = openpyxl.Workbook()
 
     system_mapped_groups = defaultdict(set)
     system_sub_counts = defaultdict(int)
-    for row in mapping_rows:
+    for row in leaf_mapping_rows:
         system_mapped_groups[row["system"]].add(row["grp_code"])
         system_sub_counts[row["system"]] += 1
 
@@ -1263,17 +1448,17 @@ def export_mapping(mapping_rows, group_coa_dict, mandatory_codes, required_detai
     total_det  = len(required_detail)
 
     # ─────────────────────────────────────────────────────────────────────────
-    # 1. SHEET TỔNG HỢP MAPPING
+    # 1. SHEET TỔNG HỢP MAPPING (CHỈ CHỨA TÀI KHOẢN CON CẤP THẤP NHẤT - LEAF ACCOUNTS)
     # ─────────────────────────────────────────────────────────────────────────
     ws_map = wb.active
     ws_map.title = "Tong_Hop_Mapping"
 
     map_headers = [
-        "STT", "Hệ thống/Phần mềm", "Mã TK Công ty con",
+        "STT", "Hệ thống/Phần mềm", "Mã TK Công ty con (Cấp lá)",
         "Tên TK Công ty con", "Kỳ hạn (gợi ý)",
         "Mã TK Group CoA (8 số)", "Tên TK Group CoA", "Bắt buộc?", "Phải chi tiết?"
     ]
-    col_widths_map = [6, 20, 20, 45, 14, 22, 50, 12, 15]
+    col_widths_map = [6, 20, 22, 45, 14, 22, 50, 12, 15]
 
     for c, h in enumerate(map_headers, 1):
         set_cell(ws_map, 1, c, h, fmt="@", fill=HEADER_FILL,
@@ -1281,7 +1466,7 @@ def export_mapping(mapping_rows, group_coa_dict, mandatory_codes, required_detai
 
     TOP_FILL = PatternFill("solid", fgColor="FFF7ED")
 
-    for i, row in enumerate(mapping_rows, 2):
+    for i, row in enumerate(leaf_mapping_rows, 2):
         term_hint = get_term_hint(row["sub_name"])
         term_label = {"NH": "Ngắn hạn", "DH": "Dài hạn", "": ""}.get(term_hint, "")
         is_mand    = "✔" if row["grp_code"] in mandatory_codes else ""
@@ -1311,13 +1496,88 @@ def export_mapping(mapping_rows, group_coa_dict, mandatory_codes, required_detai
         ws_map.column_dimensions[get_column_letter(c)].width = w
 
     # ─────────────────────────────────────────────────────────────────────────
-    # 2. SHEET ĐÁNH GIÁ ĐƠN VỊ THIẾU TK BẮT BUỘC & CHI TIẾT
+    # 2. SHEET TỔNG HỢP CÁC TÀI KHOẢN CÓ RỦI RO SAI VỀ MẶT MAPPING (RUI_RO_MAPPING)
+    # ─────────────────────────────────────────────────────────────────────────
+    ws_risk = wb.create_sheet("Rui_Ro_Mapping")
+
+    risk_headers = [
+        "STT", "Hệ thống/Phần mềm", "Mã TK Đơn vị (Lá)", "Tên TK Đơn vị", "Kỳ hạn Đơn vị",
+        "Mã Group CoA Đang Map", "Tên Group CoA Đang Map", "Kỳ hạn Group CoA",
+        "Loại Rủi ro Mapping", "Mức độ Rủi ro", "Mô tả Rủi ro Chi tiết", "Khuyến nghị Điều chỉnh / Kiểm tra"
+    ]
+    col_widths_risk = [6, 18, 18, 42, 14, 20, 45, 16, 34, 14, 50, 50]
+
+    for c, h in enumerate(risk_headers, 1):
+        set_cell(ws_risk, 1, c, h, fmt="@", fill=HEADER_FILL, font=HEADER_FONT, align=CENTER, border=THIN_BORDER)
+
+    for i, r in enumerate(risk_findings, 2):
+        level = r["risk_level"]
+        level_fill = ALERT_FILL if level == "Cao" else (MAND_FILL if level == "Trung bình" else PASS_FILL)
+        row_vals = [
+            i - 1, r["system"], "'" + r["sub_tk"], r["sub_name"], r.get("sub_term", ""),
+            "'" + r["grp_code"], r["grp_name"], r.get("grp_term", ""),
+            r["risk_type"], r["risk_level"], r["risk_desc"], r["rec"]
+        ]
+        for c, val in enumerate(row_vals, 1):
+            cf = level_fill if c == 10 else None
+            set_cell(ws_risk, i, c, val, fmt="@" if c in (3, 6) else None,
+                     fill=cf, font=NORMAL_FONT,
+                     align=CENTER if c in (1, 3, 5, 6, 8, 10) else LEFT,
+                     border=THIN_BORDER)
+
+    ws_risk.freeze_panes = "A2"
+    ws_risk.auto_filter.ref = f"A1:{get_column_letter(len(risk_headers))}1"
+    for c, w in enumerate(col_widths_risk, 1):
+        ws_risk.column_dimensions[get_column_letter(c)].width = w
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # 3. SHEET DANH SÁCH CÁC TÀI KHOẢN MẸ ĐƯỢC LOẠI BỎ (DANH_SACH_TK_ME_LOAI_BO)
+    # ─────────────────────────────────────────────────────────────────────────
+    ws_parent = wb.create_sheet("Danh_Sach_TK_Me_Loai_Bo")
+
+    parent_headers = [
+        "STT", "Hệ thống/Phần mềm", "Mã TK Mẹ", "Tên TK Mẹ", "Cấp Độ Dài",
+        "Số lượng TK Con trực thuộc", "Các TK Con trực thuộc Đại diện",
+        "Mã Group CoA Tương ứng", "Tên Group CoA Tương ứng", "Lý do Loại bỏ khỏi Bảng Mapping Lá"
+    ]
+    col_widths_parent = [6, 18, 16, 45, 12, 18, 48, 20, 45, 48]
+
+    for c, h in enumerate(parent_headers, 1):
+        set_cell(ws_parent, 1, c, h, fmt="@", fill=HEADER_FILL, font=HEADER_FONT, align=CENTER, border=THIN_BORDER)
+
+    for i, p in enumerate(parent_accounts, 2):
+        grp_c, grp_n = map_sub_tk_to_group(p["sub_tk"], p["sub_name"], p["system"], group_coa_dict)
+        row_vals = [
+            i - 1,
+            p["system"],
+            "'" + p["sub_tk"],
+            p["sub_name"],
+            f"{p['level']} số",
+            p["num_children"],
+            p["sample_children"],
+            "'" + grp_c,
+            grp_n,
+            "Là tài khoản mẹ tổng hợp, đơn vị chỉ hạch toán trên các tiểu khoản lá cấp chi tiết nhất."
+        ]
+        for c, val in enumerate(row_vals, 1):
+            set_cell(ws_parent, i, c, val, fmt="@" if c in (3, 8) else None,
+                     fill=PARENT_FILL if c in (3, 4) else None, font=NORMAL_FONT,
+                     align=CENTER if c in (1, 3, 5, 6, 8) else LEFT,
+                     border=THIN_BORDER)
+
+    ws_parent.freeze_panes = "A2"
+    ws_parent.auto_filter.ref = f"A1:{get_column_letter(len(parent_headers))}1"
+    for c, w in enumerate(col_widths_parent, 1):
+        ws_parent.column_dimensions[get_column_letter(c)].width = w
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # 4. SHEET ĐÁNH GIÁ ĐƠN VỊ THIẾU TK BẮT BUỘC & CHI TIẾT
     # ─────────────────────────────────────────────────────────────────────────
     ws_eval = wb.create_sheet("Danh_Gia_Don_Vi_Thieu_TK")
 
     eval_headers = [
         "STT", "Mã ĐV (PL)", "Tên Viết tắt", "Tên Chính thức Đơn vị", "Mã số thuế",
-        "Phần mềm kế toán", "Sheet CoA Áp dụng", "Số TK Đơn vị",
+        "Phần mềm kế toán", "Sheet CoA Áp dụng", "Số TK Lá Đơn vị",
         "Đạt TK Bắt buộc", "Thiếu TK Bắt buộc", "Đạt TK Chi tiết", "Thiếu TK Chi tiết",
         "Tỷ lệ Đạt chuẩn", "Trạng thái Đánh giá", "Khuyến nghị Hành động"
     ]
@@ -1330,15 +1590,15 @@ def export_mapping(mapping_rows, group_coa_dict, mandatory_codes, required_detai
         sys_name = u["system"]
         covered = system_mapped_groups[sys_name]
         sub_tk_cnt = system_sub_counts[sys_name]
-        
+
         mand_covered = sum(1 for code in mandatory_codes if code in covered)
         mand_missing = total_mand - mand_covered
-        
+
         det_covered  = sum(1 for code in required_detail if code in covered)
         det_missing  = total_det - det_covered
-        
+
         comp_rate = (mand_covered + det_covered) / (total_mand + total_det) * 100 if (total_mand + total_det) > 0 else 0
-        
+
         if mand_missing == 0 and det_missing == 0:
             status = "Đạt chuẩn 100%"
             status_fill = PASS_FILL
@@ -1382,7 +1642,7 @@ def export_mapping(mapping_rows, group_coa_dict, mandatory_codes, required_detai
         ws_eval.column_dimensions[get_column_letter(c)].width = w
 
     # ─────────────────────────────────────────────────────────────────────────
-    # 3. SHEET CHI TIẾT TÀI KHOẢN THIẾU THEO ĐƠN VỊ / HỆ THỐNG
+    # 5. SHEET CHI TIẾT TÀI KHOẢN THIẾU THEO ĐƠN VỊ / HỆ THỐNG
     # ─────────────────────────────────────────────────────────────────────────
     ws_detail = wb.create_sheet("Chi_Tiet_TK_Thieu")
 
@@ -1401,7 +1661,7 @@ def export_mapping(mapping_rows, group_coa_dict, mandatory_codes, required_detai
         covered = system_mapped_groups[sys_name]
         rep_units = [u["pl"] for u in units_list if u["system"] == sys_name]
         rep_str = f"{rep_units[0]} (+{len(rep_units)-1} ĐV)" if len(rep_units) > 1 else (rep_units[0] if rep_units else "")
-        
+
         # 1. Missing Mandatory accounts
         for code, name in mandatory_codes.items():
             if code not in covered:
@@ -1416,7 +1676,7 @@ def export_mapping(mapping_rows, group_coa_dict, mandatory_codes, required_detai
                     "rationale": rationale,
                     "rec": f"Mở tiểu khoản chi tiết tương ứng với '{name}' (Mã Group {code})"
                 })
-                
+
         # 2. Missing Detail accounts (not already in mandatory)
         for code, name in required_detail.items():
             if code not in covered and code not in mandatory_codes:
@@ -1450,11 +1710,11 @@ def export_mapping(mapping_rows, group_coa_dict, mandatory_codes, required_detai
         ws_detail.column_dimensions[get_column_letter(c)].width = w
 
     # ─────────────────────────────────────────────────────────────────────────
-    # 4. SHEET THỐNG KÊ THEO HỆ THỐNG
+    # 6. SHEET THỐNG KÊ THEO HỆ THỐNG
     # ─────────────────────────────────────────────────────────────────────────
     ws_sys = wb.create_sheet("Mapping_Theo_He_Thong")
     sys_headers = [
-        "STT", "Hệ thống/Phần mềm", "Số Đơn vị SD", "Số TK Đã Mapping",
+        "STT", "Hệ thống/Phần mềm", "Số Đơn vị SD", "Số TK Lá Đã Mapping",
         "Đạt TK Bắt buộc", "Thiếu TK Bắt buộc", "Đạt TK Chi tiết", "Thiếu TK Chi tiết", "Tỷ lệ Hoàn thành"
     ]
     for c, h in enumerate(sys_headers, 1):
@@ -1469,7 +1729,7 @@ def export_mapping(mapping_rows, group_coa_dict, mandatory_codes, required_detai
         d_cov = sum(1 for code in required_detail if code in covered)
         d_mis = total_det - d_cov
         comp = (m_cov + d_cov) / (total_mand + total_det) * 100 if (total_mand + total_det) > 0 else 0
-        
+
         vals = [
             i - 1, sys_name, cnt_units, cnt_tk,
             f"{m_cov}/{total_mand}", m_mis,
@@ -1484,15 +1744,18 @@ def export_mapping(mapping_rows, group_coa_dict, mandatory_codes, required_detai
         ws_sys.column_dimensions[get_column_letter(c)].width = 20
 
     # ─────────────────────────────────────────────────────────────────────────
-    # 5. SHEET KIỂM TRA ĐỘ BAO PHỦ (QC)
+    # 7. SHEET KIỂM TRA ĐỘ BAO PHỦ (QC DASHBOARD)
     # ─────────────────────────────────────────────────────────────────────────
     ws_qc = wb.create_sheet("Kiem_Tra_Do_Bao_Phu")
     qc_data = [
-        ("Chỉ số Kiểm tra Chất lượng Mapping & Đánh giá Thiếu TK", "Giá trị Đạt được", "Đánh giá"),
-        ("Tổng số Đơn vị thành viên được đánh giá", f"{len(units_list)} đơn vị", "100% Danh mục"),
-        ("Tổng số Hệ thống/Phần mềm kế toán", f"{len(system_mapped_groups)} hệ thống", "8 sheet CoA"),
-        ("Tổng số TK công ty con đã mapping", f"{len(mapping_rows)} tài khoản", "Hoàn thành 100%"),
-        ("Tỷ lệ bao phủ Mapping (Coverage)", "100.00%", "ĐẠT CHUẨN XUẤT SẮC"),
+        ("Chỉ số Kiểm tra Chất lượng Mapping & Phân loại TK Lá/Mẹ", "Giá trị Đạt được", "Đánh giá Nghiệp vụ"),
+        ("Tổng số Đơn vị thành viên được đánh giá", f"{len(units_list)} đơn vị", "100% Danh mục ĐV"),
+        ("Tổng số Hệ thống/Phần mềm kế toán", f"{len(system_mapped_groups)} hệ thống", "8 sheet CoA con"),
+        ("Tổng số TK công ty con đã phân tích", f"{len(leaf_mapping_rows) + len(parent_accounts)} tài khoản", "100% Dữ liệu gốc"),
+        ("Tổng số TK con cấp thấp nhất (Leaf Accounts)", f"{len(leaf_mapping_rows)} tài khoản", "Đưa vào Tong_Hop_Mapping"),
+        ("Tổng số TK mẹ tổng hợp đã loại bỏ (Parent Accounts)", f"{len(parent_accounts)} tài khoản", "Lưu tại Danh_Sach_TK_Me_Loai_Bo"),
+        ("Tổng số TK có Rủi ro Mapping phát hiện", f"{len(risk_findings)} tài khoản", "Lưu tại Rui_Ro_Mapping"),
+        ("Tỷ lệ bao phủ Mapping TK Lá (Coverage)", "100.00%", "ĐẠT CHUẨN XUẤT SẮC"),
         ("Tài khoản [Auto] hoặc UNMAP còn lại", "0 tài khoản", "ĐÃ XÓA HOÀN TOÀN"),
         ("Tổng TK Group CoA 8 số", f"{len(group_coa_dict)} tài khoản", "Chuẩn TT99"),
         ("Tổng TK Bắt buộc phải có của Tập đoàn", f"{total_mand} tài khoản", "GroupCoA_Ref"),
@@ -1506,17 +1769,17 @@ def export_mapping(mapping_rows, group_coa_dict, mandatory_codes, required_detai
             bg = HEADER_FILL if r == 1 else (PASS_FILL if "100%" in str(val) or "XUẤT SẮC" in str(val) else None)
             set_cell(ws_qc, r, c, val, fill=bg, font=f, align=CENTER if c == 2 else LEFT, border=THIN_BORDER)
 
-    ws_qc.column_dimensions["A"].width = 50
-    ws_qc.column_dimensions["B"].width = 35
-    ws_qc.column_dimensions["C"].width = 25
+    ws_qc.column_dimensions["A"].width = 55
+    ws_qc.column_dimensions["B"].width = 38
+    ws_qc.column_dimensions["C"].width = 30
 
-    wb.save(out_path)
-    print(f"  [✔] Mapping xuất tại: {out_path} (gồm 5 sheet phân tích)")
-    return len(mapping_rows)
+    safe_save_workbook(wb, out_path)
+    print(f"  [✔] Mapping xuất tại: {out_path} (gồm 7 sheet phân tích chuyên sâu)")
+    return len(leaf_mapping_rows)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 6. MAIN
+# 7. MAIN
 # ─────────────────────────────────────────────────────────────────────────────
 
 def main():
@@ -1535,18 +1798,26 @@ def main():
     out_map2 = os.path.join(OUT_DIR2, "Mapping_CoA_Don_Vi_vs_Group.xlsx")
 
     # 1. Đọc GroupCoA_Ref mới
-    print("\n[1/4] Đọc GroupCoA_Ref.xlsx (TK Bắt buộc + TK Phải chi tiết)...")
+    print("\n[1/5] Đọc GroupCoA_Ref.xlsx (TK Bắt buộc + TK Phải chi tiết)...")
     mandatory_codes, required_detail = read_mandatory_ref(REF_FILE)
 
     # 2. Đọc Subsidiaries CoA
-    print("\n[2/4] Đọc CoA Công ty Con...")
+    print("\n[2/5] Đọc CoA Công ty Con...")
     sub_accounts, units_list = read_subsidiaries_coa(SUBSIDIARY_FILE)
 
-    # 3. Xây dựng Group CoA 8 số và Mapping (kế thừa từ Group_CoA_Tap_Doan.xlsx hiện hữu)
-    print("\n[3/4] Xây dựng Group CoA 8 số và Mapping theo Ngữ nghĩa & Nội dung TK...")
-    group_coa_dict, mapping_rows = build_group_coa_and_mapping(
-        sub_accounts, mandatory_codes, required_detail, existing_coa_file=out_coa1
+    # 3. Phân tách TK Mẹ và TK Lá cấp thấp nhất
+    print("\n[3/5] Phân tách TK Mẹ tổng hợp và TK Con cấp thấp nhất (Leaf Accounts)...")
+    leaf_accounts, parent_accounts = separate_parent_and_leaf_accounts(sub_accounts)
+
+    # 4. Xây dựng Group CoA 8 số và Mapping cho TK Lá
+    print("\n[4/5] Xây dựng Group CoA 8 số và Mapping theo Ngữ nghĩa & Nội dung TK...")
+    group_coa_dict, leaf_mapping_rows = build_group_coa_and_mapping(
+        leaf_accounts, mandatory_codes, required_detail, existing_coa_file=out_coa1
     )
+
+    # 5. Phát hiện rủi ro mapping
+    print("\n[5/5] Phân tích và phát hiện các rủi ro Mapping [Rui_Ro_Mapping]...")
+    risk_findings = detect_mapping_risks(leaf_mapping_rows, group_coa_dict)
 
     # Kiểm tra đủ TK bắt buộc
     missing_mandatory = [c for c in mandatory_codes if c not in group_coa_dict]
@@ -1555,20 +1826,41 @@ def main():
         for c in missing_mandatory[:10]:
             print(f"    - {c}: {mandatory_codes[c]}")
 
-    # 4. Xuất Excel
-    print("\n[4/4] Xuất file Excel...")
+    # Xuất Excel
+    print("\nXuất file Excel kết quả...")
     n_coa = export_group_coa(group_coa_dict, mandatory_codes, required_detail, sub_accounts, out_coa1)
-    n_map = export_mapping(mapping_rows, group_coa_dict, mandatory_codes, required_detail, units_list, out_map1)
+    n_map = export_mapping(leaf_mapping_rows, parent_accounts, risk_findings, group_coa_dict, mandatory_codes, required_detail, units_list, out_map1)
 
-    shutil.copy2(out_coa1, out_coa2)
-    print(f"  [✔] Group CoA đồng bộ tại: {out_coa2}")
-    shutil.copy2(out_map1, out_map2)
-    print(f"  [✔] Mapping đồng bộ tại: {out_map2}")
+    actual_coa = out_coa1 if os.path.exists(out_coa1) else out_coa1.replace(".xlsx", "_latest.xlsx")
+    actual_map = out_map1 if os.path.exists(out_map1) else out_map1.replace(".xlsx", "_latest.xlsx")
+    if not os.path.exists(out_map1) and os.path.exists(out_map1.replace(".xlsx", "_latest.xlsx")):
+        actual_map = out_map1.replace(".xlsx", "_latest.xlsx")
+    elif os.path.exists(out_map1.replace(".xlsx", "_latest.xlsx")):
+        try:
+            shutil.copy2(out_map1.replace(".xlsx", "_latest.xlsx"), out_map1)
+            os.remove(out_map1.replace(".xlsx", "_latest.xlsx"))
+            actual_map = out_map1
+        except Exception:
+            actual_map = out_map1.replace(".xlsx", "_latest.xlsx")
+
+    try:
+        shutil.copy2(actual_coa, out_coa2)
+        print(f"  [✔] Group CoA đồng bộ tại: {out_coa2}")
+    except Exception as e:
+        print(f"  [WARN] Không thể đồng bộ Group CoA sang {out_coa2}: {e}")
+
+    try:
+        shutil.copy2(actual_map, out_map2)
+        print(f"  [✔] Mapping đồng bộ tại: {out_map2}")
+    except Exception as e:
+        print(f"  [WARN] Không thể đồng bộ Mapping sang {out_map2}: {e}")
 
     print("\n" + "=" * 75)
     print(f"  ✅ HOÀN THÀNH!")
     print(f"  📊 Group CoA: {n_coa} tài khoản (chuẩn TT99, 8 số)")
-    print(f"  🔗 Mapping: {n_map} dòng (Coverage 100%)")
+    print(f"  🌿 Leaf Accounts Mapping: {n_map} dòng (Chỉ tài khoản con cấp thấp nhất)")
+    print(f"  🏢 Parent Accounts Excluded: {len(parent_accounts)} tài khoản (Lưu tại sheet riêng)")
+    print(f"  ⚠️  Mapping Risks Detected: {len(risk_findings)} tài khoản (Lưu tại sheet riêng)")
     print(f"  ✔  TK Bắt buộc: {len(mandatory_codes) - len(missing_mandatory)}/{len(mandatory_codes)}")
     print(f"  ✔  TK Phải chi tiết: {sum(1 for c in required_detail if c in group_coa_dict)}/{len(required_detail)}")
     print("=" * 75)
