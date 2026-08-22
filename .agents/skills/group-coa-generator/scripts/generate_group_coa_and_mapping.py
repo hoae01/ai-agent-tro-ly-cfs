@@ -1434,31 +1434,36 @@ RATIONALE_MAP = {
 }
 
 
-def export_mapping(leaf_mapping_rows, parent_accounts, risk_findings, group_coa_dict, mandatory_codes, required_detail, units_list, out_path):
+def export_mapping(sub_accounts, parent_keys, system_missing_prefixes, risk_findings, parent_accounts, group_coa_dict, mandatory_codes, required_detail, units_list, out_path):
     """Xuất Mapping_CoA_Don_Vi_vs_Group.xlsx với đầy đủ 7 sheet phân tích chuyên sâu"""
     wb = openpyxl.Workbook()
 
+    # Tính toán độ phủ dựa trên các TK Lá
     system_mapped_groups = defaultdict(set)
     system_sub_counts = defaultdict(int)
-    for row in leaf_mapping_rows:
-        system_mapped_groups[row["system"]].add(row["grp_code"])
-        system_sub_counts[row["system"]] += 1
+    for acc in sub_accounts:
+        sname = acc["system"]
+        sub_tk = acc["tk_norm"]
+        if (sname, sub_tk) not in parent_keys:
+            grp_code, _ = map_sub_tk_to_group(sub_tk, acc["tk_name"], sname, group_coa_dict)
+            system_mapped_groups[sname].add(grp_code)
+            system_sub_counts[sname] += 1
 
     total_mand = len(mandatory_codes)
     total_det  = len(required_detail)
 
     # ─────────────────────────────────────────────────────────────────────────
-    # 1. SHEET TỔNG HỢP MAPPING (CHỈ CHỨA TÀI KHOẢN CON CẤP THẤP NHẤT - LEAF ACCOUNTS)
+    # 1. SHEET TỔNG HỢP MAPPING (TOÀN BỘ 3.479 TK, PHÂN BIỆT TK MẸ & CẦN BỔ SUNG)
     # ─────────────────────────────────────────────────────────────────────────
     ws_map = wb.active
     ws_map.title = "Tong_Hop_Mapping"
 
     map_headers = [
-        "STT", "Hệ thống/Phần mềm", "Mã TK Công ty con (Cấp lá)",
-        "Tên TK Công ty con", "Kỳ hạn (gợi ý)",
-        "Mã TK Group CoA (8 số)", "Tên TK Group CoA", "Bắt buộc?", "Phải chi tiết?"
+        "STT", "Hệ thống/Phần mềm", "Mã TK Công ty con",
+        "Tên TK Công ty con", "TK mẹ?", "Kỳ hạn (gợi ý)",
+        "Mã TK Group CoA (8 số)", "Tên TK Group CoA", "Bắt buộc?", "Phải chi tiết?", "Cần bổ sung TK trên PMKT?"
     ]
-    col_widths_map = [6, 20, 22, 45, 14, 22, 50, 12, 15]
+    col_widths_map = [6, 20, 22, 45, 12, 14, 22, 50, 12, 14, 26]
 
     for c, h in enumerate(map_headers, 1):
         set_cell(ws_map, 1, c, h, fmt="@", fill=HEADER_FILL,
@@ -1466,28 +1471,56 @@ def export_mapping(leaf_mapping_rows, parent_accounts, risk_findings, group_coa_
 
     TOP_FILL = PatternFill("solid", fgColor="FFF7ED")
 
-    for i, row in enumerate(leaf_mapping_rows, 2):
-        term_hint = get_term_hint(row["sub_name"])
+    for i, acc in enumerate(sub_accounts, 2):
+        sname = acc["system"]
+        sub_tk = acc["tk_norm"]
+        sub_name = acc["tk_name"]
+        is_parent = (sname, sub_tk) in parent_keys
+        term_hint = get_term_hint(sub_name)
         term_label = {"NH": "Ngắn hạn", "DH": "Dài hạn", "": ""}.get(term_hint, "")
-        is_mand    = "✔" if row["grp_code"] in mandatory_codes else ""
-        is_detail  = "✔" if row["grp_code"] in required_detail else ""
+
+        if is_parent:
+            is_parent_str = "✔"
+            grp_code = ""
+            grp_name = ""
+            is_mand = ""
+            is_detail = ""
+        else:
+            is_parent_str = ""
+            grp_code, grp_name = map_sub_tk_to_group(sub_tk, sub_name, sname, group_coa_dict)
+            is_mand = "✔" if grp_code in mandatory_codes else ""
+            is_detail = "✔" if grp_code in required_detail else ""
+
+        # Kiểm tra tài khoản cần bổ sung chi tiết trên PMKT đơn vị
+        sub_pfx3 = sub_tk[:3] if len(sub_tk) >= 3 else sub_tk
+        needs_addition = False
+        if sub_pfx3 in system_missing_prefixes[sname]:
+            if is_parent or len(sub_tk) <= 4 or "khác" in sub_name.lower() or "chung" in sub_name.lower() or not term_hint:
+                needs_addition = True
+
+        needs_add_str = "✔" if needs_addition else ""
 
         row_vals = [
             i - 1,
-            row["system"],
-            "'" + row["sub_tk"],
-            row["sub_name"],
+            sname,
+            "'" + sub_tk,
+            sub_name,
+            is_parent_str,
             term_label,
-            "'" + row["grp_code"],
-            row["grp_name"],
+            "'" + grp_code if grp_code else "",
+            grp_name,
             is_mand,
             is_detail,
+            needs_add_str
         ]
-        rf = TOP_FILL if row["grp_code"] in mandatory_codes else None
+
+        row_fill = PARENT_FILL if is_parent else (TOP_FILL if is_mand else None)
+
         for c, val in enumerate(row_vals, 1):
-            set_cell(ws_map, i, c, val, fmt="@" if c in (3, 6) else None,
-                     fill=rf, font=NORMAL_FONT,
-                     align=CENTER if c in (1, 3, 5, 6, 8, 9) else LEFT,
+            cell_fill = WARN_FILL if c == 11 and needs_add_str else (PARENT_FILL if c == 5 and is_parent_str else row_fill)
+            set_cell(ws_map, i, c, val, fmt="@" if c in (3, 5, 7, 9, 10, 11) else None,
+                     fill=cell_fill, font=NORMAL_FONT,
+                     align=CENTER if c in (1, 3, 5, 6, 7, 9, 10, 11) else LEFT,
                      border=THIN_BORDER)
 
     ws_map.freeze_panes = "A2"
@@ -1531,7 +1564,7 @@ def export_mapping(leaf_mapping_rows, parent_accounts, risk_findings, group_coa_
         ws_risk.column_dimensions[get_column_letter(c)].width = w
 
     # ─────────────────────────────────────────────────────────────────────────
-    # 3. SHEET DANH SÁCH CÁC TÀI KHOẢN MẸ ĐƯỢC LOẠI BỎ (DANH_SACH_TK_ME_LOAI_BO)
+    # 3. SHEET DANH SÁCH CÁC TÀI KHOẢN MẸ ĐƯỢC LOẠI BỎ KHỎI MAPPING LÁ
     # ─────────────────────────────────────────────────────────────────────────
     ws_parent = wb.create_sheet("Danh_Sach_TK_Me_Loai_Bo")
 
@@ -1751,9 +1784,10 @@ def export_mapping(leaf_mapping_rows, parent_accounts, risk_findings, group_coa_
         ("Chỉ số Kiểm tra Chất lượng Mapping & Phân loại TK Lá/Mẹ", "Giá trị Đạt được", "Đánh giá Nghiệp vụ"),
         ("Tổng số Đơn vị thành viên được đánh giá", f"{len(units_list)} đơn vị", "100% Danh mục ĐV"),
         ("Tổng số Hệ thống/Phần mềm kế toán", f"{len(system_mapped_groups)} hệ thống", "8 sheet CoA con"),
-        ("Tổng số TK công ty con đã phân tích", f"{len(leaf_mapping_rows) + len(parent_accounts)} tài khoản", "100% Dữ liệu gốc"),
-        ("Tổng số TK con cấp thấp nhất (Leaf Accounts)", f"{len(leaf_mapping_rows)} tài khoản", "Đưa vào Tong_Hop_Mapping"),
-        ("Tổng số TK mẹ tổng hợp đã loại bỏ (Parent Accounts)", f"{len(parent_accounts)} tài khoản", "Lưu tại Danh_Sach_TK_Me_Loai_Bo"),
+        ("Tổng số TK công ty con trong Tong_Hop_Mapping", f"{len(sub_accounts)} tài khoản", "100% Dữ liệu gốc"),
+        ("Tổng số TK con cấp thấp nhất (Leaf Accounts)", f"{sum(1 for a in sub_accounts if (a['system'], a['tk_norm']) not in parent_keys)} tài khoản", "Đã gán mã Group CoA 8 số"),
+        ("Tổng số TK mẹ tổng hợp (Parent Accounts)", f"{len(parent_keys)} tài khoản", "Tích 'TK mẹ', để trống mã Group"),
+        ("Tổng số TK cần bổ sung chi tiết trên PMKT", f"{sum(1 for a in sub_accounts if a['tk_norm'][:3] in system_missing_prefixes[a['system']] and ((a['system'], a['tk_norm']) in parent_keys or len(a['tk_norm']) <= 4 or 'khác' in a['tk_name'].lower() or 'chung' in a['tk_name'].lower() or not get_term_hint(a['tk_name'])))} tài khoản", "Tích 'Cần bổ sung TK trên PMKT'"),
         ("Tổng số TK có Rủi ro Mapping phát hiện", f"{len(risk_findings)} tài khoản", "Lưu tại Rui_Ro_Mapping"),
         ("Tỷ lệ bao phủ Mapping TK Lá (Coverage)", "100.00%", "ĐẠT CHUẨN XUẤT SẮC"),
         ("Tài khoản [Auto] hoặc UNMAP còn lại", "0 tài khoản", "ĐÃ XÓA HOÀN TOÀN"),
@@ -1775,7 +1809,7 @@ def export_mapping(leaf_mapping_rows, parent_accounts, risk_findings, group_coa_
 
     safe_save_workbook(wb, out_path)
     print(f"  [✔] Mapping xuất tại: {out_path} (gồm 7 sheet phân tích chuyên sâu)")
-    return len(leaf_mapping_rows)
+    return len(sub_accounts)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1808,6 +1842,7 @@ def main():
     # 3. Phân tách TK Mẹ và TK Lá cấp thấp nhất
     print("\n[3/5] Phân tách TK Mẹ tổng hợp và TK Con cấp thấp nhất (Leaf Accounts)...")
     leaf_accounts, parent_accounts = separate_parent_and_leaf_accounts(sub_accounts)
+    parent_keys = set((p["system"], p["sub_tk"]) for p in parent_accounts)
 
     # 4. Xây dựng Group CoA 8 số và Mapping cho TK Lá
     print("\n[4/5] Xây dựng Group CoA 8 số và Mapping theo Ngữ nghĩa & Nội dung TK...")
@@ -1815,9 +1850,26 @@ def main():
         leaf_accounts, mandatory_codes, required_detail, existing_coa_file=out_coa1
     )
 
-    # 5. Phát hiện rủi ro mapping
-    print("\n[5/5] Phân tích và phát hiện các rủi ro Mapping [Rui_Ro_Mapping]...")
+    # 5. Phát hiện rủi ro mapping và tiền tố thiếu
+    print("\n[5/5] Phân tích Rủi ro Mapping & Xác định TK cần bổ sung trên PMKT...")
     risk_findings = detect_mapping_risks(leaf_mapping_rows, group_coa_dict)
+
+    # Xác định các tiền tố TK đang thiếu chi tiết theo từng hệ thống
+    sys_accounts = defaultdict(list)
+    for acc in sub_accounts:
+        sys_accounts[acc["system"]].append(acc)
+
+    system_missing_prefixes = defaultdict(set)
+    for sname, accs in sys_accounts.items():
+        leaf_tks = [a for a in accs if (sname, a["tk_norm"]) not in parent_keys]
+        mapped_groups = set()
+        for a in leaf_tks:
+            grp_c, _ = map_sub_tk_to_group(a["tk_norm"], a["tk_name"], sname, group_coa_dict)
+            mapped_groups.add(grp_c)
+
+        for code in list(mandatory_codes.keys()) + list(required_detail.keys()):
+            if code not in mapped_groups:
+                system_missing_prefixes[sname].add(code[:3])
 
     # Kiểm tra đủ TK bắt buộc
     missing_mandatory = [c for c in mandatory_codes if c not in group_coa_dict]
@@ -1829,7 +1881,7 @@ def main():
     # Xuất Excel
     print("\nXuất file Excel kết quả...")
     n_coa = export_group_coa(group_coa_dict, mandatory_codes, required_detail, sub_accounts, out_coa1)
-    n_map = export_mapping(leaf_mapping_rows, parent_accounts, risk_findings, group_coa_dict, mandatory_codes, required_detail, units_list, out_map1)
+    n_map = export_mapping(sub_accounts, parent_keys, system_missing_prefixes, risk_findings, parent_accounts, group_coa_dict, mandatory_codes, required_detail, units_list, out_map1)
 
     actual_coa = out_coa1 if os.path.exists(out_coa1) else out_coa1.replace(".xlsx", "_latest.xlsx")
     actual_map = out_map1 if os.path.exists(out_map1) else out_map1.replace(".xlsx", "_latest.xlsx")
@@ -1858,8 +1910,9 @@ def main():
     print("\n" + "=" * 75)
     print(f"  ✅ HOÀN THÀNH!")
     print(f"  📊 Group CoA: {n_coa} tài khoản (chuẩn TT99, 8 số)")
-    print(f"  🌿 Leaf Accounts Mapping: {n_map} dòng (Chỉ tài khoản con cấp thấp nhất)")
-    print(f"  🏢 Parent Accounts Excluded: {len(parent_accounts)} tài khoản (Lưu tại sheet riêng)")
+    print(f"  📋 Tổng số dòng Tong_Hop_Mapping: {n_map} tài khoản")
+    print(f"  🏢 Parent Accounts (TK Mẹ): {len(parent_accounts)} tài khoản (Tích 'TK mẹ', để trống mã Group)")
+    print(f"  🌿 Leaf Accounts (TK Lá): {len(leaf_accounts)} tài khoản (Có mã Group CoA 8 số)")
     print(f"  ⚠️  Mapping Risks Detected: {len(risk_findings)} tài khoản (Lưu tại sheet riêng)")
     print(f"  ✔  TK Bắt buộc: {len(mandatory_codes) - len(missing_mandatory)}/{len(mandatory_codes)}")
     print(f"  ✔  TK Phải chi tiết: {sum(1 for c in required_detail if c in group_coa_dict)}/{len(required_detail)}")

@@ -229,5 +229,16 @@
     "check": "Kiem tra 7 sheet: Tong_Hop_Mapping (2945 TK la), Rui_Ro_Mapping (61 TK rui ro), Danh_Sach_TK_Me_Loai_Bo (534 TK me), Danh_Gia_Don_Vi_Thieu_TK (128 DV), Chi_Tiet_TK_Thieu (378 dong), Mapping_Theo_He_Thong (8 he thong), Kiem_Tra_Do_Bao_Phu (QC 100%).",
     "act": "Chuan hoa nguyen tac Leaf-Only Mapping (Chi mapping tren tieu khoan la truc tiep phat sinh so lieu) va Risk Warning Engine vao Skill group-coa-generator.",
     "status": "Done"
+  },
+  {
+    "id": "PDCA-20260822-007",
+    "timestamp": "2026-08-22 17:45:26",
+    "skill_name": "group-coa-generator",
+    "user_request": "Giu lai day du TK me va con trong Tong_Hop_Mapping, khong map TK me vao Group ma them cot 'TK me' de tich, va them cot 'Can bo sung TK tren PMKT' de danh dau cac TK chua du chi tiet",
+    "plan": "1. Cap nhat Tong_Hop_Mapping giu lai toan bo 3479 TK cong ty con. 2. Bo sung cot 'TK me?' (Col 5) tich ✔ cho 534 TK me va de trong Ma/Ten Group CoA. 3. Bo sung cot 'Can bo sung TK tren PMKT?' (Col 11) tich ✔ cho 1043 TK chua du chi tiet tren PMKT. 4. Cap nhat toan bo workbook va dong bo sang Output/GroupCoA.",
+    "do": "Cap nhat script generate_group_coa_and_mapping.py v2.6, sinh day du 11 cot tren sheet Tong_Hop_Mapping, kiem tra dinh dang va layout 7 sheet, dong bo sang Output/GroupCoA.",
+    "check": "Kiem tra 3479 dong: 534 TK me tich ✔ tai cot 'TK me?' voi ma Group trong, 2945 TK la co ma Group CoA 8 so, 1043 TK tich ✔ tai cot 'Can bo sung TK tren PMKT?'. Dong bo 100% ca 2 thu muc Output.",
+    "act": "Chuan hoa cau truc 11 cot cho sheet Tong_Hop_Mapping va logic danh dau TK me / TK can bo sung vao Skill group-coa-generator.",
+    "status": "Done"
   }
 ]

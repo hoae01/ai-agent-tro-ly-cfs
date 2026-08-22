@@ -1,7 +1,7 @@
 # 📋 Nhật ký Cải tiến Skill theo Chu trình PDCA (PDCA Improvement Logs)
 
 > Tệp này được tự động cập nhật bởi Skill `pdca-log-tracker`. Ghi nhận toàn bộ lịch sử Plan - Do - Check - Act cho việc bổ sung và nâng cấp các skill trong workspace.
-> **Cập nhật lần cuối:** `22/08/2026 17:22:44` | **Tổng số cải tiến:** `21` | **Thành công:** `16` | **Số Skill đã lưu vết:** `7`
+> **Cập nhật lần cuối:** `22/08/2026 17:45:26` | **Tổng số cải tiến:** `22` | **Thành công:** `16` | **Số Skill đã lưu vết:** `7`
 
 ---
 
@@ -9,6 +9,7 @@
 
 | Mã Entry | Thời gian | Tên Skill | Yêu cầu cải tiến | Trạng thái | Bài học / Chuẩn hóa (Act) |
 | :--- | :--- | :--- | :--- | :---: | :--- |
+| [PDCA-20260822-007](#pdca-20260822-007) | 2026-08-22 17:45:26 | `group-coa-generator` | Giu lai day du TK me va con trong Tong_Hop_Ma... | 🔴 FAILED | Chuan hoa cau truc 11 cot cho sheet Tong_Hop_Mappi... |
 | [PDCA-20260822-006](#pdca-20260822-006) | 2026-08-22 17:22:44 | `group-coa-generator` | Bo sung Sheet tong hop TK co Rui ro sai Mappi... | 🔴 FAILED | Chuan hoa nguyen tac Leaf-Only Mapping (Chi mappin... |
 | [PDCA-20260822-005](#pdca-20260822-005) | 2026-08-22 16:36:04 | `group-coa-generator` | Sua logic Mapping dua tren Noi dung/Ngu nghia... | 🔴 FAILED | Chuan hoa nguyen tac Semantic Content-Aware Mappin... |
 | [PDCA-20260822-004](#pdca-20260822-004) | 2026-08-22 15:25:04 | `group-coa-generator` | So sanh TK Don vi va TK Tap doan, phat hien T... | 🔴 FAILED | Chuan hoa module so sanh va de xuat bo sung TK dac... |
@@ -34,6 +35,23 @@
 ---
 
 ## 🔍 Chi tiết các Chu trình PDCA (Detailed PDCA Logs)
+
+### <a id="pdca-20260822-007"></a>📌 PDCA-20260822-007 - Skill: `group-coa-generator`
+- **Thời gian thực hiện**: `2026-08-22 17:45:26`
+- **Trạng thái**: `Done`
+- **Yêu cầu từ người dùng**: Giu lai day du TK me va con trong Tong_Hop_Mapping, khong map TK me vao Group ma them cot 'TK me' de tich, va them cot 'Can bo sung TK tren PMKT' de danh dau cac TK chua du chi tiet
+
+#### 📑 Chu trình PDCA:
+1. 🎯 **Plan (Lập kế hoạch & Phân tích)**:
+   1. Cap nhat Tong_Hop_Mapping giu lai toan bo 3479 TK cong ty con. 2. Bo sung cot 'TK me?' (Col 5) tich ✔ cho 534 TK me va de trong Ma/Ten Group CoA. 3. Bo sung cot 'Can bo sung TK tren PMKT?' (Col 11) tich ✔ cho 1043 TK chua du chi tiet tren PMKT. 4. Cap nhat toan bo workbook va dong bo sang Output/GroupCoA.
+2. 🛠️ **Do (Thực hiện & Cập nhật Code/Docs)**:
+   Cap nhat script generate_group_coa_and_mapping.py v2.6, sinh day du 11 cot tren sheet Tong_Hop_Mapping, kiem tra dinh dang va layout 7 sheet, dong bo sang Output/GroupCoA.
+3. ✅ **Check (Kiểm tra & Xác minh Kết quả)**:
+   Kiem tra 3479 dong: 534 TK me tich ✔ tai cot 'TK me?' voi ma Group trong, 2945 TK la co ma Group CoA 8 so, 1043 TK tich ✔ tai cot 'Can bo sung TK tren PMKT?'. Dong bo 100% ca 2 thu muc Output.
+4. 🔄 **Act (Chuẩn hóa & Bài học rút ra)**:
+   Chuan hoa cau truc 11 cot cho sheet Tong_Hop_Mapping va logic danh dau TK me / TK can bo sung vao Skill group-coa-generator.
+
+---
 
 ### <a id="pdca-20260822-006"></a>📌 PDCA-20260822-006 - Skill: `group-coa-generator`
 - **Thời gian thực hiện**: `2026-08-22 17:22:44`
