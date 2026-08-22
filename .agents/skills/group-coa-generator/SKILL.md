@@ -1,133 +1,160 @@
 ---
 name: group-coa-generator
-description: Tự động hóa quy trình phân tích và chuẩn hóa Hệ thống Tài khoản (Chart of Accounts - CoA) cho các Tập đoàn / Tổng công ty, sinh bộ Group CoA 8 chữ số chuẩn hóa (phân định rõ ràng Ngắn hạn và Dài hạn) và tự động ánh xạ (Mapping) 100% tài khoản của tất cả các đơn vị thành viên / công ty con vào Group CoA.
+description: Tự động hóa toàn diện quy trình chuẩn hóa Hệ thống Tài khoản (Group CoA) 8 chữ số theo Thông tư 99/2025/TT-BTC, tự động ánh xạ (Mapping) danh mục tài khoản công ty con, phân định tài khoản mẹ và tài khoản lá, phát hiện rủi ro mapping và đánh giá tài khoản cần bổ sung trên PMKT cho các Tập đoàn / Tổng công ty.
 ---
 
-# Hướng dẫn sử dụng Skill: Chuẩn hóa Group CoA & Mapping Tài khoản Đơn vị (group-coa-generator)
+# Hướng Dẫn Vận Hành Skill: Chuẩn Hóa Group CoA & Mapping Tài Khoản Đơn Vị (group-coa-generator)
 
-Skill này cung cấp quy trình và công cụ tự động hóa toàn diện cho việc thiết lập **Hệ thống Tài khoản Hợp nhất Tập đoàn (Group Chart of Accounts - Group CoA)** 8 chữ số và thực hiện **Ánh xạ (Mapping) toàn bộ Hệ thống Tài khoản của các Công ty Con / Đơn vị thành viên** vào Group CoA phục vụ công tác hợp nhất Báo cáo tài chính trên hệ thống CFS (Consolidation Financial Statements).
-
----
-
-## 1. Mục tiêu Nghiệp vụ (Goals)
-
-1. **Phân tích động đa nguồn dữ liệu CoA**: Đọc và nhận diện tự động cấu trúc danh mục tài khoản từ nhiều phần mềm kế toán khác nhau của các công ty con (Oracle, SAP, Fast, MISA, Bravo, ERP Custom, Cheery, Symphony, v.v.).
-2. **Thiết kế Group CoA 8 chữ số chuẩn hóa**: Xây dựng bộ mã tài khoản 8 chữ số đồng nhất cho Tập đoàn theo Chuẩn mực Kế toán Việt Nam (VAS / TT200 / TT99) và thông lệ kế toán quốc tế:
-   - 4 chữ số đầu (`XXXX`): Phản ánh tài khoản cấp 1/2 chuẩn mực kế toán.
-   - 4 chữ số đuôi (`YYYY`): Chi tiết hóa bản chất kinh tế, đối tượng hạch toán và phân định kỳ hạn.
-3. **Phân định rõ ràng Ngắn hạn và Dài hạn (Bắt buộc)**:
-   - Tách biệt tuyệt đối các tài khoản công nợ (phải thu, phải trả), chi phí trả trước, doanh thu chưa thực hiện, vay và nợ thuê tài chính, nhận ký quỹ ký cược, dự phòng... thành các mã riêng biệt cho **Ngắn hạn** (Short-term) và **Dài hạn** (Long-term).
-4. **Ánh xạ chính xác 100% (Full Coverage Mapping)**:
-   - Đảm bảo mỗi tài khoản chi tiết của từng đơn vị thành viên được ánh xạ vào đúng một tài khoản Tập đoàn có cùng bản chất kinh tế và tính chất số dư.
-5. **Xuất báo cáo chuẩn định dạng CFS**:
-   - Tệp Excel **`Group_CoA_Tap_Doan.xlsx`**: Danh mục toàn bộ tài khoản Tập đoàn 8 số kèm đầy đủ thuộc tính chuẩn CFS (`A`/`L`/`E`/`R`/`Exp`, `Dr`/`Cr`, `False`/`True`, ngày hiệu lực, chuẩn mực áp dụng...).
-   - Tệp Excel **`Mapping_CoA_Don_Vi_vs_Group.xlsx`**: Bảng tổng hợp ánh xạ chi tiết theo từng đơn vị và theo dõi tỷ lệ bao phủ.
+Skill này cung cấp quy trình và bộ công cụ tự động hóa toàn diện cho việc thiết lập **Hệ thống Tài khoản Hợp nhất Tập đoàn (Group Chart of Accounts - Group CoA)** 8 chữ số chuẩn hóa theo **Thông tư 99/2025/TT-BTC** và thực hiện **Ánh xạ (Mapping) toàn bộ Hệ thống Tài khoản của các Công ty Con / Đơn vị thành viên** vào Group CoA phục vụ công tác lập Báo cáo tài chính hợp nhất trên hệ thống CFS (Consolidation Financial Statements).
 
 ---
 
-## 2. Điều kiện Kích hoạt (Trigger Conditions)
+## 1. Mục Tiêu Nghiệp Vụ & Năng Lực Cốt Lõi (Core Capabilities)
 
-Kích hoạt Skill này khi người dùng yêu cầu:
-- Thiết lập, rà soát hoặc chuẩn hóa Bộ Hệ thống Tài khoản (Group CoA) cho Tập đoàn / Tổng công ty.
-- Thực hiện Mapping / ánh xạ danh mục tài khoản các công ty con vào Group CoA.
-- Xử lý tệp `Subsidiaries CoA.xlsx` và sinh bộ mã CoA Tập đoàn 8 số.
-- Đánh giá tính cân đối, phân loại ngắn hạn/dài hạn của hệ thống tài khoản hợp nhất.
-- Bổ sung đơn vị mới vào hệ thống Group CoA hiện có của Tập đoàn.
+1. **Phân tích động đa nguồn dữ liệu CoA (Dynamic Multi-sheet Ingestion)**:
+   - Tự động nhận diện cấu trúc danh mục tài khoản từ nhiều phần mềm kế toán khác nhau của các công ty con (Oracle, SAP, Fast, MISA, Bravo, ERP Custom, Symphony, ESS, v.v.).
+   - Xử lý linh hoạt các độ sâu phân cấp tài khoản (từ cấp 3 đến cấp 7).
+2. **Chuẩn hóa Group CoA 8 chữ số theo TT99/2025/TT-BTC**:
+   - Xây dựng bộ mã tài khoản 8 chữ số đồng nhất (`XXXXYYYY`):
+     - `XXXX` (4 số đầu): Nhóm tài khoản cấp 1/2 theo Chuẩn mực Kế toán Doanh nghiệp TT99/2025/TT-BTC.
+     - `YYYY` (4 số đuôi): Chi tiết hóa bản chất kinh tế, loại tiền tệ, đối tượng hạch toán và phân định kỳ hạn.
+   - Tuyệt đối tuân thủ nguyên tắc kế toán chuẩn mực, không tự ý sinh các mã tài khoản lạ hoặc gán tiền tố `[Auto]`.
+3. **Phân tách Tài khoản Mẹ & Tài khoản Con Cấp Thấp Nhất (Parent vs. Leaf Accounts)**:
+   - **Tài khoản Mẹ (Parent Accounts)**: Là tài khoản tổng hợp cấp trên (ví dụ: `138`, `1388`, `13881`), được giữ nguyên trên bảng mapping nhưng **tích dấu `✔` tại cột `TK mẹ?`** và **để trống mã/tên Group CoA** vì không trực tiếp hạch toán số dư/phát sinh.
+   - **Tài khoản Lá (Leaf Accounts)**: Là tài khoản con ở cấp thấp nhất trực tiếp phát sinh số liệu (ví dụ: `1381`, `1388111`), được ánh xạ chính xác 100% vào mã Group CoA 8 số.
+4. **Thuật toán Ánh xạ Ngữ nghĩa Chuyên sâu (Semantic Content-Aware Mapping)**:
+   - Kết hợp chặt chẽ giữa **Mã số tài khoản** và **Nội dung / Ngữ nghĩa tên tài khoản** (`sub_name`):
+     - **Nhóm 138**: Tên "Phải thu khác" $\rightarrow$ `13880040` (Ngắn hạn); tên "Tài sản thiếu / Thừa thiếu kiểm kê / Thiếu thu ngân" $\rightarrow$ `13810010`; tên "Cổ tức, lợi nhuận" $\rightarrow$ `13880011`; tên "Dài hạn / SXKD" $\rightarrow$ `13880020` / `13880030`.
+     - **Nhóm 338**: Tên "Phải trả khác" $\rightarrow$ `33880010` (Ngắn hạn); tên "Tài sản thừa" $\rightarrow$ `33810010`; tên "Kinh phí công đoàn" $\rightarrow$ `33820010`; tên "Doanh thu chưa thực hiện" $\rightarrow$ `33870010` / `33870020`.
+     - **Các nhóm khác (111, 112, 113, 131, 331, 156, 217, 632...)**: Phân loại chuẩn xác giữa tiền gửi POS, tiền clearing, ngoại tệ, người mua trả tiền trước, trả trước người bán, hao hụt fresh food, v.v.
+5. **Động cơ Cảnh báo Rủi ro Mapping (`Rui_Ro_Mapping`)**:
+   - Tự động phát hiện và cảnh báo các rủi ro: Lệch kỳ hạn (Ngắn hạn vs Dài hạn), Giao dịch nội bộ chưa map vào 136/336, Tài khoản kỹ thuật clearing chưa phân loại, Công nợ Voucher đối tác.
+6. **Đánh giá Đơn vị & Xác định Tài khoản Cần Bổ Sung trên PMKT (`Cần bổ sung TK trên PMKT?`)**:
+   - Đối chiếu danh mục tài khoản đơn vị với **48 TK Bắt buộc** và **34 TK Chi tiết** của Tập đoàn.
+   - Tích dấu `✔` trực tiếp tại cột `Cần bổ sung TK trên PMKT?` để kế toán đơn vị biết chính xác tài khoản nào cần mở thêm tiểu khoản chi tiết trên phần mềm của họ.
 
 ---
 
-## 3. Quy chuẩn Thiết kế Mã Tài khoản Tập đoàn 8 Chữ số
+## 2. Quy Chuẩn Cấu Trúc Mã Group CoA 8 Chữ Số (`XXXXYYYY`)
 
-### Cấu trúc Mã: `XXXXYYYY` (8 chữ số)
-
-| Cấu phần | Độ dài | Ý nghĩa | Ví dụ |
+| Cấu phần | Độ dài | Ý nghĩa | Quy tắc & Ví dụ |
 | :--- | :---: | :--- | :--- |
-| **`XXXX`** (Prefix) | 4 số | Nhóm tài khoản chuẩn theo VAS/TT200/TT99 (Cấp 1 & Cấp 2) | `1111` (Tiền mặt VND), `1121` (TGNH VND), `1311` (Phải thu KH ngắn hạn), `1312` (Phải thu KH dài hạn), `2421` (CP trả trước ngắn hạn), `2422` (CP trả trước dài hạn), `3311` (Phải trả NB ngắn hạn), `3312` (Phải trả NB dài hạn), `3411` (Vay ngắn hạn), `3412` (Vay dài hạn)... |
-| **`YYYY`** (Suffix) | 4 số | Phân loại chi tiết nghiệp vụ, loại tiền tệ, tính chất đối tượng (bên thứ 3 / nội bộ) và chỉ dấu kỳ hạn | `0010` (VND / Bên thứ ba), `0020` (Nội bộ / Bên liên quan), `0011` (USD), `0012` (EUR), `1001`–`1099` (Chi tiết ngắn hạn), `2001`–`2099` (Chi tiết dài hạn)... |
+| **`XXXX`** (Prefix) | 4 số | Nhóm tài khoản cấp 1/2 theo TT99/2025/TT-BTC | `1111` (Tiền mặt VND), `1121` (TGNH VND), `1311` (Phải thu KH ngắn hạn), `1312` (Người mua trả tiền trước), `1381` (Tài sản thiếu), `1388` (Phải thu khác), `2111` (TSCĐ nhà cửa), `2171` (BĐSĐT), `3311` (Phải trả NB), `3411` (Vay ngắn hạn), `3412` (Vay dài hạn)... |
+| **`YYYY`** (Suffix) | 4 số | Chi tiết nghiệp vụ, loại tiền tệ, tính chất đối tượng và phân định kỳ hạn | `0010` (VND / Đối tượng chính / Ngắn hạn mặc định), `0020` (Nội bộ / Dài hạn / Hạng mục 2), `0011`–`0017` (Ngoại tệ USD, EUR, GBP, HKD, JPY, SGD, AUD), `0030`–`0040` (Tiểu khoản chi tiết mở rộng)... |
 
-### Nguyên tắc Phân định Ngắn hạn và Dài hạn (Short-term vs Long-term)
+### Bảng Phân Định Rõ Ràng Ngắn Hạn & Dài Hạn (Bắt buộc theo TT99):
 
 | Nhóm nghiệp vụ | Mã Tập đoàn Ngắn hạn | Mã Tập đoàn Dài hạn |
 | :--- | :--- | :--- |
-| **Phải thu khách hàng** | `13110010` (Bên thứ 3), `13110020` (Nội bộ) | `13120010` (Bên thứ 3), `13120020` (Nội bộ) |
-| **Phải thu nội bộ khác** | `13681001` – `13681099` (Ngắn hạn) | `13682001` – `13682099` (Dài hạn) |
-| **Phải thu khác** | `13881001` – `13881099` (Ngắn hạn) | `13882001` – `13882099` (Dài hạn) |
-| **Chi phí trả trước** | `24210010` – `24210099` (Ngắn hạn) | `24220010` – `24220099` (Dài hạn) |
-| **Cầm cố, thế chấp, ký cược** | `13860010` (Ký quỹ, ký cược ngắn hạn) | `24410010` (Ký quỹ, ký cược dài hạn) |
-| **Phải trả người bán** | `33110010` (Bên thứ 3), `33110020` (Nội bộ) | `33120010` (Bên thứ 3), `33120020` (Nội bộ) |
-| **Chi phí phải trả** | `33510001` – `33510099` (Ngắn hạn) | `33520001` – `33520099` (Dài hạn) |
-| **Phải trả nội bộ khác** | `33681001` – `33681099` (Ngắn hạn) | `33682001` – `33682099` (Dài hạn) |
-| **Doanh thu chưa thực hiện** | `33870110` – `33870199` (Ngắn hạn) | `33870210` – `33870299` (Dài hạn) |
-| **Phải trả khác** | `33881001` – `33881099` (Ngắn hạn) | `33882001` – `33882099` (Dài hạn) |
-| **Vay và nợ tài chính** | `34110001` (Vay ngắn hạn), `34130101` (Thuê TC ngắn hạn) | `34110010` (Vay dài hạn), `34130121` (Thuê TC dài hạn) |
-| **Nhận đặt cọc, ký cược** | `34410010` (Nhận ký quỹ ngắn hạn) | `34420010` (Nhận ký quỹ dài hạn) |
-| **Dự phòng phải trả** | `35211001` – `35211099` (Dự phòng ngắn hạn) | `35221001` – `35221099` (Dự phòng dài hạn) |
+| **Phải thu khách hàng** | `13110010` (Bên thứ 3) | `13110020` (Kỳ hạn còn lại > 12 tháng) |
+| **Người mua trả tiền trước** | `13120010` (Ngắn hạn) | `13120020` (Kỳ hạn còn lại > 12 tháng) |
+| **Phải thu khác** | `13880040` (Phải thu khác NH), `13880011` (Cổ tức) | `13880020` (> 12 tháng), `13880030` (SXKD dài hạn) |
+| **Chi phí trả trước** | `24210010` (Ngắn hạn) | `24220010` (Dài hạn) |
+| **Cầm cố, thế chấp, ký cược** | `24410010` (Ngắn hạn) | `24420010` (Dài hạn) |
+| **Phải trả cho người bán** | `33110010` (Ngắn hạn) | `33110020` (Kỳ hạn còn lại > 12 tháng) |
+| **Trả trước cho người bán** | `33120010` (Ngắn hạn) | `33120020` (Kỳ hạn còn lại > 12 tháng) |
+| **Doanh thu chưa thực hiện** | `33870010` (Ngắn hạn) | `33870020` (Dài hạn) |
+| **Phải trả, phải nộp khác** | `33880010` (Ngắn hạn) | `33880020` (Dài hạn) |
+| **Vay và nợ thuê tài chính** | `34110010` (Vay NH NH), `34110030` (Thuê TC đến hạn) | `34120010` (Vay NH DH), `34120030` (Thuê TC dài hạn) |
+| **Nhận ký quỹ, ký cược** | `34410010` (Ngắn hạn) | `34420010` (Dài hạn) |
 
 ---
 
-## 4. Quy trình Thực hiện (Workflow)
+## 3. Quy Trình Vận Hành Chuẩn 6 Bước (Standard Operating Procedure)
 
-### Bước 1: Tiếp nhận và Quét Động File Excel Đầu vào
-- Tự động nhận diện tất cả các Sheet trong file CoA công ty con (ví dụ: `Subsidiaries CoA.xlsx`).
-- Tự động phát hiện dòng tiêu đề (Header row) và các cột dữ liệu: `Mã tài khoản`, `Tên tài khoản`, `Tài khoản mẹ` (nếu có), `Đơn vị tính / Ngoại tệ`, `Tính chất số dư`.
-- Đọc danh mục đơn vị thành viên để xác định phạm vi các công ty con thuộc Tập đoàn.
-
-### Bước 2: Chuẩn hóa & Sinh Group CoA 8 Số
-- Phân tích bản chất kế toán và kinh tế của từng tài khoản công ty con.
-- Đối chiếu với chuẩn mực kế toán và tệp tham khảo (nếu có `GroupCoA_Ref.xlsx`).
-- Tự động gán/sinh mã 8 chữ số chuẩn hóa, phân định rõ Ngắn hạn / Dài hạn và gán đầy đủ thuộc tính:
-  - `Thuộc tính`: `A` (Tài sản), `L` (Nợ phải trả), `E` (Vốn CSH), `R` (Doanh thu & Thu nhập khác), `Exp` (Chi phí).
-  - `Bên Dư`: `Dr` (Dư Nợ), `Cr` (Dư Có).
-  - `Ngoại Bảng`: `False` (Nội bảng), `True` (Ngoại bảng).
-  - `Hoạt động?`: `True`.
-  - `Hiệu lực Từ`: `01/01/2025` (hoặc ngày bắt đầu niên độ kế toán).
-  - `Chuẩn mực áp dụng`: `TT200 / TT99`.
-  - `Tài khoản tương đồng`: Mã TK mẹ hoặc nhóm tương đương.
-
-### Bước 3: Ánh xạ (Mapping) Tài khoản Đơn vị vào Group CoA
-- Áp dụng thuật toán khớp quy tắc nghiệp vụ kết hợp phân tích ngữ nghĩa tên tài khoản:
-  - Khớp trực tiếp mã gốc VAS.
-  - Phân tích từ khóa đặc thù (tiền tệ VND/ngoại tệ, công nợ khách hàng, người bán, nội bộ/bên thứ 3, chi phí lương, khấu hao, giá vốn, thuế, v.v.).
-  - Kế thừa bản chất từ tài khoản mẹ nếu tài khoản con không đủ thông tin.
-- Đảm bảo **100% tài khoản công ty con** có mã Group CoA đích tương ứng.
-
-### Bước 4: Xuất 2 Tệp Excel Kết quả
-Chạy script thực thi:
-```powershell
-python ".agents/skills/group-coa-generator/scripts/generate_group_coa_and_mapping.py" --subsidiary-coa "Skill-GroupCoA Generator/Subsidiaries CoA.xlsx" --ref-coa "Skill-GroupCoA Generator/GroupCoA_Ref.xlsx" --output-dir "Skill-GroupCoA Generator/Output"
+```mermaid
+flowchart TD
+    A["Bước 1: Tiếp nhận & Quét CoA Công ty Con\n(Subsidiaries CoA.xlsx)"] --> B["Bước 2: Phân tách TK Mẹ & TK Lá\n(Parent vs Leaf Separation Engine)"]
+    B --> C["Bước 3: Nạp Group CoA Chuẩn TT99 & Tham khảo\n(GroupCoA_Ref.xlsx: 48 Bắt buộc + 34 Chi tiết)"]
+    C --> D["Bước 4: Thực thi Semantic Mapping Ngữ nghĩa\n(138, 338, 111, 112, 113, 131, 331...)"]
+    D --> E["Bước 5: Chạy Động cơ Cảnh báo Rủi ro & Xác định TK cần bổ sung\n(Risk Warning & Missing Detection Engine)"]
+    E --> F["Bước 6: Xuất 2 Tệp Excel Đồng bộ Chuẩn CFS\n(Group_CoA_Tap_Doan.xlsx + Mapping_CoA_Don_Vi_vs_Group.xlsx)"]
 ```
 
+### Chi Tiết Từng Bước:
+
+1. **Bước 1: Tiếp nhận và Quét Động File CoA Đơn Vị**:
+   - Đọc sheet `Danh mục` để nạp danh sách 128 đơn vị thành viên, mã đơn vị (PL), tên viết tắt, mã số thuế, phần mềm kế toán.
+   - Quét tất cả các sheet CoA con (`ĐV sd Oracle`, `Các Sense`, `C.01`, `C.74`, `C.76`, `C.83`, `C.84`, `C.92`...).
+   - Tự động nhận diện header row, cột mã TK, cột tên TK, loại bỏ các ký tự đặc biệt và chuẩn hóa chuỗi mã TK.
+2. **Bước 2: Phân Tách Tài Khoản Mẹ & Tài Khoản Lá**:
+   - Xét trong từng hệ thống: Nếu tài khoản $A$ là tiền tố của ít nhất một tài khoản $B$ khác dài hơn trong cùng hệ thống $\rightarrow$ $A$ là **Tài khoản Mẹ (Parent Account)**.
+   - Nếu tài khoản không có bất kỳ tài khoản con nào trực thuộc $\rightarrow$ là **Tài khoản Lá (Leaf Account)**.
+3. **Bước 3: Nạp Group CoA Tập Đoàn**:
+   - Nạp danh mục Group CoA 8 số chuẩn TT99/2025/TT-BTC.
+   - Nạp 48 TK Bắt buộc và 34 TK Phải chi tiết từ `GroupCoA_Ref.xlsx`.
+   - Giữ nguyên các tài khoản đặc thù do người dùng đã cập nhật/bổ sung trong `Group_CoA_Tap_Doan.xlsx`.
+4. **Bước 4: Thực Thi Thuật Toán Mapping Ngữ Nghĩa (Semantic Content-Aware Mapping)**:
+   - Đối với TK Mẹ: **Để trống mã và tên Group CoA**, gắn cờ `TK mẹ? = ✔`.
+   - Đối với TK Lá: Phân tích kết hợp mã số + ngữ nghĩa tên tài khoản để map chính xác vào Group CoA 8 số tương ứng.
+5. **Bước 5: Phân Tích Rủi Ro Mapping & Xác Định TK Cần Bổ Sung Trên PMKT**:
+   - Quét các rủi ro lệch kỳ hạn, giao dịch nội bộ, tài khoản clearing, công nợ voucher.
+   - So sánh danh mục TK lá của từng hệ thống với danh mục TK Bắt buộc/Chi tiết của Tập đoàn.
+   - Đánh dấu `✔` tại cột `Cần bổ sung TK trên PMKT?` cho các tài khoản đang thiếu chi tiết.
+6. **Bước 6: Xuất Bộ Tệp Excel Kết Quả & Đồng Bộ**:
+   - Áp dụng hàm lưu an toàn `safe_save_workbook` với cơ chế retry tự động chống lỗi khóa file do tiến trình khác (OneDrive/Excel).
+   - Xuất đầy đủ định dạng: Font `Arial`, Phân cách số chuẩn tài chính, mã số định dạng Text (`@`) chống lỗi đổi thành ngày tháng.
+   - Tự động đồng bộ sang thư mục `Output/GroupCoA` và `Skill-GroupCoA Generator/Output`.
+
 ---
 
-## 5. Cấu trúc Đầu ra Excel Chuẩn CFS
+## 4. Cấu Trúc Chi Tiết Các Tệp Đầu Ra Excel
 
-### 1. Tệp `Group_CoA_Tap_Doan.xlsx`
-Bao gồm 3 sheet:
-- **`Data`**: Danh mục toàn bộ tài khoản Group CoA 8 số chuẩn TT99/2025/TT-BTC kèm đầy đủ 12 trường thuộc tính chuẩn CFS (`Mã số Tài khoản`, `Tên Tài khoản`, `Phân loại Kỳ hạn`, `Thuộc tính` A/L/E/R/Exp, `Bên Dư` Dr/Cr, `Ngoại Bảng`, `Hoạt động?`, `Hiệu lực Từ`, `Chuẩn mực áp dụng`, `Bắt buộc`, `Phải chi tiết`, `Nguồn`).
-- **`TK_Dac_Thu_Can_Bo_Sung`**: **Bảng so sánh tài khoản đặc thù của Đơn vị và Đề xuất bổ sung vào Group CoA**:
-  - Phát hiện các tài khoản đặc thù tại đơn vị (Tiền POS, Quầy thu ngân, Clearing phân hệ AP-AR-GL, Voucher/E-Voucher, Hao hụt hàng tươi sống Fresh Food, Dịch vụ khách sạn C.92, BĐS đầu tư theo hạng mục...).
-  - Đối chiếu với tình trạng hiện tại trong Group CoA (đang gộp vào TK chung).
-  - Đề xuất mã Group CoA 8 số mới kèm Tên chuẩn hóa, Mức độ ưu tiên (Cao / Trung bình / Tùy chọn), Mục đích/Tác động nghiệp vụ CFS và Khuyến nghị hành động cụ thể cho Tập đoàn.
-- **`Info`**: Metadata tổng quan, ngày xuất, số lượng TK theo từng nhóm và bảng chú thích màu sắc, chỉ dẫn nghiệp vụ.
+### 1. Tệp `Group_CoA_Tap_Doan.xlsx` (3 Sheet)
 
-### 2. Tệp `Mapping_CoA_Don_Vi_vs_Group.xlsx`
-Bao gồm **7 sheet** phân tích chuyên sâu:
-1. **`Tong_Hop_Mapping`**: Bảng tổng hợp toàn bộ các dòng **Tài khoản con cấp thấp nhất (Leaf Accounts)** được dùng để hạch toán thực tế kèm mã Group CoA 8 số đích, tên Group CoA, gợi ý kỳ hạn (NH/DH), chỉ dấu TK Bắt buộc (`✔`) và TK Phải chi tiết (`✔`). Đã tự động loại bỏ các tài khoản mẹ tổng hợp cấp trên.
-2. **`Rui_Ro_Mapping`**: **Bảng tổng hợp các Tài khoản có rủi ro sai về mặt Mapping**:
-   - Cảnh báo các tài khoản lá có rủi ro lệch Kỳ hạn (Ngắn hạn vs Dài hạn), rủi ro Giao dịch Nội bộ (chưa map vào 136/336), rủi ro TK Kỹ thuật / Trung gian Clearing (AP-AR, AP-FA, Cash clearing), rủi ro Công nợ Voucher / Đối tác phát hành.
-   - Phân loại Mức độ Rủi ro (`Cao`, `Trung bình`, `Thấp`), chỉ rõ Mô tả Rủi ro Chi tiết và Khuyến nghị Điều chỉnh / Kiểm tra.
-3. **`Danh_Sach_TK_Me_Loai_Bo`**: **Bảng danh sách các Tài khoản mẹ tổng hợp được loại bỏ khỏi bảng mapping lá**:
-   - Thống kê chi tiết các tài khoản mẹ cấp trên (ví dụ: `138`, `1388`, `13881`), độ dài cấp mã, số lượng tài khoản con trực thuộc, danh sách tài khoản con đại diện và lý do loại bỏ ("Là tài khoản mẹ tổng hợp, đơn vị chỉ hạch toán trên các tiểu khoản lá cấp chi tiết nhất").
-4. **`Danh_Gia_Don_Vi_Thieu_TK`**: Đánh giá mức độ tuân thủ của từng Đơn vị thành viên (128 đơn vị) và Hệ thống phần mềm kế toán, thống kê tỷ lệ đạt/thiếu TK Bắt buộc (`x/48`) và TK Phải chi tiết (`y/34`), điểm hoàn thành (%), trạng thái đánh giá và khuyến nghị hành động cụ thể.
-5. **`Chi_Tiet_TK_Thieu`**: Bảng kê chi tiết từng tài khoản Bắt buộc và tài khoản Chi tiết bị thiếu ở từng đơn vị/hệ thống, chỉ rõ mục đích nghiệp vụ CFS (dòng tiền F02, Bảng CĐKT B01, Thuyết minh thuế, Khử trùng nội bộ...) và khuyến nghị mở tiểu khoản tại đơn vị.
-6. **`Mapping_Theo_He_Thong`**: Thống kê số lượng đơn vị sử dụng, số lượng TK lá đã map và tỷ lệ hoàn thành theo từng hệ thống phần mềm kế toán.
-7. **`Kiem_Tra_Do_Bao_Phu`**: Bảng tổng hợp kiểm soát chất lượng (Độ bao phủ 100%, phân loại chuẩn xác Leaf/Parent Accounts, 0 TK `[Auto]`, đảm bảo 48/48 TK Bắt buộc và 34/34 TK Phải chi tiết).
+- **`Data`** (281 dòng x 12 cột): Danh mục toàn bộ tài khoản Group CoA 8 số chuẩn TT99/2025/TT-BTC kèm 12 thuộc tính CFS: `Mã số Tài khoản`, `Tên Tài khoản`, `Phân loại Kỳ hạn`, `Thuộc tính` (A/L/E/R/Exp), `Bên Dư` (Dr/Cr), `Ngoại Bảng`, `Hoạt động?`, `Hiệu lực Từ`, `Chuẩn mực áp dụng`, `Bắt buộc`, `Phải chi tiết`, `Nguồn`.
+- **`TK_Dac_Thu_Can_Bo_Sung`** (71 dòng x 13 cột): Bảng so sánh 70 tài khoản đặc thù của công ty con (POS, Clearing, Voucher, Hao hụt Fresh Food, Dịch vụ khách sạn C.92, BĐSĐT phân rã, Ngoại tệ AUD...) kèm mức độ ưu tiên (🔴 Cao, 🟡 Trung bình, 🟢 Tùy chọn), tác động nghiệp vụ CFS và khuyến nghị cho Tập đoàn.
+- **`Info`** (14 dòng): Bảng metadata tổng quan, số lượng tài khoản, ngày xuất và chú thích màu sắc nghiệp vụ.
+
+### 2. Tệp `Mapping_CoA_Don_Vi_vs_Group.xlsx` (7 Sheet Chuyên Sâu)
+
+1. 📋 **`Tong_Hop_Mapping`** (3.480 dòng x 11 cột): Bảng tổng hợp toàn bộ 3.479 tài khoản công ty con:
+   - `STT`, `Hệ thống/Phần mềm`, `Mã TK Công ty con`, `Tên TK Công ty con`
+   - `TK mẹ?`: Tích `✔` cho 534 TK mẹ (khi đó mã/tên Group để trống)
+   - `Kỳ hạn (gợi ý)`: Ngắn hạn / Dài hạn
+   - `Mã TK Group CoA (8 số)`: Mã 8 số chuẩn TT99 (chỉ có cho TK lá)
+   - `Tên TK Group CoA`: Tên chuẩn Group CoA (chỉ có cho TK lá)
+   - `Bắt buộc?`: Tích `✔` nếu thuộc 48 TK Bắt buộc của Tập đoàn
+   - `Phải chi tiết?`: Tích `✔` nếu thuộc 34 TK Phải chi tiết của Tập đoàn
+   - `Cần bổ sung TK trên PMKT?`: Tích `✔` cho 1.043 TK cảnh báo đơn vị cần mở thêm tiểu khoản chi tiết trên PMKT của họ.
+2. ⚠️ **`Rui_Ro_Mapping`** (62 dòng x 12 cột): Bảng cảnh báo 61 tài khoản lá có rủi ro sai mapping (lệch kỳ hạn, nội bộ, clearing, voucher) kèm Mức độ rủi ro (`Cao`, `Trung bình`), mô tả chi tiết và khuyến nghị điều chỉnh.
+3. 🏢 **`Danh_Sach_TK_Me_Loai_Bo`** (535 dòng x 10 cột): Bảng thống kê 534 tài khoản mẹ tổng hợp, độ dài cấp mã, số lượng tài khoản con trực thuộc, danh sách tài khoản con đại diện và lý do loại bỏ khỏi mapping lá.
+4. 📊 **`Danh_Gia_Don_Vi_Thieu_TK`** (129 dòng x 15 cột): Đánh giá 128 đơn vị thành viên theo tỷ lệ đạt/thiếu 48 TK Bắt buộc và 34 TK Chi tiết, điểm hoàn thành (%), trạng thái và khuyến nghị hành động.
+5. 📋 **`Chi_Tiet_TK_Thieu`** (379 dòng x 9 cột): Bảng kê chi tiết từng tài khoản thiếu ở từng đơn vị/hệ thống kèm lý do nghiệp vụ CFS (F02, B01, Thuyết minh thuế, Khử trùng...).
+6. 📈 **`Mapping_Theo_He_Thong`** (9 dòng x 9 cột): Thống kê số lượng đơn vị sử dụng, số lượng TK lá đã map và tỷ lệ hoàn thành theo 8 hệ thống phần mềm kế toán.
+7. 🛡️ **`Kiem_Tra_Do_Bao_Phu`** (15 dòng x 3 cột): Dashboard kiểm soát chất lượng dữ liệu tổng thể (Coverage 100%, 0 TK `[Auto]`, phân định chuẩn xác TK Lá/Mẹ).
 
 ---
 
-## 6. Tham số Dòng lệnh (CLI Usage)
+## 5. Hướng Dẫn Chạy Script (CLI Execution)
+
+Để thực thi tạo mới hoặc cập nhật toàn bộ Group CoA và Mapping:
 
 ```powershell
 python ".agents/skills/group-coa-generator/scripts/generate_group_coa_and_mapping.py"
 ```
 
+### Script Kiểm Tra & Xác Minh (Verification Scripts):
+
+- Kiểm tra tổng quan dữ liệu 7 sheet:
+  ```powershell
+  python scratch/verify_final_excel.py
+  ```
+- Ghi nhật ký cải tiến PDCA:
+  ```powershell
+  python ".agents/skills/pdca-log-tracker/scripts/log_pdca.py" --add --skill "group-coa-generator" --request "..." --plan "..." --do "..." --check "..." --act "..." --status "Done"
+  ```
+
+---
+
+## 6. Tổng Hợp Nhật Ký Cải Tiến PDCA (Lessons Learned)
+
+| Mã PDCA | Nội dung Cải tiến & Nghiệp vụ Chuẩn hóa | Bài học Rút ra (Act) |
+| :--- | :--- | :--- |
+| **`PDCA-001`** | Khởi tạo Skill Group CoA & Engine Mapping ban đầu. | Thiết lập khung 8 chữ số `XXXXYYYY` phân định Ngắn hạn / Dài hạn. |
+| **`PDCA-002`** | Xóa bỏ hoàn toàn mã `[Auto]`, chuẩn hóa 100% Group CoA theo Thông tư 99/2025/TT-BTC. | Tuyệt đối không tự ý sinh mã TK ngoài chuẩn mực kế toán. |
+| **`PDCA-003`** | Tích hợp 48 TK Bắt buộc & 34 TK Chi tiết từ `GroupCoA_Ref.xlsx`, tạo 2 sheet Đánh giá đơn vị thiếu TK. | Đánh giá độc lập 128 đơn vị thành viên theo chuẩn đối soát CFS. |
+| **`PDCA-004`** | So sánh 70 TK đặc thù công ty con & đề xuất bổ sung vào Group CoA (`TK_Dac_Thu_Can_Bo_Sung`). | Nhận diện nghiệp vụ đặc thù (POS, Clearing, Voucher, Fresh Food, Khách sạn). |
+| **`PDCA-005`** | Cải tiến Semantic Content-Aware Mapping cho nhóm TK 138 (`13880040` vs `13810010` vs `13880011` vs `13880020/30`). | Ưu tiên phân tích ngữ nghĩa và bản chất kinh tế của tên tài khoản hơn tiền tố số. |
+| **`PDCA-006`** | Lọc chỉ lấy TK Con cấp thấp nhất (Leaf accounts), tách riêng TK Mẹ và tạo sheet `Rui_Ro_Mapping`. | Phân tách rành mạch tài khoản hạch toán thực tế và tài khoản mẹ tổng hợp. |
+| **`PDCA-007`** | Giữ lại 3.479 TK trong `Tong_Hop_Mapping`, bổ sung cột `TK mẹ?` (mã Group trống) và `Cần bổ sung TK trên PMKT?`. | Cung cấp giao diện trực quan giúp kế toán đơn vị nhận diện ngay các TK cần mở thêm trên phần mềm kế toán. |
