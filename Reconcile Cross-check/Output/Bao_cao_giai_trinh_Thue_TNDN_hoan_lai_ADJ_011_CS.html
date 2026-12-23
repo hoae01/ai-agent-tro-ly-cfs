@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo cáo Giải trình Chênh lệch Kiểm tra chéo - Thuế TNDN hoãn lại (ADJ@011.CS)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            color: #333333;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            padding: 30px;
+        }
+        .header {
+            border-bottom: 2px solid #1F4E79;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .header h1 {
+            color: #1F4E79;
+            font-size: 22px;
+            margin: 0 0 8px 0;
+        }
+        .header .meta {
+            color: #666666;
+            font-size: 13px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            font-family: Arial, sans-serif;
+        }
+        .badge-danger { background-color: #FCE4D6; color: #C00000; border: 1px solid #F8CBAD; }
+        .badge-success { background-color: #E2EFDA; color: #375623; border: 1px solid #C6E0B4; }
+        .badge-info { background-color: #D9E1F2; color: #1F4E79; border: 1px solid #B4C6E7; }
+        
+        .kpi-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .kpi-card {
+            background: #f8fafc;
+            border-radius: 6px;
+            padding: 15px;
+            border-left: 4px solid #1F4E79;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+        .kpi-card.danger {
+            border-left-color: #C00000;
+            background: #FFF8F6;
+        }
+        .kpi-card .label {
+            font-size: 12px;
+            color: #666666;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .kpi-card .value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1F4E79;
+            mso-number-format:'\@';
+        }
+        .kpi-card.danger .value {
+            color: #C00000;
+        }
+        
+        h2 {
+            color: #1F4E79;
+            font-size: 16px;
+            margin-top: 30px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+        th {
+            background-color: #1F4E79;
+            color: #ffffff;
+            padding: 10px 8px;
+            text-align: center;
+            font-weight: bold;
+            border: 1px solid #16365C;
+        }
+        td {
+            padding: 8px;
+            border: 1px solid #d9d9d9;
+            vertical-align: middle;
+        }
+        tr:nth-child(even) {
+            background-color: #fcfcfc;
+        }
+        tr:hover {
+            background-color: #f2f5f9;
+        }
+        .total-row {
+            background-color: #f2f2f2;
+            font-weight: bold;
+            border-top: 2px solid #1F4E79;
+            border-bottom: 2px solid #1F4E79;
+        }
+        .highlight-red {
+            background-color: #FCE4D6 !important;
+            color: #C00000;
+            font-weight: bold;
+        }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .text-left { text-align: left; }
+        
+        .box-note {
+            background: #FFF8F6;
+            border: 1px solid #F8CBAD;
+            border-left: 4px solid #C00000;
+            padding: 18px;
+            border-radius: 6px;
+            margin-top: 25px;
+            font-size: 13px;
+        }
+        .box-note h3 {
+            color: #C00000;
+            margin: 0 0 10px 0;
+            font-size: 14px;
+        }
+        .box-note ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .box-note li {
+            margin-bottom: 8px;
+        }
+        
+        .box-rec {
+            background: #F0F4F8;
+            border: 1px solid #B4C6E7;
+            border-left: 4px solid #1F4E79;
+            padding: 18px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+        .box-rec h3 {
+            color: #1F4E79;
+            margin: 0 0 10px 0;
+            font-size: 14px;
+        }
+        .box-rec ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .box-rec li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>BÁO CÁO GIẢI TRÌNH NGUYÊN NHÂN CHÊNH LỆCH KIỂM TRA CHÉO</h1>
+        <div class="meta">
+            <strong>Phép kiểm tra:</strong> 7. Thuế TNDN hoãn lại &nbsp;|&nbsp; 
+            <strong>Đơn vị:</strong> ADJ@011.CS (ảnh hưởng trực tiếp lên 011.CS và BCONS.CS) &nbsp;|&nbsp; 
+            <strong>Kỳ kiểm tra:</strong> 202603 &nbsp;|&nbsp; 
+            <strong>Tình trạng:</strong> <span class="badge badge-danger">LỆCH -6,069,595,386 VND</span>
+        </div>
+    </div>
+
+    <div class="kpi-cards">
+        <div class="kpi-card">
+            <div class="label">VẾ 1: PS NỢ TK 243 + PS NỢ TK 8212</div>
+            <div class="value">-28,832,126,995</div>
+        </div>
+        <div class="kpi-card">
+            <div class="label">VẾ 2: PS CÓ TK 347</div>
+            <div class="value">-22,762,531,609</div>
+        </div>
+        <div class="kpi-card danger">
+            <div class="label">CHÊNH LỆCH (VẾ 1 - VẾ 2)</div>
+            <div class="value">-6,069,595,386</div>
+        </div>
+        <div class="kpi-card">
+            <div class="label">MỨC ĐỘ CHÍNH XÁC PHÂN RÃ</div>
+            <div class="value" style="color: #375623;">100% (Khớp từng đồng)</div>
+        </div>
+    </div>
+
+    <h2>1. Bảng Tổng Hợp Cân Đối Theo Nhóm Nghiệp Vụ</h2>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 5%;">STT</th>
+                <th style="width: 30%;">Nhóm nghiệp vụ</th>
+                <th style="width: 18%;">Vế 1: PS Nợ (243 + 8212)</th>
+                <th style="width: 18%;">Vế 2: PS Có (347)</th>
+                <th style="width: 15%;">Chênh lệch (VND)</th>
+                <th style="width: 14%;">Đánh giá</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="text-center">1</td>
+                <td class="text-left">Khử Lợi nhuận chưa thực hiện (UNRPROFIT)</td>
+                <td class="text-right">0</td>
+                <td class="text-right">0</td>
+                <td class="text-right">0</td>
+                <td class="text-center"><span class="badge badge-success">Cân đối 100%</span></td>
+            </tr>
+            <tr>
+                <td class="text-center">2</td>
+                <td class="text-left">Tài sản hợp nhất & LTTM (CONSOASSET)</td>
+                <td class="text-right">0</td>
+                <td class="text-right">0</td>
+                <td class="text-right">0</td>
+                <td class="text-center"><span class="badge badge-success">Cân đối 100%</span></td>
+            </tr>
+            <tr>
+                <td class="text-center">3</td>
+                <td class="text-left"><strong>Bút toán điều chỉnh hợp nhất (ADJ)</strong></td>
+                <td class="text-right">-28,832,126,995</td>
+                <td class="text-right">-22,762,531,609</td>
+                <td class="text-right highlight-red">-6,069,595,386</td>
+                <td class="text-center"><span class="badge badge-danger">Gây lệch toàn bộ</span></td>
+            </tr>
+            <tr class="total-row">
+                <td class="text-center" colspan="2">TỔNG CỘNG TOÀN BỘ BẢN GHI</td>
+                <td class="text-right">-28,832,126,995</td>
+                <td class="text-right">-22,762,531,609</td>
+                <td class="text-right highlight-red">-6,069,595,386</td>
+                <td class="text-center"><span class="badge badge-danger">LỆCH</span></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>2. Phân Rã Chi Tiết 4 Bút Toán ADJ Trực Tiếp Gây Ra Chênh Lệch</h2>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 4%;">STT</th>
+                <th style="width: 14%;">Mã Bút toán</th>
+                <th style="width: 12%;">Tài khoản ảnh hưởng</th>
+                <th style="width: 15%;">Vế 1 (243 + 8212)</th>
+                <th style="width: 15%;">Vế 2 (Có 347)</th>
+                <th style="width: 15%;">Khoản lệch tạo ra (VND)</th>
+                <th style="width: 25%;">Bản chất hạch toán & Cơ chế gây lệch</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="text-center">1</td>
+                <td class="text-left" style="mso-number-format:'\@';"><strong>3387.0000009</strong></td>
+                <td class="text-center"><span class="badge badge-info">8212</span> <span class="badge badge-info">347</span></td>
+                <td class="text-right">-24,163,399,915</td>
+                <td class="text-right">0</td>
+                <td class="text-right highlight-red">-24,163,399,915</td>
+                <td class="text-left">
+                    <strong>Bút toán hoàn nhập thuế hoãn lại:</strong> Hạch toán <code>Nợ TK 347: 24.16 tỷ / Có TK 8212: 24.16 tỷ</code>.<br>
+                    • TK 8212 ghi Có làm giảm chi phí (-24.16 tỷ) được tính vào Vế 1.<br>
+                    • TK 347 phát sinh Nợ (+24.16 tỷ), trong khi CFS <em>chỉ quét cột Phát sinh Có</em> của TK 347 nên Vế 2 nhận giá trị 0.
+                </td>
+            </tr>
+            <tr>
+                <td class="text-center">2</td>
+                <td class="text-left" style="mso-number-format:'\@';"><strong>3387.0000029</strong></td>
+                <td class="text-center"><span class="badge badge-info">347</span></td>
+                <td class="text-right">0</td>
+                <td class="text-right">-25,707,225,948</td>
+                <td class="text-right" style="color: #2E75B6; font-weight: bold;">+25,707,225,948</td>
+                <td class="text-left">
+                    <strong>Điều chỉnh số âm nội bộ TK 347:</strong> <code>Nợ TK 347 (-25.7 tỷ) / Có TK 347 (-25.7 tỷ)</code>.<br>
+                    Dòng Có mang số âm làm Vế 2 giảm đi -25.7 tỷ, tạo ra chênh lệch dương bù trừ ngược lại.
+                </td>
+            </tr>
+            <tr>
+                <td class="text-center">3</td>
+                <td class="text-left" style="mso-number-format:'\@';"><strong>3387.0000006</strong></td>
+                <td class="text-center"><span class="badge badge-info">243</span> <span class="badge badge-info">8212</span> <span class="badge badge-info">347</span></td>
+                <td class="text-right">-4,668,727,080</td>
+                <td class="text-right">1,989,174,997</td>
+                <td class="text-right highlight-red">-6,657,902,077</td>
+                <td class="text-left">
+                    • TK 243 hạch toán Có âm (-1.68 tỷ) nên không vào cột PS Nợ.<br>
+                    • TK 8212 hạch toán Có (42.28 tr + 4.63 tỷ) = -4.67 tỷ vào Vế 1.<br>
+                    • TK 347 hạch toán Có (+1.99 tỷ) vào Vế 2.<br>
+                    Chênh lệch: -4.67 tỷ - 1.99 tỷ = -6.66 tỷ.
+                </td>
+            </tr>
+            <tr>
+                <td class="text-center">4</td>
+                <td class="text-left" style="mso-number-format:'\@';"><strong>3387.0000008</strong></td>
+                <td class="text-center"><span class="badge badge-info">347</span></td>
+                <td class="text-right">0</td>
+                <td class="text-right">955,519,342</td>
+                <td class="text-right highlight-red">-955,519,342</td>
+                <td class="text-left">
+                    Bút toán hạch toán Có TK 347 đơn lẻ (955.5 triệu) đối ứng tài khoản ngoài bảng KQKD (VCSH/Goodwill), không có dòng đối ứng 8212/243.
+                </td>
+            </tr>
+            <tr class="total-row">
+                <td class="text-center" colspan="3">TỔNG CỘNG 4 BÚT TOÁN</td>
+                <td class="text-right">-28,832,126,995</td>
+                <td class="text-right">-22,762,531,609</td>
+                <td class="text-right highlight-red">-6,069,595,386</td>
+                <td class="text-left"><strong>Khớp chính xác 100% số chênh lệch trên màn hình CFS!</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="box-note">
+        <h3>NGUYÊN NHÂN GỐC RỄ (ROOT CAUSE)</h3>
+        <ul>
+            <li><strong>Nguyên nhân kỹ thuật:</strong> Công thức kiểm tra chéo <code>PS Nợ TK 243 + PS Nợ TK 8212</code> vs <code>PS Có TK 347</code> được thiết kế dựa trên giả định hạch toán xuôi 1 chiều (Nợ 8212 / Có 347 hoặc Nợ 243 / Có 8212).</li>
+            <li><strong>Nguyên nhân thực tế:</strong> Tại nút hợp nhất <code>ADJ@011.CS</code>, đơn vị có phát sinh bút toán <strong>hoàn nhập thuế hoãn lại phải trả</strong> (Bút toán <code>3387.0000009</code>: Nợ TK 347 / Có TK 8212 số tiền 24.16 tỷ) và <strong>bút toán hạch toán số âm</strong> (Bút toán <code>3387.0000029</code>: Nợ 347 / Có 347 số tiền -25.7 tỷ). Vì hệ thống chỉ lấy phát sinh Có của TK 347 mà không khấu trừ phát sinh Nợ của TK 347, dẫn đến phép kiểm tra chéo bị lệch đúng <strong>-6,069,595,386 VND</strong>.</li>
+        </ul>
+    </div>
+
+    <div class="box-rec">
+        <h3>KHUYẾN NGHỊ HÀNH ĐỘNG CHO KẾ TOÁN</h3>
+        <ul>
+            <li><strong>Cách 1 (Khuyến nghị chuẩn):</strong> Nếu kỳ kế toán còn mở và muốn phép kiểm tra chéo trên CFS về 0 VND, điều chỉnh cách hạch toán bút toán hoàn nhập <code>3387.0000009</code> thành <strong>hạch toán ghi âm bên Có</strong>: <code>Có TK 347 (-24,163,399,915) / Nợ TK 8212 (-24,163,399,915)</code>. Khi đó CFS sẽ nhận diện được phát sinh Có âm của TK 347 và khớp hoàn toàn.</li>
+            <li><strong>Cách 2 (Giữ nguyên số liệu & Giải trình):</strong> Nếu số liệu kế toán hợp nhất tổng thể đã cân bằng (Bảng cân đối phát sinh TB hợp nhất và Phương trình BS Equation cân đối), chênh lệch này thuần túy là <em>chênh lệch hiển thị do giới hạn công thức 1 chiều của Cross-check</em>. Kế toán lưu báo cáo giải trình chi tiết này để làm việc với Ban Kiểm soát/Kiểm toán độc lập.</li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>

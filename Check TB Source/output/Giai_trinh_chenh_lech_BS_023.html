@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo cáo Đối soát & Giải trình Chênh lệch API vs PMKT - Đơn vị 023</title>
+    <style>
+        :root {
+            --primary: #1e293b;
+            --primary-light: #334155;
+            --accent: #2563eb;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --success: #16a34a;
+            --success-bg: #f0fdf4;
+            --warning: #d97706;
+            --warning-bg: #fffbeb;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 28px 32px;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px 0;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            margin: 0;
+            color: #94a3b8;
+            font-size: 13.5px;
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .card-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .card-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .card-value.danger {
+            color: var(--danger);
+        }
+        .card-value.success {
+            color: var(--success);
+        }
+
+        .section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .section-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0 0 16px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .explanation-box {
+            background-color: var(--warning-bg);
+            border-left: 4px solid var(--warning);
+            padding: 16px 20px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 20px;
+        }
+
+        .explanation-box.danger-box {
+            background-color: var(--danger-bg);
+            border-left-color: var(--danger);
+        }
+
+        .explanation-box.info-box {
+            background-color: #eff6ff;
+            border-left-color: var(--accent);
+        }
+
+        .explanation-box h4 {
+            margin: 0 0 8px 0;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .explanation-box ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .explanation-box li {
+            margin-bottom: 6px;
+            font-size: 13.5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 13px;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: var(--primary);
+            text-align: left;
+            padding: 10px 12px;
+            font-weight: 700;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 9px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .num {
+            text-align: right;
+            font-family: Arial, sans-serif;
+            font-weight: 600;
+            mso-number-format: '\@';
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: Arial, sans-serif;
+        }
+
+        .badge-danger {
+            background-color: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid #fecaca;
+        }
+
+        .badge-success {
+            background-color: var(--success-bg);
+            color: var(--success);
+            border: 1px solid #bbf7d0;
+        }
+
+        .badge-warning {
+            background-color: var(--warning-bg);
+            color: var(--warning);
+            border: 1px solid #fde68a;
+        }
+
+        .badge-tag {
+            background-color: #e2e8f0;
+            color: #334155;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .highlight-row {
+            background-color: #fef2f2 !important;
+        }
+
+        .diff-text {
+            color: var(--danger);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>BÁO CÁO ĐỐI SOÁT DỮ LIỆU API & PMKT — GIẢI TRÌNH CHÊNH LỆCH BS CHECK</h1>
+            <p>Đơn vị: <strong>023 (Quý II/2026)</strong> &nbsp;|&nbsp; Ngày lập: <strong>06/09/2026</strong> &nbsp;|&nbsp; Hệ thống: <strong>CFS Engine</strong></p>
+        </div>
+
+        <!-- Metric Cards -->
+        <div class="grid-cards">
+            <div class="card">
+                <div class="card-title">Tổng Tài Sản (CFS Báo cáo)</div>
+                <div class="card-value danger">309,315,938,314 đ</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Tổng Nguồn Vốn (CFS Báo cáo)</div>
+                <div class="card-value">309,300,938,314 đ</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Chênh lệch BS Check</div>
+                <div class="card-value danger">+15,000,000 đ</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Cân đối PMKT Thực tế</div>
+                <div class="card-value success">309,300,938,314 đ ✓</div>
+            </div>
+        </div>
+
+        <!-- Root Cause Explanation -->
+        <div class="section">
+            <div class="section-title">📌 PHÂN TÍCH CHI TIẾT NGUYÊN NHÂN CHÊNH LỆCH (ROOT CAUSE)</div>
+            
+            <div class="explanation-box danger-box">
+                <h4 style="color: var(--danger);">1. Nguyên nhân gây lệch BS Equation Check = +15,000,000 VNĐ (Tổng Tài sản > Tổng Nguồn vốn):</h4>
+                <ul>
+                    <li><strong>Tại PMKT của đơn vị 023:</strong> TK <span class="badge-tag">154101</span> có Dư Nợ đầu kỳ = <code>308,607,504,391</code> đ, Phát sinh Nợ Q2 = <code>15,000,000</code> đ -> Dư Nợ cuối kỳ = <strong><code>308,622,504,391</code> đ</strong>. Trên PMKT <strong>hoàn toàn không có TK 1542</strong> và Tổng TS = Tổng NV = <strong><code>309,300,938,314</code> đ</strong> (cân đối 100%).</li>
+                    <li><strong>Tại tệp dữ liệu API trả về:</strong>
+                        <br>• TK <span class="badge-tag">154101</span>: Có Phát sinh Nợ = <strong><code>308,637,504,391</code> đ</strong> (= <code>308,622,504,391</code> + <code>15,000,000</code>) -> Dư cuối kỳ = <strong><code>617,245,008,782</code> đ</strong> (bị nhân đôi).
+                        <br>• TK <span class="badge-tag">1542</span>: Xuất hiện tài khoản này với Phát sinh Có = <strong><code>308,622,504,391</code> đ</strong> -> Dư cuối kỳ = <strong><code>-308,622,504,391</code> đ</strong>.
+                    </li>
+                    <li><strong>Cốt lõi:</strong> Dữ liệu API đã thực hiện một bút toán điều chuyển nội bộ giữa 154101 và 1542 đúng bằng toàn bộ số dư cuối kỳ PMKT (<code>308,622,504,391</code> đ). Việc này làm phát sinh Nợ của TK 154101 bị cộng thêm khoản 15,000,000 đ lần thứ hai, dẫn đến Tổng Tài sản tính trên hệ thống CFS bị đội lên thành <strong><code>309,315,938,314</code> đ</strong> (thừa đúng <strong>15,000,000 VNĐ</strong>).</li>
+                </ul>
+            </div>
+
+            <div class="explanation-box warning-box">
+                <h4 style="color: var(--warning);">2. Chênh lệch số dư đầu kỳ TK 4212 (+194,952,045 VNĐ):</h4>
+                <ul>
+                    <li><strong>PMKT:</strong> Dư Nợ đầu kỳ TK 4212 = <code>1,119,299,975</code> đ (tương ứng Lỗ lũy kế = <strong>-1,119,299,975 đ</strong>).</li>
+                    <li><strong>API:</strong> Số dư đầu kỳ <code>opening_value</code> = <strong>-924,347,930 đ</strong>.</li>
+                    <li><strong>Chênh lệch:</strong> <code>-924,347,930 - (-1,119,299,975) = +194,952,045 đ</code>. Đây là số dư lãi/lỗ các năm trước chưa được đồng bộ thống nhất giữa hệ thống API và sổ sách kế toán.</li>
+                </ul>
+            </div>
+
+            <div class="explanation-box info-box">
+                <h4 style="color: var(--accent);">3. Bản chất TK 911 và các tài khoản Doanh thu, Chi phí (P&L):</h4>
+                <ul>
+                    <li><strong>Dữ liệu API:</strong> Theo thiết kế chuẩn, API <strong>không trả về phát sinh kết chuyển TK 911</strong>. Do đó các tài khoản loại 5, 6 trên API giữ nguyên số phát sinh trước kết chuyển (Doanh thu = <code>509</code> đ, Chi phí = <code>95,357,898</code> đ, Lợi nhuận thuần = <strong>-95,357,389 đ</strong>).</li>
+                    <li><strong>Dữ liệu PMKT:</strong> Đã thực hiện đầy đủ bút toán kết chuyển KQKD qua TK 911 (kết chuyển Lỗ <code>95,357,389</code> đ sang Nợ TK 4212).</li>
+                    <li><strong>Kết luận:</strong> Số lỗ thuần phát sinh trong Quý II/2026 giữa API và PMKT <strong>khớp chính xác 100%</strong> (<code>-95,357,389</code> VNĐ).</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Detailed Comparison Table -->
+        <div class="section">
+            <div class="section-title">📊 BẢNG ĐỐI CHIẾU CHI TIẾT TỪNG TÀI KHOẢN (API vs PMKT QUÝ II/2026)</div>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">Bảng so sánh 23 tài khoản cấp lá giữa dữ liệu API trả về và Bảng cân đối phát sinh PMKT (đã loại trừ TK 911 theo yêu cầu):</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 8%;">Mã TK</th>
+                        <th style="width: 26%;">Tên tài khoản</th>
+                        <th class="num" style="width: 11%;">API ĐK</th>
+                        <th class="num" style="width: 11%;">PMKT ĐK</th>
+                        <th class="num" style="width: 11%;">API PS Nợ</th>
+                        <th class="num" style="width: 11%;">PMKT PS Nợ*</th>
+                        <th class="num" style="width: 11%;">API PS Có</th>
+                        <th class="num" style="width: 11%;">PMKT PS Có*</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr >
+                        <td class="center"><strong>11111</strong></td>
+                        <td>Tiền mặt Việt Nam</td>
+                        <td class="num">97,211,912</td>
+                        <td class="num">97,211,912</td>
+                        <td class="num">2,000,001</td>
+                        <td class="num">2,000,001</td>
+                        <td class="num">84,000,000</td>
+                        <td class="num">84,000,000</td>
+                    </tr>
+                    <tr >
+                        <td class="center"><strong>112101025</strong></td>
+                        <td>Tiền gửi không kỳ hạn ACB - CN BINH DUONG - 77774488</td>
+                        <td class="num">2,987,617</td>
+                        <td class="num">2,987,617</td>
+                        <td class="num">604,039,709</td>
+                        <td class="num">604,039,709</td>
+                        <td class="num">393,513,401</td>
+                        <td class="num">393,513,401</td>
+                    </tr>
+                    <tr >
+                        <td class="center"><strong>1283121</strong></td>
+                        <td>Lãi Cho vay ngắn hạn - ngoài</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">509</td>
+                        <td class="num">509</td>
+                        <td class="num">509</td>
+                        <td class="num">509</td>
+                    </tr>
+                    <tr >
+                        <td class="center"><strong>133111</strong></td>
+                        <td>Thuế GTGT được khấu trừ của hàng hóa dịch vụ - trụ sở</td>
+                        <td class="num">371,594,660</td>
+                        <td class="num">371,594,660</td>
+                        <td class="num">1,506,020</td>
+                        <td class="num">1,506,020</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                    </tr>
+                    <tr class='highlight-row'>
+                        <td class="center"><strong>154101</strong></td>
+                        <td>Chi phí SXKD dở dang-ngắn hạn - Thi công, xây dựng</td>
+                        <td class="num">308,607,504,391</td>
+                        <td class="num">308,607,504,391</td>
+                        <td class="num"><span class='diff-text'>308,637,504,391</span></td>
+                        <td class="num"><span class='diff-text'>15,000,000</span></td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                    </tr>
+                    <tr class='highlight-row'>
+                        <td class="center"><strong>1542</strong></td>
+                        <td>Chi phí SXKD dở dang dài hạn</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num"><span class='diff-text'>308,622,504,391</span></td>
+                        <td class="num"><span class='diff-text'>-</span></td>
+                    </tr>
+                    <tr >
+                        <td class="center"><strong>24212</strong></td>
+                        <td>Công cụ, dụng cụ xuất dùng</td>
+                        <td class="num">15,790,910</td>
+                        <td class="num">15,790,910</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">5,335,635</td>
+                        <td class="num">5,335,635</td>
+                    </tr>
+                    <tr >
+                        <td class="center"><strong>24218</strong></td>
+                        <td>Chi phí chờ phân bổ ngắn hạn khác</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">19,960,000</td>
+                        <td class="num">19,960,000</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                    </tr>
+                    <tr >
+                        <td class="center"><strong>24221</strong></td>
+                        <td>Chi phí chờ phân bổ dài hạn</td>
+                        <td class="num">129,858,865</td>
+                        <td class="num">129,858,865</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">83,666,735</td>
+                        <td class="num">83,666,735</td>
+                    </tr>
+                    <tr >
+                        <td class="center"><strong>3311111</strong></td>
+                        <td>Phải trả ngắn hạn người bán: HĐ SXKD (VND) - ngoài</td>
+                        <td class="num">280,400,000</td>
+                        <td class="num">280,400,000</td>
+                        <td class="num">225,513,400</td>
+                        <td class="num">225,513,400</td>
+                        <td class="num">44,313,400</td>
+                        <td class="num">44,313,400</td>
+                    </tr>
+                    <tr >
+                        <td class="center"><strong>3311112</strong></td>
+                        <td>Phải trả ngắn hạn người bán: HĐ SXKD (VND) - nội bộ</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                    </tr>
+                    <tr >
+                        <td class="center"><strong>3388111</strong></td>
+                        <td>Phải trả, phải nộp ngắn hạn khác: HĐ SXKD - ngoài</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">168,000,001</td>
+                        <td class="num">168,000,001</td>
+                        <td class="num">168,000,001</td>
+                        <td class="num">168,000,001</td>
+                    </tr>
+                    <tr >
+                        <td class="center"><strong>3388132</strong></td>
+                        <td>Phải trả, phải nộp ngắn hạn khác: Hoạt động tài chính - nội bộ</td>
+                        <td class="num">1,790,330</td>
+                        <td class="num">1,790,330</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">2,547,348</td>
+                        <td class="num">2,547,348</td>
+                    </tr>
+                    <tr >
+                        <td class="center"><strong>3411112</strong></td>
+                        <td>Các khoản đi vay: ngắn hạn - Nội bộ</td>
+                        <td class="num">62,058,000</td>
+                        <td class="num">62,058,000</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">350,000,000</td>
+                        <td class="num">350,000,000</td>
+                    </tr>
+                    <tr >
+                        <td class="center"><strong>411112</strong></td>
+                        <td>Vốn góp của các đối tượng khác</td>
+                        <td class="num">310,000,000,000</td>
+                        <td class="num">310,000,000,000</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                    </tr>
+                    <tr class='highlight-row'>
+                        <td class="center"><strong>4212</strong></td>
+                        <td>Lợi nhuận sau thuế chưa phân phối năm nay</td>
+                        <td class="num"><span class='diff-text'>-924,347,930</span></td>
+                        <td class="num"><span class='diff-text'>-1,119,299,975</span></td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                    </tr>
+                    <tr class='highlight-row'>
+                        <td class="center"><strong>51511</strong></td>
+                        <td>Lãi tiền cho vay, tiền gửi - ngoài</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">509</td>
+                        <td class="num">509</td>
+                    </tr>
+                    <tr class='highlight-row'>
+                        <td class="center"><strong>63522</strong></td>
+                        <td>Chi phí lãi vay - nội bộ</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">2,547,348</td>
+                        <td class="num">2,547,348</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                    </tr>
+                    <tr class='highlight-row'>
+                        <td class="center"><strong>6423</strong></td>
+                        <td>Chi phí đồ dùng văn phòng</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">3,885,222</td>
+                        <td class="num">3,885,222</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                    </tr>
+                    <tr class='highlight-row'>
+                        <td class="center"><strong>6425</strong></td>
+                        <td>Thuế, phí và lệ phí</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">68,180</td>
+                        <td class="num">68,180</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                    </tr>
+                    <tr class='highlight-row'>
+                        <td class="center"><strong>6427</strong></td>
+                        <td>Chi phí dịch vụ mua ngoài</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">3,740,000</td>
+                        <td class="num">3,740,000</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                    </tr>
+                    <tr class='highlight-row'>
+                        <td class="center"><strong>6428</strong></td>
+                        <td>Chi phí bằng tiền khác</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                        <td class="num">85,117,148</td>
+                        <td class="num">85,117,148</td>
+                        <td class="num">-</td>
+                        <td class="num">-</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px;"><em>(*) Phát sinh PMKT đã trừ các bút toán kết chuyển TK 911 để so sánh tương đương với dữ liệu API thuần. Các dòng tô màu hồng là tài khoản có chênh lệch.</em></p>
+        </div>
+
+        <!-- Action Recommendations -->
+        <div class="section">
+            <div class="section-title">💡 KHUYẾN NGHỊ XỬ LÝ DÀNH CHO KẾ TOÁN VÀ ĐỘI NGŨ DỰ ÁN</div>
+            <ul>
+                <li><strong>Xử lý chênh lệch BS Check 15,000,000 đ:</strong> Cần điều chỉnh lại logic trích xuất API đối với TK <span class="badge-tag">154101</span> và <span class="badge-tag">1542</span>. Loại bỏ bút toán điều chuyển ảo 308,622,504,391 đ trên API hoặc đưa phát sinh Nợ của 154101 về đúng số phát sinh thực tế trong kỳ (<code>15,000,000</code> đ) như trên PMKT.</li>
+                <li><strong>Xử lý số dư đầu kỳ TK 4212:</strong> Kiểm tra lại số dư Lỗ lũy kế năm 2025 chuyển sang giữa PMKT (<code>-1,119,299,975</code> đ) và API (<code>-924,347,930</code> đ) để cập nhật thống nhất khoản chênh <code>194,952,045</code> đ.</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

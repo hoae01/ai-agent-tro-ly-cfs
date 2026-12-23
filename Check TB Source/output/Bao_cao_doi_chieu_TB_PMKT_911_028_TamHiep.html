@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo cáo Đối chiếu TrialBal.csv vs PMKT và Sổ 911 - Đơn vị 028</title>
+    <style>
+        :root {
+            --primary: #1F4E78;
+            --primary-dark: #14324E;
+            --primary-light: #2F5597;
+            --success: #2E7D32;
+            --success-bg: #E8F5E9;
+            --danger: #C62828;
+            --danger-bg: #FFEBEE;
+            --warning: #EF6C00;
+            --warning-bg: #FFF3E0;
+            --info: #0288D1;
+            --info-bg: #E1F5FE;
+            --bg: #F4F6F9;
+            --card-bg: #FFFFFF;
+            --border: #DDE2E5;
+            --text: #212529;
+            --text-muted: #6C757D;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 24px;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 1250px;
+            margin: 0 auto;
+        }
+        .header-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: #FFFFFF;
+            padding: 24px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            margin-bottom: 24px;
+        }
+        .header-card h1 {
+            margin: 0 0 8px 0;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        .header-card p {
+            margin: 0;
+            font-size: 13px;
+            color: #D0E1FD;
+        }
+        .header-badges {
+            margin-top: 14px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .badge-pill {
+            background: rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: #FFFFFF;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .grid-kpi {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .kpi-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+            border-top: 4px solid var(--primary);
+        }
+        .kpi-card.danger { border-top-color: var(--danger); }
+        .kpi-card.warning { border-top-color: var(--warning); }
+        .kpi-card.success { border-top-color: var(--success); }
+        .kpi-card.info { border-top-color: var(--info); }
+        .kpi-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .kpi-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+        .kpi-sub {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 22px 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0 0 16px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #EAEFF5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .explanation-box {
+            background-color: var(--warning-bg);
+            border-left: 4px solid var(--warning);
+            padding: 16px 20px;
+            border-radius: 0 6px 6px 0;
+            margin-bottom: 20px;
+            font-size: 13.5px;
+        }
+        .explanation-box h4 {
+            margin: 0 0 8px 0;
+            color: var(--warning);
+            font-size: 15px;
+        }
+        .explanation-box ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .explanation-box li {
+            margin-bottom: 6px;
+        }
+        .explanation-box strong {
+            color: #A34E00;
+        }
+        .alert-success {
+            background-color: var(--success-bg);
+            border-left: 4px solid var(--success);
+            padding: 14px 18px;
+            border-radius: 0 6px 6px 0;
+            margin-bottom: 18px;
+            font-size: 13.5px;
+            color: var(--success);
+        }
+        .alert-success strong {
+            color: #1B5E20;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            margin-top: 10px;
+        }
+        th {
+            background-color: var(--primary);
+            color: #FFFFFF;
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+            border: 1px solid var(--primary);
+        }
+        th.num, td.num {
+            text-align: right;
+            mso-number-format: '#,##0.00';
+        }
+        th.center, td.center {
+            text-align: center;
+        }
+        td {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            color: #333333;
+        }
+        tr:nth-child(even) {
+            background-color: #F8FAFD;
+        }
+        tr:hover {
+            background-color: #EDF3FA;
+        }
+        tr.highlight-warn {
+            background-color: #FFF2E8 !important;
+            font-weight: 700;
+        }
+        tr.highlight-warn td {
+            color: #B73E00;
+        }
+        tr.total-row {
+            background-color: #FFF9E6 !important;
+            font-weight: 700;
+            border-top: 2px solid #F0B429;
+        }
+        tr.total-row td {
+            color: #8C5B00;
+        }
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .tag-green { background-color: #E8F5E9; color: #2E7D32; }
+        .tag-red { background-color: #FFEBEE; color: #C62828; }
+        .tag-amber { background-color: #FFF3E0; color: #EF6C00; }
+        .tag-blue { background-color: #E3F2FD; color: #1565C0; }
+
+        .copy-box {
+            background: #F8FAFC;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            padding: 14px 18px;
+            margin-top: 12px;
+            font-size: 13px;
+            font-family: inherit;
+            white-space: pre-wrap;
+            position: relative;
+        }
+        .btn-copy {
+            background-color: var(--primary);
+            color: #FFFFFF;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 8px;
+            transition: 0.2s;
+        }
+        .btn-copy:hover {
+            background-color: var(--primary-dark);
+        }
+        .btn-excel {
+            background-color: var(--success);
+            color: #FFFFFF;
+            text-decoration: none;
+            padding: 6px 14px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-excel:hover {
+            background-color: #1B5E20;
+        }
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Header -->
+    <div class="header-card">
+        <h1>📊 BÁO CÁO ĐỐI CHIẾU DỮ LIỆU NGUỒN VÀ GIẢI TRÌNH CHÊNH LỆCH BS CHECK</h1>
+        <p>Đơn vị: <strong>CÔNG TY CỔ PHẦN PHÁT TRIỂN ĐÔ THỊ TAM HIỆP (Mã đơn vị: 028)</strong> &nbsp;|&nbsp; Ngày lập: 16/10/2026 &nbsp;|&nbsp; Hệ thống đối soát CFS</p>
+        <div class="header-badges">
+            <span class="badge-pill">📄 TrialBal.csv (Kỳ Quý 3/2026)</span>
+            <span class="badge-pill">📑 PMKT Cân đối phát sinh (Lũy kế 9 Tháng 2026)</span>
+            <span class="badge-pill">📘 Sổ chi tiết TK 911 (47 bút toán 9 Tháng)</span>
+        </div>
+    </div>
+
+    <!-- KPI Grid -->
+    <div class="grid-kpi">
+        <div class="kpi-card success">
+            <div class="kpi-title">Tổng Tài Sản (30/09/2026)</div>
+            <div class="kpi-value">1,292,273,076,415 đ</div>
+            <div class="kpi-sub">Khớp tuyệt đối 100% giữa CFS và PMKT</div>
+        </div>
+        <div class="kpi-card info">
+            <div class="kpi-title">Tổng Nguồn Vốn PMKT</div>
+            <div class="kpi-value">1,292,273,076,415 đ</div>
+            <div class="kpi-sub">Đã gồm Dư Nợ TK 4212 (Lỗ 9T = -46.17 tỷ)</div>
+        </div>
+        <div class="kpi-card warning">
+            <div class="kpi-title">Tổng Nguồn Vốn CFS</div>
+            <div class="kpi-value">1,327,057,814,206 đ</div>
+            <div class="kpi-sub">Chỉ mới trừ Lỗ riêng Quý 3 (-11.38 tỷ)</div>
+        </div>
+        <div class="kpi-card danger">
+            <div class="kpi-title">Chênh lệch BS Check trên CFS</div>
+            <div class="kpi-value" style="color: var(--danger);">-34,784,737,791 đ</div>
+            <div class="kpi-sub">NV > TS = Đúng bằng Lỗ lũy kế Q1+Q2</div>
+        </div>
+    </div>
+
+    <!-- Section 1: Executive Summary & Root Cause -->
+    <div class="section-card">
+        <div class="section-title">
+            <span>📌 1. KẾT LUẬN & PHÂN TÍCH NGUYÊN NHÂN CỐT LỎI (ROOT CAUSE)</span>
+            <a href="Doi_chieu_TB_PMKT_911_028_TamHiep.xlsx" class="btn-excel">📥 Tải File Excel Chi Tiết (.xlsx)</a>
+        </div>
+
+        <div class="explanation-box">
+            <h4>⚠️ Bản chất hiện tượng và nguyên nhân chênh lệch -34,784,737,791 VNĐ:</h4>
+            <ul>
+                <li><strong>1. Khác biệt về Kỳ báo cáo (Period Mismatch):</strong>
+                    <ul>
+                        <li>Tệp <code>TrialBal.csv</code> được xuất theo kỳ <strong>QUÝ 3/2026 (01/07/2026 - 30/09/2026)</strong>: Số dư đầu kỳ là ngày 01/07/2026; Phát sinh Nợ/Có là của riêng Quý 3; Số dư cuối kỳ là ngày 30/09/2026.</li>
+                        <li>Tệp <code>Bảng cân đối phát sinh PMKT</code> được xuất theo kỳ <strong>LŨY KẾ 9 THÁNG (01/01/2026 - 30/09/2026)</strong>: Số dư đầu kỳ là ngày 01/01/2026; Phát sinh Nợ/Có là của cả 9 tháng (đã bao gồm kết chuyển 911).</li>
+                    </ul>
+                </li>
+                <li><strong>2. Số dư cuối kỳ các tài khoản Tài sản & Công nợ khớp 100%:</strong>
+                    Tất cả 15 tài khoản Tài sản (1xx, 2xx) và các tài khoản Nợ phải trả, Vốn chủ sở hữu (3xx, 411) tại ngày 30/09/2026 <strong>hoàn toàn trùng khớp 100% từng đồng</strong> giữa <code>TrialBal.csv</code> và PMKT.
+                </li>
+                <li><strong>3. Phát sinh Doanh thu & Chi phí Quý 3 khớp 100% sau khi loại 911:</strong>
+                    Sau khi đối chiếu với các bút toán kết chuyển 911 của Quý 3 trong <code>Sổ chi tiết TK 911</code>, toàn bộ phát sinh Doanh thu (<code>263,254,804 đ</code>) và Chi phí (<code>11,647,663,135 đ</code>) trên <code>TrialBal.csv</code> <strong>khớp tuyệt đối 100%</strong>. Không có bất kỳ bút toán nào hạch toán sai cấp tài khoản cha/con.
+                </li>
+                <li><strong>4. NGUYÊN NHÂN BS CHECK BỊ LỆCH -34,784,737,791 ĐỒNG (NV > TS):</strong>
+                    <ul>
+                        <li>Trên PMKT: Toàn bộ Lỗ lũy kế 9 tháng (<code>-46,169,146,122 đ</code>) đã được kết chuyển vào <strong>TK 4212</strong> (Dư Nợ = 46.17 tỷ), giúp Tổng Nguồn vốn cân đối hoàn hảo với Tổng Tài sản (1,292,273,076,415 đ).</li>
+                        <li>Trên CFS: Do đọc tệp <code>TrialBal.csv</code> của riêng Quý 3, hệ thống chỉ tính kết quả kinh doanh của Quý 3 (Lỗ <code>-11,384,408,331 đ</code>) và đặt số dư TK 4212 = 0.</li>
+                        <li>Khoản <strong>LỖ THUẦN LŨY KẾ 6 THÁNG ĐẦU NĂM (QUÝ 1 + QUÝ 2) = -34,784,737,791 đ</strong> chưa được đưa vào Nguồn vốn trên CFS:
+                            <br>&nbsp;&nbsp;&bull; Lợi nhuận Quý 1/2026: <strong>+1,783,087,912 đ</strong> (Lãi)
+                            <br>&nbsp;&nbsp;&bull; Lợi nhuận Quý 2/2026: <strong>-36,567,825,703 đ</strong> (Lỗ)
+                            <br>&nbsp;&nbsp;&bull; Tổng Q1 + Q2: <strong>-34,784,737,791 đ</strong> (Lỗ lũy kế 6 tháng đầu năm).
+                        </li>
+                        <li>Do thiếu khoản giảm trừ Lỗ 6 tháng (-34.78 tỷ) này, Tổng Nguồn vốn trên CFS bị cao hơn Tổng Tài sản đúng <strong>34,784,737,791 đ</strong>.</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <div class="alert-success">
+            ✅ <strong>Bằng chứng toán học chính xác 100%:</strong> Khi cộng bổ sung khoản Lỗ lũy kế Q1+Q2 (<code>-34,784,737,791 đ</code>) vào Nguồn vốn trên CFS:
+            <br><code>Tổng Nguồn vốn điều chỉnh = 1,327,057,814,206 - 34,784,737,791 = 1,292,273,076,415 VNĐ</code>
+            <br>➡️ <strong>Tổng Tài sản = Tổng Nguồn vốn = 1,292,273,076,415 VNĐ (Chênh lệch = 0.00 VNĐ - Cân đối hoàn toàn!)</strong>.
+        </div>
+    </div>
+
+    <!-- Section 2: Table Summary of BS Check -->
+    <div class="section-card">
+        <div class="section-title">
+            <span>📊 2. BẢNG TỔNG HỢP ĐỐI CHIẾU PHƯƠNG TRÌNH BS CHECK</span>
+        </div>
+        <table cellpadding="0" cellspacing="0">
+            <thead>
+                <tr>
+                    <th style="width: 5%;" class="center">STT</th>
+                    <th style="width: 32%;">Chỉ tiêu cân đối kế toán</th>
+                    <th style="width: 20%;" class="num">Hệ thống CFS (TrialBal.csv)</th>
+                    <th style="width: 20%;" class="num">PMKT Đơn vị (30/09/2026)</th>
+                    <th style="width: 23%;" class="center">Đánh giá & Nguyên nhân</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="center">1</td>
+                    <td><strong>Tổng Tài Sản (TK 1xx, 2xx)</strong></td>
+                    <td class="num" style="font-weight: bold;">1,292,273,076,415</td>
+                    <td class="num" style="font-weight: bold;">1,292,273,076,415</td>
+                    <td class="center"><span class="tag tag-green">KHỚP 100% (0.00 đ)</span></td>
+                </tr>
+                <tr>
+                    <td class="center">2</td>
+                    <td><strong>Tổng Nợ phải trả & Vốn CSH (TK 3xx, 4xx trước KQKD)</strong></td>
+                    <td class="num">1,338,442,222,537</td>
+                    <td class="num">1,338,442,222,537</td>
+                    <td class="center"><span class="tag tag-green">KHỚP 100% (0.00 đ)</span></td>
+                </tr>
+                <tr>
+                    <td class="center">3</td>
+                    <td><strong>Lợi nhuận thuần Quý 3/2026 (DT - CP Q3)</strong></td>
+                    <td class="num" style="color: var(--danger);">-11,384,408,331</td>
+                    <td class="num" style="color: var(--danger);">-11,384,408,331</td>
+                    <td class="center"><span class="tag tag-green">KHỚP 100% (0.00 đ)</span></td>
+                </tr>
+                <tr class="highlight-warn">
+                    <td class="center">4</td>
+                    <td><strong>Lỗ thuần lũy kế Quý 1 + Quý 2/2026 (6 tháng)</strong></td>
+                    <td class="num" style="color: var(--danger); font-weight: bold;">0</td>
+                    <td class="num" style="color: var(--danger); font-weight: bold;">-34,784,737,791</td>
+                    <td class="center"><span class="tag tag-red">THIẾU TRÊN CFS (-34.78 TỶ)</span></td>
+                </tr>
+                <tr>
+                    <td class="center">5</td>
+                    <td><strong>Lợi nhuận sau thuế chưa phân phối năm nay (TK 4212)</strong></td>
+                    <td class="num">0</td>
+                    <td class="num" style="color: var(--danger);">-46,169,146,122</td>
+                    <td class="center"><span class="tag tag-amber">Dư Nợ TK 4212 trên PMKT</span></td>
+                </tr>
+                <tr class="total-row">
+                    <td class="center">6</td>
+                    <td><strong>TỔNG NGUỒN VỐN PHẢN ÁNH</strong></td>
+                    <td class="num">1,327,057,814,206</td>
+                    <td class="num">1,292,273,076,415</td>
+                    <td class="center"><span class="tag tag-red">CFS CAO HƠN 34.78 TỶ</span></td>
+                </tr>
+                <tr class="highlight-warn">
+                    <td class="center">7</td>
+                    <td><strong>CHÊNH LỆCH BS CHECK (TÀI SẢN - NGUỒN VỐN)</strong></td>
+                    <td class="num" style="font-size: 14px; color: var(--danger);">-34,784,737,791</td>
+                    <td class="num" style="font-size: 14px; color: var(--success);">0</td>
+                    <td class="center"><span class="tag tag-red">LỆCH ĐÚNG BẰNG LỖ Q1+Q2</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Section 3: Quarter breakdown of 911 -->
+    <div class="section-card">
+        <div class="section-title">
+            <span>📑 3. PHÂN RÃ KẾT QUẢ KINH DOANH & KẾT CHUYỂN 911 THEO TỪNG QUÝ NĂM 2026</span>
+        </div>
+        <p style="font-size: 13px; color: var(--text-muted);">Số liệu tổng hợp từ toàn bộ 47 bút toán kết chuyển trong tệp <code>Sổ chi tiết của một tài khoản 911</code>:</p>
+        <table cellpadding="0" cellspacing="0">
+            <thead>
+                <tr>
+                    <th style="width: 18%;">Kỳ kế toán</th>
+                    <th style="width: 20%;" class="num">Doanh thu & Thu nhập (5xx, 7xx)</th>
+                    <th style="width: 20%;" class="num">Chi phí & Chi phí khác (6xx, 8xx)</th>
+                    <th style="width: 20%;" class="num">Lợi nhuận thuần (Lãi / Lỗ)</th>
+                    <th style="width: 22%;">Ảnh hưởng tới Báo cáo Tài chính</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Quý 1/2026</strong> (Tháng 1 - Tháng 3)</td>
+                    <td class="num">1,799,590,743</td>
+                    <td class="num">16,502,831</td>
+                    <td class="num" style="color: var(--success); font-weight: bold;">+1,783,087,912</td>
+                    <td>Lãi thuần Quý 1 (kết chuyển sang Có 4212)</td>
+                </tr>
+                <tr>
+                    <td><strong>Quý 2/2026</strong> (Tháng 4 - Tháng 6)</td>
+                    <td class="num">11,562,839,418</td>
+                    <td class="num">48,130,665,121</td>
+                    <td class="num" style="color: var(--danger); font-weight: bold;">-36,567,825,703</td>
+                    <td>Lỗ thuần Quý 2 (kết chuyển sang Nợ 4212)</td>
+                </tr>
+                <tr class="highlight-warn">
+                    <td><strong>Lũy kế 6 tháng đầu năm (Q1 + Q2)</strong></td>
+                    <td class="num">13,362,430,161</td>
+                    <td class="num">48,147,167,952</td>
+                    <td class="num" style="color: var(--danger); font-size: 13px;">-34,784,737,791</td>
+                    <td><strong>GÂY LỆCH BS CHECK TRÊN CFS (-34.78 TỶ)</strong></td>
+                </tr>
+                <tr>
+                    <td><strong>Quý 3/2026</strong> (Tháng 7 - Tháng 9)</td>
+                    <td class="num">263,254,804</td>
+                    <td class="num">11,647,663,135</td>
+                    <td class="num" style="color: var(--danger); font-weight: bold;">-11,384,408,331</td>
+                    <td>Khớp 100% với phát sinh trong <code>TrialBal.csv</code></td>
+                </tr>
+                <tr class="total-row">
+                    <td><strong>Lũy kế 9 tháng năm 2026</strong></td>
+                    <td class="num">13,625,684,965</td>
+                    <td class="num">59,794,831,087</td>
+                    <td class="num" style="color: var(--danger); font-size: 13px;">-46,169,146,122</td>
+                    <td>Bằng đúng Dư Nợ TK 4212 trên PMKT</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Section 4: Detailed P&L Accounts in Q3 -->
+    <div class="section-card">
+        <div class="section-title">
+            <span>🔍 4. ĐỐI CHIẾU CHI TIẾT TÀI KHOẢN DOANH THU & CHI PHÍ QUÝ 3/2026 (ĐÃ LOẠI 911 Q3)</span>
+        </div>
+        <p style="font-size: 13px; color: var(--text-muted);">So sánh giữa số phát sinh thuần trong <code>TrialBal.csv</code> với số kết chuyển trong <code>Sổ chi tiết TK 911</code> của Quý 3/2026:</p>
+        <table cellpadding="0" cellspacing="0">
+            <thead>
+                <tr>
+                    <th style="width: 8%;" class="center">Mã TK</th>
+                    <th style="width: 32%;">Tên Tài Khoản</th>
+                    <th style="width: 10%;" class="center">Loại TK</th>
+                    <th style="width: 16%;" class="num">Số trên TrialBal.csv</th>
+                    <th style="width: 16%;" class="num">Kết chuyển 911 Quý 3</th>
+                    <th style="width: 18%;" class="center">Trạng thái Khớp</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="center"><strong>51511</strong></td>
+                    <td>Lãi tiền cho vay, tiền gửi - ngoài</td>
+                    <td class="center"><span class="tag tag-blue">Doanh thu</span></td>
+                    <td class="num">247,867,705</td>
+                    <td class="num">247,867,705</td>
+                    <td class="center"><span class="tag tag-green">KHỚP 100% (0.00 đ)</span></td>
+                </tr>
+                <tr>
+                    <td class="center"><strong>51513</strong></td>
+                    <td>Lãi tiền gửi không kỳ hạn</td>
+                    <td class="center"><span class="tag tag-blue">Doanh thu</span></td>
+                    <td class="num">387,099</td>
+                    <td class="num">387,099</td>
+                    <td class="center"><span class="tag tag-green">KHỚP 100% (0.00 đ)</span></td>
+                </tr>
+                <tr>
+                    <td class="center"><strong>7118</strong></td>
+                    <td>Thu nhập khác</td>
+                    <td class="center"><span class="tag tag-blue">Thu nhập khác</span></td>
+                    <td class="num">15,000,000</td>
+                    <td class="num">15,000,000</td>
+                    <td class="center"><span class="tag tag-green">KHỚP 100% (0.00 đ)</span></td>
+                </tr>
+                <tr>
+                    <td class="center"><strong>63521</strong></td>
+                    <td>Chi phí lãi vay - ngoài</td>
+                    <td class="center"><span class="tag tag-amber">Chi phí TC</span></td>
+                    <td class="num">11,539,455,015</td>
+                    <td class="num">11,539,455,015</td>
+                    <td class="center"><span class="tag tag-green">KHỚP 100% (0.00 đ)</span></td>
+                </tr>
+                <tr>
+                    <td class="center"><strong>63522</strong></td>
+                    <td>Chi phí lãi vay - nội bộ</td>
+                    <td class="center"><span class="tag tag-amber">Chi phí TC</span></td>
+                    <td class="num">9,304,931</td>
+                    <td class="num">9,304,931</td>
+                    <td class="center"><span class="tag tag-green">KHỚP 100% (0.00 đ)</span></td>
+                </tr>
+                <tr>
+                    <td class="center"><strong>64179</strong></td>
+                    <td>Chi phí dịch vụ mua ngoài (Bán hàng)</td>
+                    <td class="center"><span class="tag tag-amber">Chi phí BH</span></td>
+                    <td class="num">1,714,000</td>
+                    <td class="num">1,714,000</td>
+                    <td class="center"><span class="tag tag-green">KHỚP 100% (0.00 đ)</span></td>
+                </tr>
+                <tr>
+                    <td class="center"><strong>6425</strong></td>
+                    <td>Thuế, phí và lệ phí</td>
+                    <td class="center"><span class="tag tag-amber">Chi phí QLDN</span></td>
+                    <td class="num">75,409,189</td>
+                    <td class="num">75,409,189</td>
+                    <td class="center"><span class="tag tag-green">KHỚP 100% (0.00 đ)</span></td>
+                </tr>
+                <tr>
+                    <td class="center"><strong>6427</strong></td>
+                    <td>Chi phí dịch vụ mua ngoài (QLDN)</td>
+                    <td class="center"><span class="tag tag-amber">Chi phí QLDN</span></td>
+                    <td class="num">16,357,000</td>
+                    <td class="num">16,357,000</td>
+                    <td class="center"><span class="tag tag-green">KHỚP 100% (0.00 đ)</span></td>
+                </tr>
+                <tr>
+                    <td class="center"><strong>8118</strong></td>
+                    <td>Chi phí khác</td>
+                    <td class="center"><span class="tag tag-amber">Chi phí khác</span></td>
+                    <td class="num">5,423,000</td>
+                    <td class="num">5,423,000</td>
+                    <td class="center"><span class="tag tag-green">KHỚP 100% (0.00 đ)</span></td>
+                </tr>
+                <tr class="total-row">
+                    <td class="center" colspan="3"><strong>TỔNG KẾT CHUYỂN KQKD QUÝ 3 (TK 911)</strong></td>
+                    <td class="num">11,647,663,135</td>
+                    <td class="num">11,647,663,135</td>
+                    <td class="center"><span class="tag tag-green">KHỚP TUYỆT ĐỐI 100%</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Section 5: Actionable Message -->
+    <div class="section-card">
+        <div class="section-title">
+            <span>💬 5. TIN NHẮN TỔNG HỢP GIẢI TRÌNH (COPY GỬI KẾ TOÁN / ĐỐI TÁC)</span>
+        </div>
+        <p style="font-size: 13px; color: var(--text-muted);">Sao chép nhanh tin nhắn tóm tắt giải trình nguyên nhân chênh lệch để phản hồi cho đơn vị hoặc Tập đoàn:</p>
+        
+        <div class="copy-box" id="msgBox" data-raw-msg="Kính gửi anh/chị kế toán Đơn vị 028 (Tam Hiệp) và Tập đoàn,&#10;Sau khi đối chiếu dữ liệu giữa TrialBal.csv, Bảng CĐPS PMKT và Sổ chi tiết TK 911, hệ thống xin giải trình chênh lệch như sau:&#10;1. Tình trạng số liệu:&#10;- Số dư cuối kỳ ngày 30/09/2026 của tất cả các tài khoản Tài sản (1xx, 2xx) và Nợ phải trả, Vốn CSH (3xx, 411) KHỚP TUYỆT ĐỐI 100% giữa CFS và PMKT.&#10;- Phát sinh Doanh thu, Chi phí Quý 3/2026 trên TrialBal.csv KHỚP 100% với Sổ 911 sau khi loại kết chuyển Quý 3.&#10;2. Nguyên nhân lệch BS Check (-34,784,737,791 đ):&#10;- Tệp TrialBal.csv chỉ lấy phát sinh Quý 3/2026 (Lỗ Q3 = -11,384,408,331 đ), trong khi PMKT lũy kế 9 tháng có Lỗ lũy kế Q1+Q2 = -34,784,737,791 đ (đã vào TK 4212).&#10;- Trên CFS, TK 4212 bằng 0 nên Nguồn vốn bị tính cao hơn Tài sản đúng 34,784,737,791 đ.&#10;3. Phương án xử lý:&#10;- Cập nhật số dư đầu Quý 3 của TK 4212 = -34,784,737,791 đ (Dư Nợ) vào TrialBal.csv hoặc xuất lại Trial Balance lũy kế 9 tháng từ 01/01/2026 đến 30/09/2026 để hệ thống CFS cân đối 100%.&#10;Trân trọng cảm ơn anh/chị!">Kính gửi anh/chị kế toán Đơn vị 028 (Tam Hiệp) và Tập đoàn,
+Sau khi đối chiếu dữ liệu giữa TrialBal.csv, Bảng CĐPS PMKT và Sổ chi tiết TK 911, hệ thống xin giải trình chênh lệch như sau:
+1. Tình trạng số liệu:
+- Số dư cuối kỳ ngày 30/09/2026 của tất cả các tài khoản Tài sản (1xx, 2xx) và Nợ phải trả, Vốn CSH (3xx, 411) KHỚP TUYỆT ĐỐI 100% giữa CFS và PMKT.
+- Phát sinh Doanh thu, Chi phí Quý 3/2026 trên TrialBal.csv KHỚP 100% với Sổ 911 sau khi loại kết chuyển Quý 3.
+2. Nguyên nhân lệch BS Check (-34,784,737,791 đ):
+- Tệp TrialBal.csv chỉ lấy phát sinh Quý 3/2026 (Lỗ Q3 = -11,384,408,331 đ), trong khi PMKT lũy kế 9 tháng có Lỗ lũy kế Q1+Q2 = -34,784,737,791 đ (đã vào TK 4212).
+- Trên CFS, TK 4212 bằng 0 nên Nguồn vốn bị tính cao hơn Tài sản đúng 34,784,737,791 đ.
+3. Phương án xử lý:
+- Cập nhật số dư đầu Quý 3 của TK 4212 = -34,784,737,791 đ (Dư Nợ) vào TrialBal.csv hoặc xuất lại Trial Balance lũy kế 9 tháng từ 01/01/2026 đến 30/09/2026 để hệ thống CFS cân đối 100%.
+Trân trọng cảm ơn anh/chị!</div>
+        <button class="btn-copy" onclick="copyMessage()">📋 Sao Chép Tin Nhắn</button>
+    </div>
+
+    <div class="footer">
+        Hệ thống Đối soát Tự động CFS &nbsp;|&nbsp; Báo cáo được khởi tạo tự động ngày 16/10/2026 &nbsp;|&nbsp; Bản quyền thuộc FPT Corporation
+    </div>
+
+</div>
+
+<script>
+function copyMessage() {
+    const el = document.getElementById('msgBox');
+    const rawText = el.getAttribute('data-raw-msg') || el.innerText;
+    const cleanText = rawText.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n');
+    navigator.clipboard.writeText(cleanText).then(() => {
+        alert('Đã sao chép nội dung tin nhắn thành công!');
+    }).catch(err => {
+        console.error('Lỗi khi sao chép:', err);
+    });
+}
+</script>
+
+</body>
+</html>

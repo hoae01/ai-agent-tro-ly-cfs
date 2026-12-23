@@ -11,7 +11,23 @@ if hasattr(sys.stdout, 'reconfigure'):
 if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8')
 
-GUIDELINE_URL = "https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true"
+DEFAULT_GUIDELINE_URL = "https://docs.google.com/spreadsheets/d/1GWuKwjLA61xXwfQgfpjHWRJSjO4uJwdH/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true"
+
+PROJECT_GUIDELINE_MAP = {
+    "SGC": "https://docs.google.com/spreadsheets/d/1V87wJxT0uqkQixCUp9KNcvdq3zR4yisNENnPwysDa0s/edit?usp=drive_link",
+    "BCons": DEFAULT_GUIDELINE_URL,
+    "OAG": DEFAULT_GUIDELINE_URL,
+    "VIMC": DEFAULT_GUIDELINE_URL,
+}
+
+DEFAULT_DEADLINE = "30/10/2026 (Đã quá hạn)"
+
+PROJECT_DEADLINE_MAP = {
+    "SGC": "30/10/2026 (Đã quá hạn)",
+    "BCons": "22/8/2026 (Đã quá hạn)",
+    "OAG": "17/7/2026 (Đã quá hạn)",
+    "VIMC": "30/10/2026 (Đã quá hạn)",
+}
 
 GROUPS_ORDER = [
     "I. Nhóm [Sale vs AR nội bộ]",
@@ -100,27 +116,35 @@ def map_bcons_group(raw_group, item_name):
         return "ZERO_BALANCE"
     return "VI. Nhóm [Phải thu phải trả]"
 
-def map_oag_group(raw_group, item_name):
+def map_project_group(raw_group, item_name, project_name="OAG"):
     raw_g = str(raw_group).strip()
     item = str(item_name).strip()
     
-    if "BS, PL, CF" in raw_g or "Báo cáo quản trị" in raw_g or "BS Equation" in item:
+    if "Zero Balance" in raw_g:
+        return "ZERO_BALANCE"
+    if "Sale vs AR" in raw_g:
+        return "I. Nhóm [Sale vs AR nội bộ]"
+    elif "Purchase vs AP" in raw_g:
+        return "II. Nhóm [Purchase vs AP nội bộ]"
+    elif "BS, PL, CF" in raw_g or "Báo cáo quản trị" in raw_g or "BS Equation" in item or "PBT/CF vs. PBT/PnL" in item or "Cash/CF vs. Cash/BS" in item:
         return "III. Nhóm [BS, PL, CF]"
-    elif "CF Check" in raw_g:
+    elif "CF Check" in raw_g or "CF vs Note" in raw_g or "Dòng tiền số 02" in item:
+        if "người mua" in item.lower() or "trả tiền trước" in item.lower():
+            return "VI. Nhóm [Phải thu phải trả]"
         return "IV. Nhóm [CF Check]"
-    elif "BS vs Note" in raw_g or "Biến động vốn chủ sở hữu" in item:
+    elif "BS vs Note" in raw_g or "Biến động vốn chủ sở hữu" in item or "Đầu tư vốn" in raw_g or "Vốn điều lệ" in item:
         return "V. Biến động vốn chủ sở hữu"
     elif "Phải thu phải trả" in raw_g or "người mua" in item.lower() or "trả tiền trước" in item.lower():
         return "VI. Nhóm [Phải thu phải trả]"
-    elif "Zero Balance" in raw_g:
-        return "ZERO_BALANCE"
     return "VI. Nhóm [Phải thu phải trả]"
 
-def process_project_cross_check(project_name, report_date_str=None, deadline_str=""):
+def process_project_cross_check(project_name, report_date_str=None, deadline_str=None, export_excel=False, guideline_url=None):
     if not report_date_str:
         report_date_str = datetime.now().strftime("%Y-%m-%d")
+    if not guideline_url:
+        guideline_url = PROJECT_GUIDELINE_MAP.get(project_name, DEFAULT_GUIDELINE_URL)
     if not deadline_str:
-        deadline_str = "17/7/2026 (Đã quá hạn)"
+        deadline_str = PROJECT_DEADLINE_MAP.get(project_name, DEFAULT_DEADLINE)
     base_dir = f"Project/{project_name}/Input"
     cc_file = os.path.join(base_dir, "cross-check-diff.xlsx")
     sa_file = os.path.join(base_dir, "sale-ar-diff.xlsx")
@@ -167,13 +191,13 @@ def process_project_cross_check(project_name, report_date_str=None, deadline_str
             v1 = row.get("Value1", None)
             v2 = row.get("Value2", None)
             diff = row.get("DiffValue", None)
-            
             if project_name == "BCons":
                 mapped_g = map_bcons_group(g_raw, item)
             else:
-                mapped_g = map_oag_group(g_raw, item)
+                mapped_g = map_project_group(g_raw, item, project_name)
                 
-            if mapped_g != "ZERO_BALANCE" and attr != "CS":
+            is_cs = str(com).strip().upper().endswith(".CS") and not str(com).strip().upper().startswith("ADJ@")
+            if mapped_g != "ZERO_BALANCE" and attr != "CS" and not is_cs:
                 records.append({
                     "Group": mapped_g,
                     "Item": item,
@@ -193,7 +217,8 @@ def process_project_cross_check(project_name, report_date_str=None, deadline_str
     # Group extraction per company
     unit_groups = df_all.groupby("ComCode")["Group"].unique().reset_index()
     unit_tot_diff = df_all.groupby("ComCode")["AbsDiff"].sum().reset_index()
-    unit_stats = unit_groups.merge(unit_tot_diff, on="ComCode")
+    unit_item_count = df_all.groupby("ComCode")["Item"].count().reset_index().rename(columns={"Item": "ItemCount"})
+    unit_stats = unit_groups.merge(unit_tot_diff, on="ComCode").merge(unit_item_count, on="ComCode")
     unit_stats["GroupCount"] = unit_stats["Group"].apply(len)
     
     # Sort groups in order of GROUPS_ORDER for display
@@ -213,16 +238,25 @@ def process_project_cross_check(project_name, report_date_str=None, deadline_str
     # b) GroupCount descending (many discrepancy groups first)
     # c) AbsDiff descending (higher absolute difference value first)
     unit_stats["IsADJ"] = unit_stats["ComCode"].apply(lambda x: 1 if str(x).startswith("ADJ@") else 0)
-    unit_stats = unit_stats.sort_values(by=["IsADJ", "GroupCount", "AbsDiff"], ascending=[True, False, False])
+    unit_stats = unit_stats.sort_values(by=["IsADJ", "ItemCount", "AbsDiff"], ascending=[True, False, False])
     
     # Top 5 units for Section 1 message
-    top_5_units_sec1 = unit_stats["ComCode"].head(5).tolist()
+    top_5_units_sec1 = unit_stats[unit_stats["IsADJ"] == 0]["ComCode"].head(5).tolist()
     top_units_clean_str = ", ".join(top_5_units_sec1)
     
     actual_groups = [g for g in GROUPS_ORDER if g in df_all["Group"].unique()]
     total_groups_count = len(actual_groups)
     
-    display_proj_name = "BCons" if project_name == "BCons" else "OpenAsia"
+    if project_name == "BCons":
+        display_proj_name = "BCons"
+    elif project_name == "OAG":
+        display_proj_name = "OpenAsia"
+    elif project_name == "VIMC":
+        display_proj_name = "VIMC"
+    elif project_name == "SGC":
+        display_proj_name = "Saigon Co.op"
+    else:
+        display_proj_name = project_name
     
     # BUILD HTML CONTENT
     html = []
@@ -254,21 +288,32 @@ def process_project_cross_check(project_name, report_date_str=None, deadline_str
     html.append('        <button onclick="copyMessage()" style="background-color: #1F4E78; color: #FFFFFF; border: 1px solid #102A43; padding: 5px 14px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12px; font-family: Arial, sans-serif; display: flex; align-items: center; gap: 5px;">📋 Sao chép tin nhắn</button>')
     html.append('    </div>')
     html.append('    <div style="margin-bottom: 30px; border: 2px dashed #3B82F6; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);">')
-    html.append('        <div id="msgContent" style="font-family: Arial, sans-serif; font-size: 13.5px; color: #000000; line-height: 1.6; padding: 18px; background-color: #FFFFFF;">')
     try:
         report_date_display = datetime.strptime(report_date_str, "%Y-%m-%d").strftime("%d/%m/%Y")
     except Exception:
         report_date_display = report_date_str
 
-    html.append(f'            <p style="margin-top:0;">Kính gửi anh/chị kế toán Tập đoàn <strong>{display_proj_name}</strong>,</p>')
-    html.append(f'            <p>Em xin gửi cập nhật tiến độ kiểm tra chéo ngày <strong>{report_date_display}</strong>:</p>')
-    html.append(f'            <p style="background-color: #FFF7ED; padding: 10px 14px; border-left: 4px solid #F97316; color: #7C2D12; font-size: 13px;">')
+    raw_message_text = f"""Kính gửi anh/chị kế toán Tập đoàn {display_proj_name},
+Em xin gửi cập nhật tiến độ kiểm tra chéo ngày {report_date_display}:
+⚠️ Đơn vị trọng điểm cần tập trung xử lý: {top_units_clean_str}
+Nhờ anh/chị tiếp tục rà soát, điều chỉnh số liệu sổ sách.
+Thời hạn: {deadline_str}
+Trân trọng cảm ơn anh/chị.
+Tài liệu hướng dẫn: {guideline_url}"""
+
+    import html as html_lib
+    escaped_raw_msg = html_lib.escape(raw_message_text, quote=True).replace("\r\n", "&#10;").replace("\n", "&#10;")
+
+    html.append(f'        <div id="msgContent" data-raw-msg="{escaped_raw_msg}" style="font-family: Arial, sans-serif; font-size: 13.5px; color: #000000; line-height: 1.5; padding: 18px; background-color: #FFFFFF;">')
+    html.append(f'            <p style="margin: 4px 0;">Kính gửi anh/chị kế toán Tập đoàn <strong>{display_proj_name}</strong>,</p>')
+    html.append(f'            <p style="margin: 4px 0;">Em xin gửi cập nhật tiến độ kiểm tra chéo ngày <strong>{report_date_display}</strong>:</p>')
+    html.append(f'            <p style="margin: 6px 0; background-color: #FFF7ED; padding: 8px 12px; border-left: 4px solid #F97316; color: #7C2D12; font-size: 13px;">')
     html.append(f'                ⚠️ <strong>Đơn vị trọng điểm cần tập trung xử lý:</strong> {top_units_clean_str}')
     html.append('            </p>')
-    html.append('            <p>Nhờ anh/chị tiếp tục rà soát, điều chỉnh số liệu sổ sách.</p>')
-    html.append(f'            <p><strong>Thời hạn:</strong> {deadline_str}</p>')
-    html.append('            <p>Trân trọng cảm ơn anh/chị.</p>')
-    html.append(f'            <p style="margin-bottom:0;"><strong>Tài liệu hướng dẫn:</strong> <a href="{GUIDELINE_URL}" target="_blank" style="color: #1F4E78; text-decoration: underline;">{GUIDELINE_URL}</a></p>')
+    html.append('            <p style="margin: 4px 0;">Nhờ anh/chị tiếp tục rà soát, điều chỉnh số liệu sổ sách.</p>')
+    html.append(f'            <p style="margin: 4px 0;"><strong>Thời hạn:</strong> {deadline_str}</p>')
+    html.append('            <p style="margin: 4px 0;">Trân trọng cảm ơn anh/chị.</p>')
+    html.append(f'            <p style="margin: 4px 0;"><strong>Tài liệu hướng dẫn:</strong> <a href="{guideline_url}" target="_blank" style="color: #1F4E78; text-decoration: underline;">{guideline_url}</a></p>')
     html.append('        </div>')
     html.append('    </div>')
 
@@ -349,7 +394,7 @@ def process_project_cross_check(project_name, report_date_str=None, deadline_str
             diff_str = format_currency_vn(r["DiffValue"])
             
             # Guideline link badge HD
-            hd_badge = f' <a href="{GUIDELINE_URL}" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a>'
+            hd_badge = f' <a href="{guideline_url}" target="_blank" style="text-decoration:none;"><span style="font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; background-color: #0EA5E9; color: #FFFFFF; padding: 1px 4px; border-radius: 3px; vertical-align: middle;">HD</span></a>'
             
             html.append(f'                    <tr style="{row_style}">')
             html.append(f'                        <td style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:6px 12px; white-space:nowrap; {com_color} {cell_bold}">{com_display}</td>')
@@ -423,14 +468,14 @@ def process_project_cross_check(project_name, report_date_str=None, deadline_str
     html.append('                        <div style="font-weight: bold; margin-bottom: 8px; border-bottom: 1px solid #E2E8F0; padding-bottom: 4px;">Hiển thị cột trong bảng:</div>')
     html.append('                        <label><input type="checkbox" onchange="toggleColumn(0, this.checked)" checked> Cột 1: Mã đơn vị / Bộ sổ</label>')
     html.append('                        <label><input type="checkbox" onchange="toggleColumn(1, this.checked)" checked> Cột 2: Tên các nhóm chênh lệch</label>')
-    html.append('                        <label><input type="checkbox" onchange="toggleColumn(2, this.checked)" checked> Cột 3: Số nhóm chênh lệch</label>')
+    html.append('                        <label><input type="checkbox" onchange="toggleColumn(2, this.checked)" checked> Cột 3: Số chênh lệch</label>')
     html.append('                        <label><input type="checkbox" onchange="toggleColumn(3, this.checked)" checked> Cột 4: Tổng giá trị chênh lệch</label>')
     html.append('                        <label><input type="checkbox" onchange="toggleColumn(4, this.checked)" checked> Cột 5: Đánh giá ưu tiên</label>')
     html.append('                    </div>')
     html.append('                </div>')
 
     # Reset Sort & Default Priority Sort Button
-    html.append('                <button onclick="resetDefaultSort()" style="background-color: #0284C7; color: #FFFFFF; border: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12px; font-family: Arial, sans-serif;" title="Sắp xếp lại theo Ưu tiên: Đơn vị trực thuộc -> Số nhóm giảm dần -> Giá trị giảm dần -> ADJ@ ở cuối">')
+    html.append('                <button onclick="resetDefaultSort()" style="background-color: #0284C7; color: #FFFFFF; border: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12px; font-family: Arial, sans-serif;" title="Sắp xếp lại theo Ưu tiên: Đơn vị trực thuộc -> Số chênh lệch giảm dần -> Giá trị giảm dần -> ADJ@ ở cuối">')
     html.append('                    ↻ Sort Ưu Tiên Mặc Định')
     html.append('                </button>')
     html.append('            </div>')
@@ -447,7 +492,7 @@ def process_project_cross_check(project_name, report_date_str=None, deadline_str
     html.append('                <tr style="background-color:#1F4E78; color:#FFFFFF;">')
     html.append('                    <th class="sortable col-0" onclick="sortTable(0)" style="width: 15%; padding: 10px 12px; text-align:left; border-right: 1px solid #334155;">Mã đơn vị / Bộ sổ <span id="sortCol0" class="sort-icon">⇅</span></th>')
     html.append('                    <th class="sortable col-1" onclick="sortTable(1)" style="width: 30%; padding: 10px 12px; text-align:left; border-right: 1px solid #334155;">Các nhóm chênh lệch <span id="sortCol1" class="sort-icon">⇅</span></th>')
-    html.append('                    <th class="sortable col-2" onclick="sortTable(2)" style="width: 15%; padding: 10px 12px; text-align:center; border-right: 1px solid #334155;">Số nhóm lệch <span id="sortCol2" class="sort-icon">⇅</span></th>')
+    html.append('                    <th class="sortable col-2" onclick="sortTable(2)" style="width: 15%; padding: 10px 12px; text-align:center; border-right: 1px solid #334155;">Số chênh lệch <span id="sortCol2" class="sort-icon">⇅</span></th>')
     html.append('                    <th class="sortable col-3" onclick="sortTable(3)" style="width: 22%; padding: 10px 12px; text-align:right; border-right: 1px solid #334155;">Tổng giá trị chênh lệch (VND) <span id="sortCol3" class="sort-icon">⇅</span></th>')
     html.append('                    <th class="sortable col-4" onclick="sortTable(4)" style="width: 18%; padding: 10px 12px; text-align:center;">Đánh giá ưu tiên <span id="sortCol4" class="sort-icon">⇅</span></th>')
     html.append('                </tr>')
@@ -458,13 +503,14 @@ def process_project_cross_check(project_name, report_date_str=None, deadline_str
     for idx, r in unit_stats.iterrows():
         com_code = str(r["ComCode"]).strip()
         g_count = int(r["GroupCount"])
+        item_count = int(r["ItemCount"])
         tot_diff = float(r["AbsDiff"])
         g_readable_str = r["GroupsReadableStr"]
         g_full_codes = r["GroupsFullCodes"]
         
         is_multi = g_count >= 2
         is_adj = com_code.startswith("ADJ@")
-        is_top5 = com_code in top_5_by_absdiff
+        is_top5 = com_code in top_5_units_sec1
         
         com_display = com_code
         
@@ -480,12 +526,12 @@ def process_project_cross_check(project_name, report_date_str=None, deadline_str
             priority_label += " - Điều chỉnh CS"
             
         # Priority Rank Score for sorting: lower rank score = higher priority
-        priority_rank = (1000 if is_adj else 0) + (10 - g_count) * 10 + (1.0 / (tot_diff + 1.0))
+        priority_rank = (1000 if is_adj else 0) + (1000 - item_count) * 10 + (1.0 / (tot_diff + 1.0))
         
-        html.append(f'                <tr class="{row_class}" style="{row_style}" data-comcode="{com_code}" data-isadj="{1 if is_adj else 0}" data-groupcount="{g_count}" data-absdiff="{tot_diff}" data-groups="{g_full_codes}" data-groupsread="{g_readable_str}" data-priority="{priority_label}" data-priorityrank="{priority_rank}">')
-        html.append(f'                    <td class="col-0" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; white-space:nowrap; {com_color} {cell_bold}">{com_display}</td>')
+        html.append(f'                <tr class="{row_class}" style="{row_style}" data-comcode="{com_code}" data-isadj="{1 if is_adj else 0}" data-itemcount="{item_count}" data-groupcount="{g_count}" data-absdiff="{tot_diff}" data-groups="{g_full_codes}" data-groupsread="{g_readable_str}" data-priority="{priority_label}" data-priorityrank="{priority_rank}">')
+        html.append(f'                    <td class="col-0" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; white-space:nowrap; mso-number-format:\'\\@\'; {com_color} {cell_bold}">{com_display}</td>')
         html.append(f'                    <td class="col-1" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:left; color: #334155; {cell_bold}">{g_readable_str}</td>')
-        html.append(f'                    <td class="col-2" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; {cell_bold}">{g_count} / {total_groups_count}</td>')
+        html.append(f'                    <td class="col-2" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; mso-number-format:\'\\@\'; {cell_bold}"><strong>{item_count} chỉ tiêu</strong><br><span style="font-size:10.5px; color:#64748B;">({g_count}/{total_groups_count} nhóm)</span></td>')
         html.append(f'                    <td class="col-3" style="border-bottom:1px solid #E2E8F0; border-right:1px solid #E2E8F0; padding:8px 12px; text-align:right; white-space:nowrap; {com_color} {cell_bold}">{format_currency_vn(tot_diff)}</td>')
         html.append(f'                    <td class="col-4" style="border-bottom:1px solid #E2E8F0; padding:8px 12px; text-align:center; white-space:nowrap; color: #334155; {cell_bold}">{priority_label}</td>')
         html.append('                </tr>')
@@ -504,12 +550,37 @@ def process_project_cross_check(project_name, report_date_str=None, deadline_str
     html.append('    function copyMessage() {')
     html.append('        var msgElement = document.getElementById("msgContent");')
     html.append('        if (!msgElement) return;')
-    html.append('        var msgText = msgElement.innerText;')
-    html.append('        navigator.clipboard.writeText(msgText).then(function() {')
+    html.append('        var textToCopy = msgElement.getAttribute("data-raw-msg");')
+    html.append('        if (!textToCopy) {')
+    html.append('            textToCopy = msgElement.innerText || msgElement.textContent || "";')
+    html.append('        }')
+    html.append('        var lines = textToCopy.replace(/\\r\\n/g, "\\n").replace(/\\r/g, "\\n").split("\\n").map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 0; });')
+    html.append('        var finalText = lines.join("\\n");')
+    html.append('        if (navigator.clipboard && navigator.clipboard.writeText) {')
+    html.append('            navigator.clipboard.writeText(finalText).then(function() {')
+    html.append('                alert("Đã sao chép nội dung tin nhắn gửi Tập đoàn!");')
+    html.append('            }).catch(function(err) {')
+    html.append('                fallbackCopy(finalText);')
+    html.append('            });')
+    html.append('        } else {')
+    html.append('            fallbackCopy(finalText);')
+    html.append('        }')
+    html.append('    }')
+    html.append('')
+    html.append('    function fallbackCopy(text) {')
+    html.append('        var textarea = document.createElement("textarea");')
+    html.append('        textarea.value = text;')
+    html.append('        textarea.style.position = "fixed";')
+    html.append('        textarea.style.opacity = "0";')
+    html.append('        document.body.appendChild(textarea);')
+    html.append('        textarea.select();')
+    html.append('        try {')
+    html.append('            document.execCommand("copy");')
     html.append('            alert("Đã sao chép nội dung tin nhắn gửi Tập đoàn!");')
-    html.append('        }).catch(function(err) {')
+    html.append('        } catch (e) {')
     html.append('            alert("Không thể sao chép tự động. Vui lòng chọn và sao chép thủ công.");')
-    html.append('        });')
+    html.append('        }')
+    html.append('        document.body.removeChild(textarea);')
     html.append('    }')
     html.append('    var currentSortCol = -1;')
     html.append('    var sortAsc = false;')
@@ -628,8 +699,8 @@ def process_project_cross_check(project_name, report_date_str=None, deadline_str
     html.append('                valB = b.getAttribute("data-groupsread").toLowerCase();')
     html.append('                return sortAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);')
     html.append('            } else if (colIdx === 2) {')
-    html.append('                valA = parseInt(a.getAttribute("data-groupcount"));')
-    html.append('                valB = parseInt(b.getAttribute("data-groupcount"));')
+    html.append('                valA = parseInt(a.getAttribute("data-itemcount") || a.getAttribute("data-groupcount"));')
+    html.append('                valB = parseInt(b.getAttribute("data-itemcount") || b.getAttribute("data-groupcount"));')
     html.append('                return sortAsc ? valA - valB : valB - valA;')
     html.append('            } else if (colIdx === 3) {')
     html.append('                valA = parseFloat(a.getAttribute("data-absdiff"));')
@@ -683,7 +754,11 @@ def process_project_cross_check(project_name, report_date_str=None, deadline_str
     html.append('            for (var j = 0; j < cols.length; j++) {')
     html.append('                if (cols[j].style.display === "none") continue;')
     html.append('                var text = cols[j].innerText.replace(/⇅|▲|▼/g, "").replace(/\\n/g, " ").trim();')
-    html.append('                row.push(\'"\' + text.replace(/"/g, \'""\') + \'"\');')
+    html.append('                if (j === 0 || j === 2) {')
+    html.append('                    row.push(\'="\' + text.replace(/"/g, \'""\') + \'"\');')
+    html.append('                } else {')
+    html.append('                    row.push(\'"\' + text.replace(/"/g, \'""\') + \'"\');')
+    html.append('                }')
     html.append('            }')
     html.append('            csv.push(row.join(","));')
     html.append('        }')
@@ -760,27 +835,34 @@ def process_project_cross_check(project_name, report_date_str=None, deadline_str
         f.write(html_content)
     print(f"Đã xuất thành công báo cáo HTML kiểm tra chéo tại: {proj_html_path}")
 
-    excel_path = os.path.join(proj_out_dir, "cross-check-analysis.xlsx")
-    with pd.ExcelWriter(excel_path, engine="openpyxl") as writer:
-        df_all.to_excel(writer, sheet_name="CrossCheckDetails", index=False)
-        unit_stats[["ComCode", "GroupsReadableStr", "GroupCount", "AbsDiff"]].to_excel(writer, sheet_name="UnitSummary", index=False)
-        
-    print(f"Đã xuất thành công file Excel tại: {excel_path}")
+    if export_excel:
+        excel_path = os.path.join(proj_out_dir, "cross-check-analysis.xlsx")
+        with pd.ExcelWriter(excel_path, engine="openpyxl") as writer:
+            df_all.to_excel(writer, sheet_name="CrossCheckDetails", index=False)
+            unit_stats[["ComCode", "GroupsReadableStr", "GroupCount", "AbsDiff"]].to_excel(writer, sheet_name="UnitSummary", index=False)
+            
+        print(f"Đã xuất thành công file Excel tại: {excel_path}")
+        import shutil
+        out_excel_path = os.path.join(out_dir, "cross-check-analysis.xlsx")
+        shutil.copy2(excel_path, out_excel_path)
+        print(f"Đã đồng bộ file Excel sang: {out_excel_path}")
 
 def main():
-    parser = argparse.ArgumentParser(description="Tạo báo cáo kiểm tra chéo (Cross-check) HTML/Excel cho BCons, OAG...")
+    parser = argparse.ArgumentParser(description="Tạo báo cáo kiểm tra chéo (Cross-check) HTML cho BCons, OAG...")
     parser.add_argument("--project", "-p", type=str, default="all", help="Tên dự án cần xử lý (BCons, OAG, hoặc all).")
     parser.add_argument("--date", "-d", type=str, default=datetime.now().strftime("%Y-%m-%d"), help="Ngày lập báo cáo (YYYY-MM-DD).")
-    parser.add_argument("--deadline", type=str, default="17/7/2026 (Đã quá hạn)", help="Thời hạn xử lý kiểm tra chéo.")
+    parser.add_argument("--deadline", type=str, default=None, help="Thời hạn xử lý kiểm tra chéo.")
+    parser.add_argument("--export-excel", action="store_true", default=False, help="Tùy chọn xuất file Excel độc lập (mặc định: Không xuất, chỉ xuất HTML).")
+    parser.add_argument("--guideline-url", type=str, default=None, help="Tùy chọn ghi đè URL tài liệu hướng dẫn.")
     parser.add_argument("pos_date", nargs="?", default=None, help="Ngày lập báo cáo dạng positional (backward compatibility).")
     
     args = parser.parse_args()
     report_date = args.pos_date if args.pos_date else args.date
     
-    projects = ["BCons", "OAG"] if args.project.lower() == "all" else [args.project]
+    projects = ["BCons", "OAG", "VIMC", "SGC"] if args.project.lower() == "all" else [args.project]
     for proj in projects:
-        print(f"--- Đang xử lý Cross-check cho {proj} (Ngày: {report_date}, Hạn: {args.deadline}) ---")
-        process_project_cross_check(proj, report_date_str=report_date, deadline_str=args.deadline)
+        print(f"--- Đang xử lý Cross-check cho {proj} (Ngày: {report_date}) ---")
+        process_project_cross_check(proj, report_date_str=report_date, deadline_str=args.deadline, export_excel=args.export_excel, guideline_url=args.guideline_url)
 
 if __name__ == "__main__":
     main()

@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo cáo Giải trình Chênh lệch BS Equation Check - CNT_PORT</title>
+    <style>
+        :root {
+            --primary: #1e293b;
+            --primary-dark: #0f172a;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --danger-border: #fecaca;
+            --warning: #d97706;
+            --warning-bg: #fffbeb;
+            --warning-border: #fef3c7;
+            --success: #16a34a;
+            --success-bg: #f0fdf4;
+            --success-border: #bbf7d0;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px 0;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            margin: 0;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .card-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text);
+            font-feature-settings: "tnum";
+        }
+
+        .card-value.danger {
+            color: var(--danger);
+        }
+
+        .card-value.warning {
+            color: var(--warning);
+        }
+
+        .card-value.success {
+            color: var(--success);
+        }
+
+        .card-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0 0 16px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 12px;
+        }
+
+        .alert-box {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+        }
+
+        .alert-danger {
+            background-color: var(--danger-bg);
+            border-color: var(--danger-border);
+            color: #991b1b;
+        }
+
+        .alert-warning {
+            background-color: var(--warning-bg);
+            border-color: var(--warning-border);
+            color: #92400e;
+        }
+
+        .alert-success {
+            background-color: var(--success-bg);
+            border-color: var(--success-border);
+            color: #166534;
+        }
+
+        .alert-title {
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin: 16px 0;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-align: left;
+            padding: 12px 14px;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        tr.highlight-danger td {
+            background-color: var(--danger-bg);
+        }
+
+        tr.highlight-success td {
+            background-color: var(--success-bg);
+        }
+
+        .num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            font-family: Arial, sans-serif;
+            mso-number-format: '\@';
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .badge-danger {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .badge-warning {
+            background-color: #fef3c7;
+            color: #b45309;
+        }
+
+        .badge-success {
+            background-color: #dcfce7;
+            color: #15803d;
+        }
+
+        .badge-info {
+            background-color: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .code-pill {
+            background-color: #f1f5f9;
+            color: #334155;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .step-list {
+            counter-reset: step-counter;
+            list-style: none;
+            padding-left: 0;
+            margin: 0;
+        }
+
+        .step-item {
+            position: relative;
+            padding-left: 36px;
+            margin-bottom: 16px;
+        }
+
+        .step-item::before {
+            content: counter(step-counter);
+            counter-increment: step-counter;
+            position: absolute;
+            left: 0;
+            top: 2px;
+            width: 24px;
+            height: 24px;
+            background-color: var(--accent);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .formula-box {
+            background-color: #f1f5f9;
+            border-left: 4px solid var(--accent);
+            padding: 14px 18px;
+            border-radius: 0 8px 8px 0;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            margin: 14px 0;
+            color: #1e293b;
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-top: 32px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1>BÁO CÁO GIẢI TRÌNH CHÊNH LỆCH BS EQUATION CHECK</h1>
+            <p>Đơn vị: <strong>CNT_PORT - Công ty CP Cảng Nghệ Tĩnh</strong> &nbsp;|&nbsp; Kỳ báo cáo: <strong>202609 (Quý III/2026)</strong> &nbsp;|&nbsp; Ngày lập: <strong>06/10/2026</strong> &nbsp;|&nbsp; Chuẩn: <strong>Thông tư 99/2025/TT-BTC</strong></p>
+        </div>
+
+        <!-- KPI SUMMARY CARDS -->
+        <div class="grid-cards">
+            <div class="card">
+                <div class="card-title">Tổng Tài Sản (Mã 280)</div>
+                <div class="card-value">322,244,349,242</div>
+                <div class="card-desc">Ngắn hạn: 76.3 tỷ | Dài hạn: 245.9 tỷ</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Tổng Nguồn Vốn (Mã 440)</div>
+                <div class="card-value">299,467,787,391</div>
+                <div class="card-desc">Nợ phải trả: 36.9 tỷ | Vốn CSH: 262.5 tỷ</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Chênh Lệch BS Check</div>
+                <div class="card-value danger">+22,776,561,851</div>
+                <div class="card-desc">Tổng Tài sản > Tổng Nguồn vốn</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Tài Khoản Gây Lệch Cốt Lõi</div>
+                <div class="card-value warning">TK 154 (Dở dang)</div>
+                <div class="card-desc">Dư cuối kỳ = 22,776,561,851 VNĐ (100% số lệch)</div>
+            </div>
+        </div>
+
+        <!-- SECTION 1: ROOT CAUSE -->
+        <div class="section">
+            <h2 class="section-title">🔍 1. Bản chất và Nguyên nhân Cốt lõi (Root Cause)</h2>
+
+            <div class="alert-box alert-danger">
+                <div class="alert-title">⚠️ Xác nhận Chênh lệch Tuyệt đối: +22,776,561,851 VNĐ</div>
+                <div>Trên hệ thống kiểm tra chéo CFS, Báo cáo Tình hình Tài chính (BS) của CNT_PORT xuất hiện chênh lệch <strong>Tổng Tài sản &gt; Tổng Nguồn vốn = 22,776,561,851 VNĐ</strong>. Toàn bộ khoản chênh lệch này đã được chứng minh chính xác tuyệt đối 100% đến từng đồng, không có bất kỳ sai số làm tròn nào.</div>
+            </div>
+
+            <div class="formula-box">
+                <strong>Chứng minh Toán học & Kế toán:</strong><br>
+                • <strong>Tổng phát sinh Dữ liệu gốc (TB):</strong> Tổng PS Nợ (442,982,900,842 đ) - Tổng PS Có (420,206,338,991 đ) = <strong>+22,776,561,851 VNĐ</strong>.<br>
+                • <strong>Khi loại trừ riêng TK 154:</strong> 194 tài khoản còn lại có Tổng PS Nợ = Tổng PS Có = <strong>370,449,988,048 VNĐ</strong> (CÂN ĐỐI 100%, Chênh lệch = <strong>0 VNĐ</strong>).<br>
+                • <strong>Số dư cuối kỳ TK 154:</strong> Đúng bằng <strong>+22,776,561,851 VNĐ</strong> và được phản ánh trọn vẹn vào chỉ tiêu <em>Hàng tồn kho (Mã 140 / 141)</em> trên Bảng Cân đối Kế toán.<br>
+                • <strong>Kiểm chứng cân đối:</strong> Tổng Tài sản (322,244,349,242 đ) - TK 154 (22,776,561,851 đ) = <strong>299,467,787,391 VNĐ</strong> = <strong>Tổng Nguồn vốn</strong> (CÂN ĐỐI 100%).
+            </div>
+
+            <h3 style="font-size: 15px; margin-top: 20px; color: var(--primary);">Quy trình luân chuyển chi phí bị lệch:</h3>
+            <ul class="step-list">
+                <li class="step-item">
+                    <strong>Tập hợp và kết chuyển chi phí sản xuất (62x):</strong> Các tài khoản chi phí trực tiếp 621, 622, 623, 627 có tổng phát sinh Nợ và Có bằng đúng <strong>42,738,692,878 VNĐ</strong> (đã kết chuyển hết số dư).
+                </li>
+                <li class="step-item">
+                    <strong>Ghi nhận Giá vốn hàng bán (632):</strong> Tài khoản 632 (6321 Cửa Lò: 39,975,843,177 đ + 6322 Bến Thủy: 2,762,849,701 đ) phát sinh Nợ đúng bằng <strong>42,738,692,878 VNĐ</strong> (khớp 100% với chi phí 62x).
+                </li>
+                <li class="step-item">
+                    <strong>TK 154 bị đẩy số liệu độc lập:</strong> Thay vì luân chuyển khép kín (62x &rarr; 154 &rarr; 632), hệ thống kế toán đã ghi nhận chi phí đối ứng thẳng giữa 62x và 632, đồng thời lại đẩy thêm phát sinh Nợ 72.5 tỷ và Có 49.7 tỷ vào TK 154 mà không có bút toán đối ứng cân đối trong bảng cân đối này, khiến TK 154 còn tồn dư Nợ <strong>22,776,561,851 VNĐ</strong> và làm đội Tổng Tài sản lên đúng bằng con số này.
+                </li>
+            </ul>
+        </div>
+
+        <!-- SECTION 2: BẢNG CHI TIẾT TK 154 -->
+        <div class="section">
+            <h2 class="section-title">📊 2. Phân rã Chi tiết Tài khoản 154</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 10%;">Mã TK</th>
+                        <th style="width: 32%;">Tên tài khoản</th>
+                        <th class="num" style="width: 14%;">Dư đầu kỳ</th>
+                        <th class="num" style="width: 14%;">Phát sinh Nợ</th>
+                        <th class="num" style="width: 14%;">Phát sinh Có</th>
+                        <th class="num" style="width: 16%;">Dư cuối kỳ (TB)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="code-pill">1541</span></td>
+                        <td>Chi phí sản xuất, kinh doanh dở dang - Cửa Lò</td>
+                        <td class="num">0</td>
+                        <td class="num">71,749,717,820</td>
+                        <td class="num">47,354,888,496</td>
+                        <td class="num" style="font-weight: bold; color: var(--danger);">24,394,829,324</td>
+                    </tr>
+                    <tr class="highlight-danger">
+                        <td><span class="code-pill">1542</span></td>
+                        <td>Chi phí sản xuất, kinh doanh dở dang - Bến Thủy</td>
+                        <td class="num">0</td>
+                        <td class="num">783,194,974</td>
+                        <td class="num">2,401,462,447</td>
+                        <td class="num" style="font-weight: bold; color: var(--danger);">-1,618,267,473</td>
+                    </tr>
+                    <tr style="font-weight: bold; background-color: #f1f5f9; border-top: 2px solid #cbd5e1;">
+                        <td colspan="2">TỔNG CỘNG TK 154</td>
+                        <td class="num">0</td>
+                        <td class="num">72,532,912,794</td>
+                        <td class="num">49,756,350,943</td>
+                        <td class="num" style="color: var(--danger); font-size: 15px;">22,776,561,851</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">
+                <em>* Lưu ý: TK 1542 bị <strong>dư Có âm -1,618,267,473 VNĐ</strong> do Phát sinh Có (2.40 tỷ) vượt quá Phát sinh Nợ (0.78 tỷ). Đây là dấu hiệu kết chuyển thừa chi phí sang giá vốn tại bộ phận Bến Thủy.</em>
+            </div>
+        </div>
+
+        <!-- SECTION 3: ĐỐI SOÁT TỔNG HỢP TB -->
+        <div class="section">
+            <h2 class="section-title">📑 3. Bảng Tổng hợp Phát sinh theo Nhóm Tài khoản (Chứng minh Cân đối)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 10%;">Nhóm TK</th>
+                        <th style="width: 26%;">Tên loại tài khoản</th>
+                        <th class="num" style="width: 8%;">Số TK</th>
+                        <th class="num" style="width: 14%;">Dư đầu kỳ</th>
+                        <th class="num" style="width: 14%;">Phát sinh Nợ</th>
+                        <th class="num" style="width: 14%;">Phát sinh Có</th>
+                        <th class="num" style="width: 14%;">Chênh lệch (Nợ - Có)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Loại 1</strong></td>
+                        <td>Tài sản ngắn hạn</td>
+                        <td class="num">24</td>
+                        <td class="num">60,906,211,353</td>
+                        <td class="num">260,746,302,759</td>
+                        <td class="num">244,852,225,681</td>
+                        <td class="num">+15,894,077,078</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Loại 2</strong></td>
+                        <td>Tài sản dài hạn</td>
+                        <td class="num">34</td>
+                        <td class="num">246,089,906,771</td>
+                        <td class="num">11,470,472,898</td>
+                        <td class="num">12,410,168,965</td>
+                        <td class="num">-939,696,067</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Loại 3</strong></td>
+                        <td>Nợ phải trả</td>
+                        <td class="num">26</td>
+                        <td class="num">61,554,569,356</td>
+                        <td class="num">77,383,281,232</td>
+                        <td class="num">52,492,035,955</td>
+                        <td class="num">+24,891,245,277</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Loại 4</strong></td>
+                        <td>Vốn chủ sở hữu</td>
+                        <td class="num">5</td>
+                        <td class="num">232,750,318,743</td>
+                        <td class="num">0</td>
+                        <td class="num">0</td>
+                        <td class="num">0</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Loại 5</strong></td>
+                        <td>Doanh thu & Thu nhập TC</td>
+                        <td class="num">9</td>
+                        <td class="num">0</td>
+                        <td class="num">674,260,600</td>
+                        <td class="num">67,062,231,512</td>
+                        <td class="num">-66,387,970,912</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Loại 6</strong></td>
+                        <td>Chi phí SXKD & Tài chính</td>
+                        <td class="num">89</td>
+                        <td class="num">0</td>
+                        <td class="num">92,693,345,353</td>
+                        <td class="num">42,748,142,878</td>
+                        <td class="num">+49,945,202,475</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Loại 7</strong></td>
+                        <td>Thu nhập khác</td>
+                        <td class="num">3</td>
+                        <td class="num">0</td>
+                        <td class="num">0</td>
+                        <td class="num">641,534,000</td>
+                        <td class="num">-641,534,000</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Loại 8</strong></td>
+                        <td>Chi phí khác</td>
+                        <td class="num">5</td>
+                        <td class="num">0</td>
+                        <td class="num">15,238,000</td>
+                        <td class="num">0</td>
+                        <td class="num">+15,238,000</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Loại 9</strong></td>
+                        <td>Xác định kết quả kinh doanh</td>
+                        <td class="num">1</td>
+                        <td class="num">0</td>
+                        <td class="num">0</td>
+                        <td class="num">0</td>
+                        <td class="num">0</td>
+                    </tr>
+                    <tr class="highlight-danger" style="font-weight: bold; border-top: 2px solid #cbd5e1;">
+                        <td colspan="2">TỔNG TOÀN BỘ (196 TK)</td>
+                        <td class="num">196</td>
+                        <td class="num">601,301,006,223</td>
+                        <td class="num">442,982,900,842</td>
+                        <td class="num">420,206,338,991</td>
+                        <td class="num" style="color: var(--danger); font-size: 14px;">+22,776,561,851</td>
+                    </tr>
+                    <tr class="highlight-success" style="font-weight: bold;">
+                        <td colspan="2">LOẠI TRỪ TK 154 (194 TK)</td>
+                        <td class="num">194</td>
+                        <td class="num">601,301,006,223</td>
+                        <td class="num">370,449,988,048</td>
+                        <td class="num">370,449,988,048</td>
+                        <td class="num" style="color: var(--success); font-size: 14px;">0 (CÂN ĐỐI 100%)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SECTION 4: TÀI KHOẢN BẤT THƯỜNG KHÁC -->
+        <div class="section">
+            <h2 class="section-title">⚠️ 4. Các Tài khoản Bất thường Khác Phát hiện trên Sổ sách</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 10%;">Mã TK</th>
+                        <th style="width: 25%;">Tên tài khoản</th>
+                        <th class="num" style="width: 15%;">Số dư cuối kỳ (VNĐ)</th>
+                        <th style="width: 25%;">Vấn đề phát hiện</th>
+                        <th style="width: 25%;">Hướng dẫn điều chỉnh</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="code-pill">1542</span></td>
+                        <td>Chi phí SXKD dở dang - Bến Thủy</td>
+                        <td class="num" style="color: var(--danger); font-weight: bold;">-1,618,267,473</td>
+                        <td>Tài khoản tài sản bị dư Có âm</td>
+                        <td>Kiểm tra bút toán kết chuyển dở dang, điều chỉnh giảm giá vốn hoặc tăng chi phí hợp lý.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code-pill">3312</span></td>
+                        <td>Phải trả người bán về Đầu tư</td>
+                        <td class="num" style="color: var(--danger); font-weight: bold;">-13,430,843,147</td>
+                        <td>Dư Nợ âm lớn trong nhóm Nợ phải trả</td>
+                        <td>Phân loại sang Trả trước cho người bán (Mã 132/212), tránh để Mã 311 trên BS bị âm -9.27 tỷ.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code-pill">3383</span></td>
+                        <td>Bảo hiểm xã hội</td>
+                        <td class="num" style="color: var(--danger); font-weight: bold;">-909,270,353</td>
+                        <td>Dư Nợ (âm)</td>
+                        <td>Đối chiếu lại số trích BHXH với chứng từ nộp thực tế cho cơ quan BHXH.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code-pill">3382</span></td>
+                        <td>Kinh phí công đoàn</td>
+                        <td class="num" style="color: var(--danger); font-weight: bold;">-18,791,401</td>
+                        <td>Dư Nợ (âm)</td>
+                        <td>Kiểm tra số trích và nộp KPCĐ trong kỳ.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code-pill">33382</span></td>
+                        <td>Các loại thuế khác</td>
+                        <td class="num" style="color: var(--danger); font-weight: bold;">-23,902,585</td>
+                        <td>Dư Nợ (âm)</td>
+                        <td>Kiểm tra số nộp thừa thuế hoặc thiếu bút toán trích chi phí thuế.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SECTION 5: KHUYẾN NGHỊ VÀ HƯỚNG DẪN XỬ LÝ -->
+        <div class="section">
+            <h2 class="section-title">💡 5. Kết luận và Khuyến nghị Xử lý cho Kế toán CNT_PORT</h2>
+            <div class="alert-box alert-warning">
+                <div class="alert-title">📌 Hành động cần thực hiện ngay:</div>
+                <ol style="margin: 8px 0 0 16px; padding: 0;">
+                    <li style="margin-bottom: 8px;">
+                        <strong>Kiểm tra phân hệ Giá thành & Dở dang (TK 154):</strong> Xác minh lại thực tế chi phí SXKD dở dang cuối kỳ của Cảng Cửa Lò và Bến Thủy. Cần điều chỉnh lại bút toán kết chuyển giữa 62x &rarr; 154 &rarr; 632 để đảm bảo tính cân đối kép, không để TK 154 gánh số dư dở dang ảo làm lệch Bảng Cân đối Kế toán.
+                    </li>
+                    <li style="margin-bottom: 8px;">
+                        <strong>Xử lý số dư âm TK 1542:</strong> Bút toán kết chuyển Có TK 1542 sang 632 đã vượt quá chi phí tập hợp (Nợ 1542) là 1,618,267,473 đ, cần điều chỉnh giảm giá vốn tương ứng.
+                    </li>
+                    <li style="margin-bottom: 8px;">
+                        <strong>Tái phân loại công nợ người bán (TK 3312):</strong> Khoản dư Nợ 13,430,843,147 đ cần được tách ra để trình bày tại chỉ tiêu <em>"Trả trước cho người bán ngắn hạn/dài hạn"</em> bên phần Tài sản, không được cấn trừ làm âm khoản mục <em>"Phải trả người bán ngắn hạn (Mã 311)"</em>.
+                    </li>
+                    <li>
+                        <strong>Xuất lại Trial Balance & Upload lên CFS:</strong> Sau khi hoàn tất điều chỉnh trên phần mềm kế toán, kết xuất lại file Trial Balance cân đối và đồng bộ lại lên hệ thống CFS để xóa bỏ cảnh báo kiểm tra chéo.
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            Báo cáo được khởi tạo tự động bởi AI Agent - Trợ lý CFS | Thư mục lưu trữ: <code>Check TB Source/output/</code>
+        </div>
+    </div>
+</body>
+</html>

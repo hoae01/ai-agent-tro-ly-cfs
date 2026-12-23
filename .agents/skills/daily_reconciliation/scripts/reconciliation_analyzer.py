@@ -12,6 +12,24 @@ if hasattr(sys.stdout, 'reconfigure'):
 if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8')
 
+DEFAULT_GUIDELINE_URL = "https://docs.google.com/spreadsheets/d/1DKL59xJ1i8ULhXiKKnqzQshf2V4X2PSC/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true"
+
+PROJECT_GUIDELINE_MAP = {
+    "SGC": "https://docs.google.com/spreadsheets/d/1ak12949d7I13qmYXUkPUpDb455TPN5wdGfLc9LE5s4E/edit?usp=drive_link",
+    "BCons": DEFAULT_GUIDELINE_URL,
+    "OAG": DEFAULT_GUIDELINE_URL,
+    "VIMC": DEFAULT_GUIDELINE_URL,
+}
+
+DEFAULT_DEADLINE = "30/10/2026 (Đã quá hạn)"
+
+PROJECT_DEADLINE_MAP = {
+    "SGC": "30/10/2026 (Đã quá hạn)",
+    "BCons": "22/8/2026 (Đã quá hạn)",
+    "OAG": "15/7/2026 (Đã quá hạn)",
+    "VIMC": "30/10/2026 (Đã quá hạn)",
+}
+
 def format_company_code(code, project_name):
     if pd.isna(code):
         return ""
@@ -43,7 +61,8 @@ def get_company_name(project_folder):
     mapping = {
         "BCons": "BCons",
         "OAG": "OpenAsia",
-        "VIMC": "VIMC"
+        "VIMC": "VIMC",
+        "SGC": "Saigon Co.op"
     }
     return mapping.get(project_folder, project_folder)
 
@@ -97,7 +116,7 @@ def append_history_row(file_path, row_data):
     print(f"Đã cập nhật lịch sử đối soát trong {file_path}")
     return True
 
-def analyze_project(project_name, project_dir, use_system_date=False, custom_date=None):
+def analyze_project(project_name, project_dir, use_system_date=False, custom_date=None, custom_deadline=None, hide_change=False, guideline_url=None):
     input_dir = os.path.join(project_dir, "Input")
     control_dir = os.path.join(project_dir, "Control")
     
@@ -110,11 +129,16 @@ def analyze_project(project_name, project_dir, use_system_date=False, custom_dat
     has_control = os.path.exists(control_file)
     
     if not has_control:
-        return {
-            "project_name": project_name,
-            "status": "ERROR",
-            "error_msg": "Thiếu file Daily_Reconciliation_Control.xlsx"
-        }
+        os.makedirs(control_dir, exist_ok=True)
+        wb_init = openpyxl.Workbook()
+        ws_init = wb_init.active
+        ws_init.title = "Report_History"
+        headers = ["ReportDateISO", "ReportDate", "Unmatched", "Unbooked", "Invalid", "AR_Unmatched", "AP_Unmatched", "SourceCreatedTime", "Company"]
+        ws_init.append(headers)
+        wb_init.save(control_file)
+        wb_init.close()
+        has_control = True
+        print(f"Đã tự động khởi tạo file Control tại: {control_file}")
         
     if not has_ar_ap and not has_sale_pur:
         return {
@@ -373,6 +397,9 @@ def analyze_project(project_name, project_dir, use_system_date=False, custom_dat
             "today": row_data,
             "prev": prev_row,
             "priority": priority_data,
+            "deadline": custom_deadline if custom_deadline is not None else PROJECT_DEADLINE_MAP.get(project_name, DEFAULT_DEADLINE),
+            "hide_change": True if (project_name == "VIMC" or hide_change) else False,
+            "guideline_url": guideline_url or PROJECT_GUIDELINE_MAP.get(project_name, DEFAULT_GUIDELINE_URL),
             "details": {
                 "unmatched": unmatched_details,
                 "unbooked": unbooked_details,
@@ -397,7 +424,7 @@ def build_project_html_section(proj_data):
             <p><strong>Chi tiết lỗi:</strong> {proj_data['error_msg']}</p>
         </div>
         """
-        return err_html, ""
+        return err_html, "", ""
         
     pname = proj_data["company_name"]
     rdate = datetime.strptime(proj_data["report_date"], "%Y-%m-%d").strftime("%d/%m/%Y")
@@ -438,16 +465,29 @@ def build_project_html_section(proj_data):
     else:
         change_para = "Không có dữ liệu lịch sử đối soát ngày hôm trước để so sánh chênh lệch."
 
-    # Tính toán đơn vị trọng điểm cần chú ý (lấy top 5 đơn vị có số giao dịch chênh lệch nhiều nhất)
-    unit_counts = {}
+    if proj_data.get("hide_change", False) or proj_data["project_name"] in ["VIMC", "SGC"]:
+        change_para = ""
+
+    # Tính toán đơn vị trọng điểm cần chú ý (ưu tiên các đơn vị có Giao dịch Mua/Bán chưa ghi sổ nhiều nhất xếp trước, sau đó đến tổng số giao dịch lệch)
+    unbooked_counts = {}
+    for item in proj_data["details"].get("unbooked", []):
+        u = item["company"]
+        unbooked_counts[u] = unbooked_counts.get(u, 0) + item["count"]
+
+    total_counts = {}
     for cat in ["unmatched", "unbooked", "invalid", "ar", "ap"]:
         for item in proj_data["details"].get(cat, []):
             u = item["company"]
-            cnt = item["count"]
-            unit_counts[u] = unit_counts.get(u, 0) + cnt
-            
-    # Lấy top 5 đơn vị
-    top_units = sorted(unit_counts.items(), key=lambda x: x[1], reverse=True)[:5]
+            total_counts[u] = total_counts.get(u, 0) + item["count"]
+
+    # Ưu tiên đơn vị có unbooked > 0 xếp trước (sắp xếp giảm dần theo unbooked), sau đó là total_counts
+    all_units = list(set(list(unbooked_counts.keys()) + list(total_counts.keys())))
+    sorted_units = sorted(
+        all_units,
+        key=lambda u: (unbooked_counts.get(u, 0), total_counts.get(u, 0)),
+        reverse=True
+    )
+    top_units = [(u, total_counts.get(u, 0)) for u in sorted_units[:5] if total_counts.get(u, 0) > 0]
     top_units_str = ", ".join([f"<strong>{u[0]}</strong>" for u in top_units if u[1] > 0])
     
     # ----------------------------------------------------
@@ -456,13 +496,12 @@ def build_project_html_section(proj_data):
     top_units_clean_list = [u[0] for u in top_units if u[1] > 0]
     top_units_clean_str = ", ".join(top_units_clean_list)
     
+    change_text = f"{change_para}<br>\n        " if change_para else ""
     tin_nhan_html = f"""
     <div style="font-family: Arial, sans-serif; font-size: 13px; color: #000000; line-height: 1.5; padding: 15px; background-color: #FFFFFF; border: 1px solid #E2E8F0;">
         <p>Kính gửi anh/chị kế toán Tập đoàn <strong>{pname}</strong>,</p>
         <p>Em xin gửi cập nhật tiến độ đối soát giao dịch và công nợ nội bộ ngày <strong>{rdate}</strong> như sau:</p>
-        <p>{change_para}
-        <br>
-        Số lượng chưa khớp và chưa ghi sổ còn lại lần lượt là <strong>{today['Unmatched']:,}</strong> và <strong>{today['Unbooked']:,}</strong>. </p>
+        <p>{change_text}Số lượng chưa khớp và chưa ghi sổ còn lại lần lượt là <strong>{today['Unmatched']:,}</strong> và <strong>{today['Unbooked']:,}</strong>.</p>
     """
     
     if top_units_clean_list:
@@ -485,19 +524,36 @@ def build_project_html_section(proj_data):
         <p style="margin-top: 12px;">Nhờ các chị tiếp tục thực hiện rà soát và xử lý các chênh lệch.</p>
         """
         
-    if proj_data["project_name"] == "OAG":
-        tin_nhan_html += """
-        <p style="margin-top: 12px;"><strong>Thời hạn:</strong> 15/7/2026 (Đã quá hạn)</p>
+    dl = proj_data.get("deadline") or PROJECT_DEADLINE_MAP.get(proj_data["project_name"], DEFAULT_DEADLINE)
+    tin_nhan_html += f"""
+        <p style="margin-top: 12px;"><strong>Thời hạn:</strong> {dl}</p>
         """
         
-    tin_nhan_html += """
+    guideline_url = proj_data.get("guideline_url") or PROJECT_GUIDELINE_MAP.get(proj_data["project_name"], DEFAULT_GUIDELINE_URL)
+    tin_nhan_html += f"""
         <p style="margin-top: 12px; margin-bottom: 12px;">
-            <strong>Hướng dẫn đối soát:</strong> <a href="https://docs.google.com/spreadsheets/d/1DKL59xJ1i8ULhXiKKnqzQshf2V4X2PSC/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true" target="_blank" style="color: #1F4E78; text-decoration: underline;">https://docs.google.com/spreadsheets/d/1DKL59xJ1i8ULhXiKKnqzQshf2V4X2PSC/edit?usp=drive_link&ouid=110734163313779068217&rtpof=true&sd=true</a>
+            <strong>Tài liệu hướng dẫn:</strong> <a href="{guideline_url}" target="_blank" style="color: #1F4E78; text-decoration: underline;">{guideline_url}</a>
         </p>
         
-        <p style="margin-top: 15px;">Trân trọng cảm ơn anh/chị.</p>
+        <p style="margin-top: 15px;">Trân trọng cảm anh/chị.</p>
     </div>
     """
+
+    # Build raw message for clean copy
+    raw_lines = [
+        f"Kính gửi anh/chị kế toán Tập đoàn {pname},",
+        f"Em xin gửi cập nhật tiến độ đối soát giao dịch và công nợ nội bộ ngày {rdate} như sau:"
+    ]
+    if change_para:
+        raw_lines.append(change_para)
+    raw_lines.append(f"Số lượng chưa khớp và chưa ghi sổ còn lại lần lượt là {today['Unmatched']:,} và {today['Unbooked']:,}.")
+    if top_units_clean_str:
+        raw_lines.append(f"⚠️ Đơn vị trọng điểm cần chú ý: {top_units_clean_str}")
+    raw_lines.append("Nhờ các anh/chị tiếp tục thực hiện rà soát và xử lý các chênh lệch.")
+    raw_lines.append(f"Thời hạn: {dl}")
+    raw_lines.append(f"Tài liệu hướng dẫn: {guideline_url}")
+    raw_lines.append("Trân trọng cảm ơn anh/chị.")
+    raw_msg_attr = "&#10;".join(raw_lines).replace('"', '&quot;')
     
     # ----------------------------------------------------
     # PHẦN 2: BÁO CÁO CHI TIẾT CÁC ĐƠN VỊ
@@ -505,7 +561,7 @@ def build_project_html_section(proj_data):
     # Helper to generate rows for detail tables
     def gen_table_rows(details_list):
         if not details_list:
-            return '<tr style="background-color:#FFFFFF;"><td colspan="3" style="border-bottom:1px solid #D9E2E8; padding:4px 5px; text-align:center; color:green;">Không có dữ liệu chênh lệch</td></tr>'
+            return '<tr style="background-color:#FFFFFF;"><td colspan="3" style="border-bottom:1px solid #D9E2E8; padding:5px 6px; text-align:center; color:green;">Không có dữ liệu chênh lệch</td></tr>'
         
         top_units_set = set([u[0] for u in top_units if u[1] > 0])
         
@@ -523,19 +579,19 @@ def build_project_html_section(proj_data):
             
             html += f"""
             <tr style="background-color:{bg};">
-                <td style="border-bottom:1px solid #D9E2E8; padding:4px 5px; white-space:nowrap; {unit_style}">{unit_name}</td>
-                <td style="border-bottom:1px solid #D9E2E8; padding:4px 5px; text-align:right; white-space:nowrap; font-weight: {'bold' if is_highlight else 'normal'};">{row['count']:,}</td>
-                <td style="border-bottom:1px solid #D9E2E8; padding:4px 5px; text-align:right; white-space:nowrap; font-weight: {'bold' if is_highlight else 'normal'};">{format_currency(row['value'])}</td>
+                <td style="border-bottom:1px solid #D9E2E8; padding:5px 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; {unit_style}" title="{unit_name}">{unit_name}</td>
+                <td style="border-bottom:1px solid #D9E2E8; padding:5px 6px; text-align:right; white-space:nowrap; font-weight: {'bold' if is_highlight else 'normal'};">{row['count']:,}</td>
+                <td style="border-bottom:1px solid #D9E2E8; padding:5px 8px; text-align:right; white-space:nowrap; font-weight: {'bold' if is_highlight else 'normal'};">{format_currency(row['value'])}</td>
             </tr>
             """
             total_cnt += row['count']
             total_val += row['value']
             
         html += f"""
-        <tr style="background-color:#C6EAF8; font-weight:bold;">
-            <td style="padding:4px 5px;">Tổng cộng</td>
-            <td style="padding:4px 5px; text-align:right; white-space:nowrap;">{total_cnt:,}</td>
-            <td style="padding:4px 5px; text-align:right; white-space:nowrap;">{format_currency(total_val)}</td>
+        <tr style="background-color:#C6EAF8; font-weight:bold; border-top: 1px solid #7DD3FC;">
+            <td style="padding:5px 6px;">Tổng cộng</td>
+            <td style="padding:5px 6px; text-align:right; white-space:nowrap;">{total_cnt:,}</td>
+            <td style="padding:5px 8px; text-align:right; white-space:nowrap;">{format_currency(total_val)}</td>
         </tr>
         """
         return html
@@ -547,88 +603,93 @@ def build_project_html_section(proj_data):
     ap_rows = gen_table_rows(proj_data["details"]["ap"])
     
     bao_cao_html = f"""
-    <div style="font-family: Arial, sans-serif; font-size: 13px; color: #000000; line-height: 1.4; padding: 15px; background-color: #FFFFFF; border: 1px solid #E2E8F0;">
+    <div style="font-family: Arial, sans-serif; font-size: 13px; color: #000000; line-height: 1.4; padding: 18px; background-color: #FFFFFF; border: 1px solid #CBD5E1;">
         <div style="
               margin-bottom: 14px;
-              padding: 8px 10px;
+              padding: 8px 12px;
               background-color: #1F4E78;
               color: #FFFFFF;
               font-weight: bold;
               font-size: 14px;
+              border-radius: 4px;
             ">
             BÁO CÁO ĐỐI SOÁT GIAO DỊCH NỘI BỘ - {pname}
         </div>
         <p>Kính gửi ban lãnh đạo và bộ phận kế toán Tập đoàn <strong>{pname}</strong>,</p>
         <p>Hệ thống CFS xin gửi báo cáo chi tiết kết quả đối soát số liệu giao dịch nội bộ ngày <strong>{rdate}</strong> như sau:</p>
-        <p>{change_para}
-        <br>
-        Số lượng chưa khớp và chưa ghi sổ còn lại lần lượt là <strong>{today['Unmatched']:,}</strong> và <strong>{today['Unbooked']:,}</strong>. </p>
+        <p>{change_text}Số lượng chưa khớp và chưa ghi sổ còn lại lần lượt là <strong>{today['Unmatched']:,}</strong> và <strong>{today['Unbooked']:,}</strong>.</p>
         
         <!-- Sales & Purchase Tables (3 Columns) -->
-        <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; table-layout:fixed; margin-bottom: 20px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; table-layout:fixed; margin-bottom: 24px;">
             <tbody>
                 <tr>
                     <!-- UNMATCHED -->
-                    <td style="width:33.33%; vertical-align:top; padding-right:12px;">
-                        <table cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; font-family:Arial,Helvetica,sans-serif; font-size:12px;">
-                            <tbody>
-                                <tr style="background-color:#C6EAF8;">
-                                    <td style="padding:4px 5px; font-weight:bold;">LOẠI</td>
-                                    <td colspan="2" style="padding:4px 5px; text-align:center; font-weight:bold;">UNMATCHED</td>
-                                </tr>
-                                <tr>
-                                    <td colspan="3" style="padding:4px 5px; color:#FF0000; font-weight:bold; text-transform:uppercase;">GIAO DỊCH CHƯA KHỚP</td>
-                                </tr>
-                                <tr style="background-color:#C6EAF8;">
-                                    <th style="width: 38%; padding:4px 5px; text-align:left;">Đơn vị</th>
-                                    <th style="width: 24%; padding:4px 5px; text-align:right;">Số GD</th>
-                                    <th style="width: 38%; padding:4px 5px; text-align:right;">Giá trị</th>
-                                </tr>
-                                {unmatched_rows}
-                            </tbody>
-                        </table>
+                    <td style="width:33.33%; vertical-align:top; padding-right:10px;">
+                        <div style="border: 1px solid #CBD5E1; border-radius: 6px; overflow: hidden; background-color: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+                            <table cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; table-layout:fixed; font-family:Arial,Helvetica,sans-serif; font-size:11.5px;">
+                                <tbody>
+                                    <tr style="background-color:#C6EAF8;">
+                                        <td style="padding:5px 6px; font-weight:bold;">LOẠI</td>
+                                        <td colspan="2" style="padding:5px 6px; text-align:center; font-weight:bold;">UNMATCHED</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" style="padding:5px 6px; color:#FF0000; font-weight:bold; text-transform:uppercase; text-align:center; border-bottom:1px solid #E2E8F0;">GIAO DỊCH CHƯA KHỚP</td>
+                                    </tr>
+                                    <tr style="background-color:#C6EAF8; border-bottom:1px solid #94A3B8;">
+                                        <th style="width: 34%; padding:5px 6px; text-align:left;">Đơn vị</th>
+                                        <th style="width: 20%; padding:5px 6px; text-align:right;">Số GD</th>
+                                        <th style="width: 46%; padding:5px 8px; text-align:right;">Giá trị</th>
+                                    </tr>
+                                    {unmatched_rows}
+                                </tbody>
+                            </table>
+                        </div>
                     </td>
                     
                     <!-- UNBOOKED -->
-                    <td style="width:33.33%; vertical-align:top; padding-left:6px; padding-right:6px;">
-                        <table cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; font-family:Arial,Helvetica,sans-serif; font-size:12px;">
-                            <tbody>
-                                <tr style="background-color:#C6EAF8;">
-                                    <td style="padding:4px 5px; font-weight:bold;">LOẠI</td>
-                                    <td colspan="2" style="padding:4px 5px; text-align:center; font-weight:bold;">UNBOOKED</td>
-                                </tr>
-                                <tr>
-                                    <td colspan="3" style="padding:4px 5px; color:#FF0000; font-weight:bold; text-transform:uppercase;">GIAO DỊCH CHƯA GHI SỔ</td>
-                                </tr>
-                                <tr style="background-color:#C6EAF8;">
-                                    <th style="width: 38%; padding:4px 5px; text-align:left;">Đơn vị</th>
-                                    <th style="width: 24%; padding:4px 5px; text-align:right;">Số GD</th>
-                                    <th style="width: 38%; padding:4px 5px; text-align:right;">Giá trị</th>
-                                </tr>
-                                {unbooked_rows}
-                            </tbody>
-                        </table>
+                    <td style="width:33.33%; vertical-align:top; padding-left:5px; padding-right:5px;">
+                        <div style="border: 1px solid #CBD5E1; border-radius: 6px; overflow: hidden; background-color: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+                            <table cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; table-layout:fixed; font-family:Arial,Helvetica,sans-serif; font-size:11.5px;">
+                                <tbody>
+                                    <tr style="background-color:#C6EAF8;">
+                                        <td style="padding:5px 6px; font-weight:bold;">LOẠI</td>
+                                        <td colspan="2" style="padding:5px 6px; text-align:center; font-weight:bold;">UNBOOKED</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" style="padding:5px 6px; color:#FF0000; font-weight:bold; text-transform:uppercase; text-align:center; border-bottom:1px solid #E2E8F0;">GIAO DỊCH CHƯA GHI SỔ</td>
+                                    </tr>
+                                    <tr style="background-color:#C6EAF8; border-bottom:1px solid #94A3B8;">
+                                        <th style="width: 34%; padding:5px 6px; text-align:left;">Đơn vị</th>
+                                        <th style="width: 20%; padding:5px 6px; text-align:right;">Số GD</th>
+                                        <th style="width: 46%; padding:5px 8px; text-align:right;">Giá trị</th>
+                                    </tr>
+                                    {unbooked_rows}
+                                </tbody>
+                            </table>
+                        </div>
                     </td>
                     
                     <!-- INVALID -->
-                    <td style="width:33.33%; vertical-align:top; padding-left:12px;">
-                        <table cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; font-family:Arial,Helvetica,sans-serif; font-size:12px;">
-                            <tbody>
-                                <tr style="background-color:#C6EAF8;">
-                                    <td style="padding:4px 5px; font-weight:bold;">LOẠI</td>
-                                    <td colspan="2" style="padding:4px 5px; text-align:center; font-weight:bold;">INVALID</td>
-                                </tr>
-                                <tr>
-                                    <td colspan="3" style="padding:4px 5px; color:#FF0000; font-weight:bold; text-transform:uppercase;">GIAO DỊCH CẦN BỔ SUNG THÔNG TIN</td>
-                                </tr>
-                                <tr style="background-color:#C6EAF8;">
-                                    <th style="width: 38%; padding:4px 5px; text-align:left;">Đơn vị</th>
-                                    <th style="width: 24%; padding:4px 5px; text-align:right;">Số GD</th>
-                                    <th style="width: 38%; padding:4px 5px; text-align:right;">Giá trị</th>
-                                </tr>
-                                {invalid_rows}
-                            </tbody>
-                        </table>
+                    <td style="width:33.33%; vertical-align:top; padding-left:10px;">
+                        <div style="border: 1px solid #CBD5E1; border-radius: 6px; overflow: hidden; background-color: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+                            <table cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; table-layout:fixed; font-family:Arial,Helvetica,sans-serif; font-size:11.5px;">
+                                <tbody>
+                                    <tr style="background-color:#C6EAF8;">
+                                        <td style="padding:5px 6px; font-weight:bold;">LOẠI</td>
+                                        <td colspan="2" style="padding:5px 6px; text-align:center; font-weight:bold;">INVALID</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" style="padding:5px 6px; color:#FF0000; font-weight:bold; text-transform:uppercase; text-align:center; border-bottom:1px solid #E2E8F0;">GIAO DỊCH CẦN BỔ SUNG THÔNG TIN</td>
+                                    </tr>
+                                    <tr style="background-color:#C6EAF8; border-bottom:1px solid #94A3B8;">
+                                        <th style="width: 34%; padding:5px 6px; text-align:left;">Đơn vị</th>
+                                        <th style="width: 20%; padding:5px 6px; text-align:right;">Số GD</th>
+                                        <th style="width: 46%; padding:5px 8px; text-align:right;">Giá trị</th>
+                                    </tr>
+                                    {invalid_rows}
+                                </tbody>
+                            </table>
+                        </div>
                     </td>
                 </tr>
             </tbody>
@@ -639,53 +700,57 @@ def build_project_html_section(proj_data):
             <tbody>
                 <tr>
                     <!-- AR -->
-                    <td style="width:50%; vertical-align:top; padding-right:12px;">
-                        <table cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; font-family:Arial,Helvetica,sans-serif; font-size:12px;">
-                            <tbody>
-                                <tr style="background-color:#C6EAF8;">
-                                    <td style="padding:4px 5px; font-weight:bold;">AR/AP</td>
-                                    <td colspan="2" style="padding:4px 5px; text-align:center; font-weight:bold;">AR</td>
-                                </tr>
-                                <tr>
-                                    <td style="padding:3px 5px; color:#FF0000; font-weight:bold;">Trạng thái</td>
-                                    <td colspan="2" style="padding:3px 5px; text-align:center;">UNMATCHED</td>
-                                </tr>
-                                <tr>
-                                    <td colspan="3" style="padding:4px 5px; color:#FF0000; font-weight:bold; text-transform:uppercase;">CÔNG NỢ PHẢI THU CHƯA KHỚP</td>
-                                </tr>
-                                <tr style="background-color:#C6EAF8;">
-                                    <th style="width: 38%; padding:4px 5px; text-align:left;">Đơn vị</th>
-                                    <th style="width: 24%; padding:4px 5px; text-align:right;">Số GD</th>
-                                    <th style="width: 38%; padding:4px 5px; text-align:right;">Giá trị</th>
-                                </tr>
-                                {ar_rows}
-                            </tbody>
-                        </table>
+                    <td style="width:50%; vertical-align:top; padding-right:10px;">
+                        <div style="border: 1px solid #CBD5E1; border-radius: 6px; overflow: hidden; background-color: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+                            <table cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; table-layout:fixed; font-family:Arial,Helvetica,sans-serif; font-size:11.5px;">
+                                <tbody>
+                                    <tr style="background-color:#C6EAF8;">
+                                        <td style="padding:5px 6px; font-weight:bold;">AR/AP</td>
+                                        <td colspan="2" style="padding:5px 6px; text-align:center; font-weight:bold;">AR</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding:4px 6px; color:#FF0000; font-weight:bold;">Trạng thái</td>
+                                        <td colspan="2" style="padding:4px 6px; text-align:center;">UNMATCHED</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" style="padding:5px 6px; color:#FF0000; font-weight:bold; text-transform:uppercase; text-align:center; border-bottom:1px solid #E2E8F0;">CÔNG NỢ PHẢI THU CHƯA KHỚP</td>
+                                    </tr>
+                                    <tr style="background-color:#C6EAF8; border-bottom:1px solid #94A3B8;">
+                                        <th style="width: 34%; padding:5px 6px; text-align:left;">Đơn vị</th>
+                                        <th style="width: 20%; padding:5px 6px; text-align:right;">Số GD</th>
+                                        <th style="width: 46%; padding:5px 8px; text-align:right;">Giá trị</th>
+                                    </tr>
+                                    {ar_rows}
+                                </tbody>
+                            </table>
+                        </div>
                     </td>
                     
                     <!-- AP -->
-                    <td style="width:50%; vertical-align:top; padding-left:12px;">
-                        <table cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; font-family:Arial,Helvetica,sans-serif; font-size:12px;">
-                            <tbody>
-                                <tr style="background-color:#C6EAF8;">
-                                    <td style="padding:4px 5px; font-weight:bold;">AR/AP</td>
-                                    <td colspan="2" style="padding:4px 5px; text-align:center; font-weight:bold;">AP</td>
-                                </tr>
-                                <tr>
-                                    <td style="padding:3px 5px; color:#FF0000; font-weight:bold;">Trạng thái</td>
-                                    <td colspan="2" style="padding:3px 5px; text-align:center;">UNMATCHED</td>
-                                </tr>
-                                <tr>
-                                    <td colspan="3" style="padding:4px 5px; color:#FF0000; font-weight:bold; text-transform:uppercase;">CÔNG NỢ PHẢI TRẢ CHƯA KHỚP</td>
-                                </tr>
-                                <tr style="background-color:#C6EAF8;">
-                                    <th style="width: 38%; padding:4px 5px; text-align:left;">Đơn vị</th>
-                                    <th style="width: 24%; padding:4px 5px; text-align:right;">Số GD</th>
-                                    <th style="width: 38%; padding:4px 5px; text-align:right;">Giá trị</th>
-                                </tr>
-                                {ap_rows}
-                            </tbody>
-                        </table>
+                    <td style="width:50%; vertical-align:top; padding-left:10px;">
+                        <div style="border: 1px solid #CBD5E1; border-radius: 6px; overflow: hidden; background-color: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+                            <table cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; table-layout:fixed; font-family:Arial,Helvetica,sans-serif; font-size:11.5px;">
+                                <tbody>
+                                    <tr style="background-color:#C6EAF8;">
+                                        <td style="padding:5px 6px; font-weight:bold;">AR/AP</td>
+                                        <td colspan="2" style="padding:5px 6px; text-align:center; font-weight:bold;">AP</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding:4px 6px; color:#FF0000; font-weight:bold;">Trạng thái</td>
+                                        <td colspan="2" style="padding:4px 6px; text-align:center;">UNMATCHED</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" style="padding:5px 6px; color:#FF0000; font-weight:bold; text-transform:uppercase; text-align:center; border-bottom:1px solid #E2E8F0;">CÔNG NỢ PHẢI TRẢ CHƯA KHỚP</td>
+                                    </tr>
+                                    <tr style="background-color:#C6EAF8; border-bottom:1px solid #94A3B8;">
+                                        <th style="width: 34%; padding:5px 6px; text-align:left;">Đơn vị</th>
+                                        <th style="width: 20%; padding:5px 6px; text-align:right;">Số GD</th>
+                                        <th style="width: 46%; padding:5px 8px; text-align:right;">Giá trị</th>
+                                    </tr>
+                                    {ap_rows}
+                                </tbody>
+                            </table>
+                        </div>
                     </td>
                 </tr>
             </tbody>
@@ -693,7 +758,7 @@ def build_project_html_section(proj_data):
     </div>
     """
     
-    return tin_nhan_html, bao_cao_html
+    return tin_nhan_html, bao_cao_html, raw_msg_attr
 
 
 
@@ -701,6 +766,10 @@ def main():
     parser = argparse.ArgumentParser(description="Đối soát dữ liệu CFS hàng ngày.")
     parser.add_argument("--use-system-date", action="store_true", help="Sử dụng ngày hiện tại của hệ thống cho báo cáo.")
     parser.add_argument("--date", type=str, default=None, help="Chỉ định ngày cụ thể (định dạng YYYY-MM-DD).")
+    parser.add_argument("--deadline", type=str, default=None, help="Chỉ định thời hạn xử lý chênh lệch.")
+    parser.add_argument("--hide-change", action="store_true", help="Bỏ câu so sánh tăng giảm số lượng hóa đơn so với ngày hôm trước.")
+    parser.add_argument("--project", "-p", type=str, default="all", help="Tên dự án cần xử lý (BCons, OAG, VIMC, hoặc all).")
+    parser.add_argument("--guideline-url", type=str, default=None, help="Chỉ định URL tài liệu hướng dẫn.")
     args = parser.parse_args()
 
     script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -722,16 +791,19 @@ def main():
     for name in os.listdir(project_base_dir):
         path = os.path.join(project_base_dir, name)
         if os.path.isdir(path):
-            if os.path.exists(os.path.join(path, "Input")) and os.path.exists(os.path.join(path, "Control")):
+            if os.path.exists(os.path.join(path, "Input")):
                 projects.append(name)
                 
+    if args.project.lower() != "all":
+        projects = [p for p in projects if p.lower() == args.project.lower()]
+        
     print(f"Danh sách dự án phát hiện được: {projects}")
     
     results = []
     for proj in projects:
         proj_dir = os.path.join(project_base_dir, proj)
         print(f"\n--- Đang xử lý dự án: {proj} ---")
-        res = analyze_project(proj, proj_dir, use_system_date=args.use_system_date, custom_date=args.date)
+        res = analyze_project(proj, proj_dir, use_system_date=args.use_system_date, custom_date=args.date, custom_deadline=args.deadline, hide_change=args.hide_change, guideline_url=args.guideline_url)
         results.append(res)
         
         # Output individual project HTML email to Output/<proj>/Đối chiếu giao dịch nội bộ/
@@ -747,7 +819,7 @@ def main():
             proj_direct_html_path = os.path.join(proj_direct_output_dir, f"Bao_cao_doi_chieu_noi_bo_{res['report_date']}.html")
             
             pname = res["company_name"]
-            tin_nhan_block, bao_cao_block = build_project_html_section(res)
+            tin_nhan_block, bao_cao_block, raw_msg_attr = build_project_html_section(res)
             individual_html_content = f"""<html>
 <head>
     <meta charset="utf-8">
@@ -774,7 +846,7 @@ def main():
     </style>
 </head>
 <body style="background-color: #F1F5F9; padding: 20px; font-family: Arial, sans-serif;">
-<div style="max-width: 850px; margin: 0 auto;">
+<div style="max-width: 1180px; margin: 0 auto;">
 
     <!-- ========================================== -->
     <!-- PHẦN 1: TIN NHẮN GỬI TẬP ĐOÀN -->
@@ -784,7 +856,7 @@ def main():
         <button id="copyBtn" onclick="copyMessage()" class="copy-btn">📋 Sao chép tin nhắn</button>
     </div>
     <div style="margin-bottom: 30px; border: 2px dashed #3B82F6; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);">
-        <div id="msgContent">
+        <div id="msgContent" data-raw-msg="{raw_msg_attr}">
             {tin_nhan_block}
         </div>
     </div>
@@ -803,17 +875,54 @@ def main():
     function copyMessage() {{
         var msgDiv = document.getElementById("msgContent");
         if (!msgDiv) return;
-        var text = msgDiv.innerText || msgDiv.textContent;
-        navigator.clipboard.writeText(text).then(function() {{
+        var textToCopy = msgDiv.getAttribute("data-raw-msg");
+        if (!textToCopy) {{
+            textToCopy = msgDiv.innerText || msgDiv.textContent || "";
+        }}
+        var lines = textToCopy.replace(/\\r\\n/g, "\\n").replace(/\\r/g, "\\n").split("\\n").map(function(l) {{ return l.trim(); }}).filter(function(l) {{ return l.length > 0; }});
+        var finalText = lines.join("\\n");
+        
+        function onCopied() {{
             var btn = document.getElementById("copyBtn");
             if (btn) {{
                 var orig = btn.innerHTML;
                 btn.innerHTML = "✅ Đã sao chép!";
                 setTimeout(function() {{ btn.innerHTML = orig; }}, 2000);
+            }} else {{
+                alert("Đã sao chép nội dung tin nhắn gửi Tập đoàn!");
             }}
-        }}).catch(function(err) {{
-            console.error("Copy failed: ", err);
-        }});
+        }}
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {{
+            navigator.clipboard.writeText(finalText).then(onCopied).catch(function(err) {{
+                fallbackCopy(finalText);
+            }});
+        }} else {{
+            fallbackCopy(finalText);
+        }}
+    }}
+
+    function fallbackCopy(text) {{
+        var textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {{
+            document.execCommand("copy");
+            var btn = document.getElementById("copyBtn");
+            if (btn) {{
+                var orig = btn.innerHTML;
+                btn.innerHTML = "✅ Đã sao chép!";
+                setTimeout(function() {{ btn.innerHTML = orig; }}, 2000);
+            }} else {{
+                alert("Đã sao chép nội dung tin nhắn gửi Tập đoàn!");
+            }}
+        }} catch (e) {{
+            alert("Không thể sao chép tự động. Vui lòng chọn và sao chép thủ công.");
+        }}
+        document.body.removeChild(textarea);
     }}
     </script>
 </div>

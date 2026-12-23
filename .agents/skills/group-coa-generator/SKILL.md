@@ -100,29 +100,36 @@ flowchart TD
 
 ## 4. Cấu Trúc Chi Tiết Các Tệp Đầu Ra Excel
 
-### 1. Tệp `Group_CoA_Tap_Doan.xlsx` (3 Sheet)
+### 1. Tệp `Group_CoA_Tap_Doan v2.xlsx` (6 Sheet)
 
-- **`Data`** (281 dòng x 12 cột): Danh mục toàn bộ tài khoản Group CoA 8 số chuẩn TT99/2025/TT-BTC kèm 12 thuộc tính CFS: `Mã số Tài khoản`, `Tên Tài khoản`, `Phân loại Kỳ hạn`, `Thuộc tính` (A/L/E/R/Exp), `Bên Dư` (Dr/Cr), `Ngoại Bảng`, `Hoạt động?`, `Hiệu lực Từ`, `Chuẩn mực áp dụng`, `Bắt buộc`, `Phải chi tiết`, `Nguồn`.
+- **`Data`** (402 dòng x 14 cột): Danh mục toàn bộ 401 tài khoản Group CoA 8 số chuẩn TT99/2025/TT-BTC & CFS kèm 14 thuộc tính: `Mã số Tài khoản`, `Tên Tài khoản`, `Phân loại Kỳ hạn` (chuẩn hóa 100% thành Ngắn hạn/Dài hạn/để trống), `Thuộc tính` (A/L/E/R/Exp), `Bên Dư` (Dr/Cr), `Ngoại Bảng`, `Hoạt động?`, `Hiệu lực Từ`, `Chuẩn mực áp dụng`, `TK hệ thống CFS` (Cột J: 20 TK), `Bắt buộc` (Cột K: 32 TK), `Phải chi tiết` (Cột L: 65 TK), `TK phục vụ Thuyết minh` (Cột M: 97 TK), `Nguồn`. Áp dụng nghiêm ngặt nguyên tắc **Loại trừ lẫn nhau (Mutually Exclusive)** theo thứ tự ưu tiên từ trái sang phải: `J > K > L > M`.
+- **`Change_Log`** (195 dòng x 8 cột): Nhật ký thay đổi toàn diện ghi nhận 194 bản ghi điều chỉnh qua 6 đợt:
+  - **Đợt 1 (96 records)**: Xóa bỏ 6 TK cũ, Tách chi tiết 1381 (4 TK), Dự phòng HTM 229 (4 TK), Vốn hóa 335/338 (6 TK), 18 TK CFS (Goodwill, VCSH, LNST CI/NCI), Hao mòn 214 1-1 (18 TK), Tài sản sinh học 215 TT99 (9 TK), CLTG đã thực hiện 515/635 (14 TK).
+  - **Đợt 2 (70 records)**: TK 1388 (KPCĐ, BHXH, BHYT, CPH, Thu hộ chi hộ, Thuế TTĐB, Khác), Đầu tư CP/TP 128/228 & Dự phòng 229, Chi phí trả trước 2421/2422 (6 cặp NH/DH), Thuế hoãn lại 243/347 (5 cặp), Chi phí phải trả 335 (Lãi vay, Marketing, Lao động), Trái phiếu phát hành 343 (Mệnh giá, Chiết khấu Dư Nợ, Phụ trội Dư Có), Doanh thu chưa thực hiện 3387 (Thuê trước, Khác), Thu nhập khác 711 (6 TK) & Chi phí khác 811 (4 TK).
+  - **Đợt 3 (3 records)**: Chuẩn hóa 100% Cột C Phân loại Kỳ hạn thành "Ngắn hạn", "Dài hạn" hoặc để trống (P&L, VCSH); Điền Cột J "TK hệ thống CFS" (18 TK); Điền Cột M "TK phục vụ Thuyết minh".
+  - **Đợt 4 (5 records)**: Bổ sung 2 TK Thuyết minh Dự phòng đầu tư (`22921010` - Cty con, `22922010` - LDLK); Gộp 3 TK Lãi CLTG đã thực hiện 51531011-13 thành 1 TK `51531010`; Gộp 3 TK Lỗ CLTG đã thực hiện 63531011-13 thành 1 TK `63531010`; Chuẩn hóa tích chọn duy nhất 1 ô trong 4 ô J-M theo ưu tiên `J > K > L > M`.
+  - **Đợt 5 (14 records)**: Bổ sung 13 TK Group CoA đối ứng Kỳ hạn Ngắn hạn / Dài hạn (`12810090`, `12880010`, `12882010`, `13610020`, `13680020`, `22920020`, `22920090`, `33610020`, `33680020`, `34311020`, `34312020`, `34313020`, `35240020`) và 1 bản ghi chuẩn hóa Mapping nhằm triệt tiêu 100% rủi ro Lệch Kỳ hạn trong Sheet `Rui_Ro_Mapping`.
+  - **Đợt 6 (6 records)**: Loại bỏ 3 TK Quỹ KTPL trùng lặp (`43110010`, `43120010`, `43130010` - giữ nhóm 353*); Loại bỏ 1 TK bãi bỏ theo TT200/TT99 (`41510010` - Quỹ dự phòng tài chính); Bổ sung 2 TK Hệ thống [CFS] đối ứng (`22110090` - Loại trừ đầu tư cty con, `22210090` - Điều chỉnh đầu tư LDLK theo PP vốn chủ sở hữu).
 - **`TK_Dac_Thu_Can_Bo_Sung`** (71 dòng x 13 cột): Bảng so sánh 70 tài khoản đặc thù của công ty con (POS, Clearing, Voucher, Hao hụt Fresh Food, Dịch vụ khách sạn C.92, BĐSĐT phân rã, Ngoại tệ AUD...) kèm mức độ ưu tiên (🔴 Cao, 🟡 Trung bình, 🟢 Tùy chọn), tác động nghiệp vụ CFS và khuyến nghị cho Tập đoàn.
-- **`Info`** (14 dòng): Bảng metadata tổng quan, số lượng tài khoản, ngày xuất và chú thích màu sắc nghiệp vụ.
+- **`Info`** (16 dòng): Bảng metadata tổng quan, số lượng tài khoản (401 TK), 20 TK CFS, 32 TK Bắt buộc, 65 TK Phải chi tiết, 97 TK Thuyết minh, 194 bản ghi Change Log, ngày xuất 28/08/2026 và chú thích màu sắc nghiệp vụ.
+- **`Comment`** & **`trunglv20 review`**: Sheet ghi nhận trao đổi nghiệp vụ và yêu cầu review.
 
-### 2. Tệp `Mapping_CoA_Don_Vi_vs_Group.xlsx` (7 Sheet Chuyên Sâu)
+### 2. Tệp `Mapping_CoA_Don_Vi_vs_Group v2.xlsx` (8 Sheet Chuyên Sâu)
 
-1. 📋 **`Tong_Hop_Mapping`** (3.480 dòng x 11 cột): Bảng tổng hợp toàn bộ 3.479 tài khoản công ty con:
-   - `STT`, `Hệ thống/Phần mềm`, `Mã TK Công ty con`, `Tên TK Công ty con`
-   - `TK mẹ?`: Tích `✔` cho 534 TK mẹ (khi đó mã/tên Group để trống)
-   - `Kỳ hạn (gợi ý)`: Ngắn hạn / Dài hạn
-   - `Mã TK Group CoA (8 số)`: Mã 8 số chuẩn TT99 (chỉ có cho TK lá)
-   - `Tên TK Group CoA`: Tên chuẩn Group CoA (chỉ có cho TK lá)
-   - `Bắt buộc?`: Tích `✔` nếu thuộc 48 TK Bắt buộc của Tập đoàn
-   - `Phải chi tiết?`: Tích `✔` nếu thuộc 34 TK Phải chi tiết của Tập đoàn
-   - `Cần bổ sung TK trên PMKT?`: Tích `✔` cho 1.043 TK cảnh báo đơn vị cần mở thêm tiểu khoản chi tiết trên PMKT của họ.
-2. ⚠️ **`Rui_Ro_Mapping`** (62 dòng x 12 cột): Bảng cảnh báo 61 tài khoản lá có rủi ro sai mapping (lệch kỳ hạn, nội bộ, clearing, voucher) kèm Mức độ rủi ro (`Cao`, `Trung bình`), mô tả chi tiết và khuyến nghị điều chỉnh.
-3. 🏢 **`Danh_Sach_TK_Me_Loai_Bo`** (535 dòng x 10 cột): Bảng thống kê 534 tài khoản mẹ tổng hợp, độ dài cấp mã, số lượng tài khoản con trực thuộc, danh sách tài khoản con đại diện và lý do loại bỏ khỏi mapping lá.
-4. 📊 **`Danh_Gia_Don_Vi_Thieu_TK`** (129 dòng x 15 cột): Đánh giá 128 đơn vị thành viên theo tỷ lệ đạt/thiếu 48 TK Bắt buộc và 34 TK Chi tiết, điểm hoàn thành (%), trạng thái và khuyến nghị hành động.
-5. 📋 **`Chi_Tiet_TK_Thieu`** (379 dòng x 9 cột): Bảng kê chi tiết từng tài khoản thiếu ở từng đơn vị/hệ thống kèm lý do nghiệp vụ CFS (F02, B01, Thuyết minh thuế, Khử trùng...).
-6. 📈 **`Mapping_Theo_He_Thong`** (9 dòng x 9 cột): Thống kê số lượng đơn vị sử dụng, số lượng TK lá đã map và tỷ lệ hoàn thành theo 8 hệ thống phần mềm kế toán.
-7. 🛡️ **`Kiem_Tra_Do_Bao_Phu`** (15 dòng x 3 cột): Dashboard kiểm soát chất lượng dữ liệu tổng thể (Coverage 100%, 0 TK `[Auto]`, phân định chuẩn xác TK Lá/Mẹ).
+1. 🌟 **`Summary_TK_Bat_Buoc_Bo_Sung`** (286 dòng x 14 cột): Executive Dashboard & Báo cáo tổng hợp toàn diện về danh mục tài khoản các đơn vị phải bổ sung trên PMKT phân rã theo **6 nhóm trọng điểm** trên toàn bộ **9 Hệ thống Phần mềm Kế toán** (bao gồm cả C.91 Odoo):
+   - **Nhóm 1**: Nhóm TK Bắt buộc (32 TK cốt lõi theo Group CoA & CFS)
+   - **Nhóm 2**: Nhóm TK Nguyên giá và HMLK (36 TK TSCĐ HH, TSCĐ VH, BĐS Đầu tư)
+   - **Nhóm 3**: Nhóm các TK Chênh lệch Tỷ giá (16 TK đã chuẩn hóa & gộp CLTG)
+   - **Nhóm 4**: Nhóm các TK Dự phòng Đầu tư và Dự phòng Công nợ Phải trả (25 TK)
+   - **Nhóm 5**: Nhóm các TK Cần Chi Tiết (65 TK phải chi tiết theo Group CoA)
+   - **Nhóm 6**: Nhóm các TK Cần Phục vụ Thuyết Minh BCTC (97 TK phục vụ thuyết minh)
+2. 📋 **`Tong_Hop_Mapping`** (3.811 dòng x 11 cột): Bảng tổng hợp toàn bộ 3.810 tài khoản công ty con (bao gồm 331 tài khoản của C.91 Odoo) được ánh xạ theo Group CoA.
+3. ⚠️ **`Rui_Ro_Mapping`** (43 dòng x 12 cột): Bảng cảnh báo 42 tài khoản lá có rủi ro nghiệp vụ cần rà soát (Đã triệt tiêu 100% rủi ro Lệch Kỳ hạn, cảnh báo TK chế độ cũ 415).
+4. 🏢 **`Danh_Sach_TK_Me_Loai_Bo`** (592 dòng x 8 cột): Bảng thống kê 591 tài khoản mẹ tổng hợp (bao gồm 57 tài khoản mẹ của C.91).
+5. 📊 **`Danh_Gia_Don_Vi_Thieu_TK`** (129 dòng x 14 cột): Đánh giá 128 đơn vị thành viên theo tỷ lệ đạt/thiếu chi tiết cho từng nhóm trong cả 6 nhóm tài khoản (Đơn vị C.91 được đánh giá theo hệ thống PMKT Odoo riêng).
+6. 📋 **`Chi_Tiet_TK_Thieu`** (1.480 dòng x 9 cột): Bảng kê chi tiết từng tài khoản thiếu phân nhóm theo **9 Hệ thống Phần mềm Kế toán (PMKT)** và 6 nhóm trọng điểm (kèm số lượng đơn vị áp dụng, danh sách đơn vị đại diện và hướng dẫn mở chi tiết trên PMKT).
+7. 📈 **`Mapping_Theo_He_Thong`** (10 dòng x 9 cột): Thống kê theo 9 hệ thống phần mềm kế toán (Oracle, Sense, C.01, C.74, C.76, C.83, C.84, C.91, C.92).
+8. 🛡️ **`Kiem_Tra_Do_Bao_Phu`** (10 dòng x 3 cột): Dashboard kiểm soát chất lượng dữ liệu tổng thể (0 mã [Auto], 0 rủi ro kỳ hạn).
 
 ---
 
@@ -136,10 +143,6 @@ python ".agents/skills/group-coa-generator/scripts/generate_group_coa_and_mappin
 
 ### Script Kiểm Tra & Xác Minh (Verification Scripts):
 
-- Kiểm tra tổng quan dữ liệu 7 sheet:
-  ```powershell
-  python scratch/verify_final_excel.py
-  ```
 - Ghi nhật ký cải tiến PDCA:
   ```powershell
   python ".agents/skills/pdca-log-tracker/scripts/log_pdca.py" --add --skill "group-coa-generator" --request "..." --plan "..." --do "..." --check "..." --act "..." --status "Done"
@@ -158,3 +161,20 @@ python ".agents/skills/group-coa-generator/scripts/generate_group_coa_and_mappin
 | **`PDCA-005`** | Cải tiến Semantic Content-Aware Mapping cho nhóm TK 138 (`13880040` vs `13810010` vs `13880011` vs `13880020/30`). | Ưu tiên phân tích ngữ nghĩa và bản chất kinh tế của tên tài khoản hơn tiền tố số. |
 | **`PDCA-006`** | Lọc chỉ lấy TK Con cấp thấp nhất (Leaf accounts), tách riêng TK Mẹ và tạo sheet `Rui_Ro_Mapping`. | Phân tách rành mạch tài khoản hạch toán thực tế và tài khoản mẹ tổng hợp. |
 | **`PDCA-007`** | Giữ lại 3.479 TK trong `Tong_Hop_Mapping`, bổ sung cột `TK mẹ?` (mã Group trống) và `Cần bổ sung TK trên PMKT?`. | Cung cấp giao diện trực quan giúp kế toán đơn vị nhận diện ngay các TK cần mở thêm trên phần mềm kế toán. |
+| **`PDCA-008`** | Cập nhật Group CoA v2 theo 9 yêu cầu review của người dùng: tách 1381 (4 TK), dự phòng HTM (4 TK), lãi vay vốn hóa (6 TK), loại bỏ 6 TK (441, 461, 611, 631), bổ sung 18 TK chuẩn CFS, tách 1-1 TK 214 (18 TK), phân rã TK 215 TSSH TT99 (8 TK), bổ sung CLTG đã thực hiện 515/635 (6 TK) & tạo sheet Change_Log. | Chuẩn hóa Group CoA đạt 344 TK active, đồng bộ giữa Phụ lục 2, Phụ lục 4 TT99 và chuẩn mực hợp nhất CFS. |
+| **`PDCA-009`** | Mở rộng Group CoA lên 392 TK active & 166 bản ghi Change_Log theo 9 yêu cầu nghiệp vụ đợt 2. | Đảm bảo nguyên tắc số đuôi cao nhất cho mọi TK Khác; đồng bộ chiết khấu trái phiếu mang số dư Nợ (contra-liability). |
+| **`PDCA-010`** | Cập nhật Group CoA v2.2 (390 TK): Bổ sung 2 TK Thuyết minh Dự phòng 2292 (Cty con, LDLK); Gộp 3 TK Lãi CLTG đã thực hiện thành 1 TK `51531010`; Gộp 3 TK Lỗ CLTG đã thực hiện thành 1 TK `63531010`; Kế thừa tích Cột K (Bắt buộc) do người dùng chọn và chuẩn hóa quy tắc tích chọn Loại trừ lẫn nhau (Mutually Exclusive) theo thứ tự ưu tiên `J > K > L > M`. | Đảm bảo mỗi tài khoản chỉ thuộc duy nhất 1 nhóm phân loại (J/K/L/M/None); không coi TK CFS là TK bắt buộc của đơn vị; gộp CLTG đã thực hiện gọn gàng theo đúng thực tế hạch toán. |
+| **`PDCA-011`** | Cập nhật Group CoA v2.3 lên 403 TK active, bổ sung 13 TK giải quyết rủi ro phân loại ngắn hạn vs dài hạn (128, 136, 229, 336, 343, 352); Tái tạo file Mapping với 8 sheet chuẩn; Triệt tiêu 100% (13/13) rủi ro lệch kỳ hạn trong sheet `Rui_Ro_Mapping`. | Mở đầy đủ các tài khoản đối ứng ngắn hạn/dài hạn để đảm bảo hạch toán và phân loại Bảng CĐKT B01 chính xác tuyệt đối; tinh chỉnh thuật toán mapping ngữ nghĩa để tự động khớp đúng kỳ hạn. |
+| **`PDCA-012`** | Cập nhật phân rã toàn diện 6 nhóm tài khoản cần bổ sung trong 3 sheet `Summary_TK_Bat_Buoc_Bo_Sung`, `Danh_Gia_Don_Vi_Thieu_TK` (14 cột), `Chi_Tiet_TK_Thieu` theo yêu cầu thông báo đơn vị. | Phân nhóm mạch lạc 6 nhóm chuyên đề (Bắt buộc, TSCĐ & BĐSĐT, CL Tỷ giá, Dự phòng, Cần Chi Tiết, Thuyết Minh) giúp các công ty con nhanh chóng nắm bắt các tài khoản cần mở trên PMKT. |
+| **`PDCA-013`** | Tối ưu hóa Sheet `Chi_Tiet_TK_Thieu` gom nhóm theo Hệ thống PMKT thay vì liệt kê lặp lại theo từng đơn vị thành viên. | Một hệ thống phần mềm kế toán dùng chung cho nhiều đơn vị (ví dụ Oracle 117 đơn vị, Sense 4 đơn vị), gom theo hệ thống giúp báo cáo gọn gàng, giảm kích thước file và thuận tiện cho bộ phận IT/Admin triển khai mở TK đồng loạt. |
+| **`PDCA-014`** | Tích hợp hoàn chỉnh Hệ thống Phần mềm Kế toán Odoo của đơn vị `C.91` (TTTM Cái Bè) với 331 tài khoản (274 TK lá, 57 TK mẹ) vào `Mapping_CoA_Don_Vi_vs_Group v2.xlsx`. | Tách `C.91` thành 1 hệ thống PMKT độc lập (nâng tổng số hệ thống lên 9 PMKT); cập nhật ma trận 6 nhóm, đánh giá đơn vị và bảng chi tiết thiếu TK tương ứng. |
+| **`PDCA-015`** | Cập nhật Group CoA v2.4 (401 TK): Loại bỏ 3 TK 431* (43110010, 43120010, 43130010 - giữ nhóm 353*); Loại bỏ 1 TK 41510010 (Quỹ dự phòng tài chính theo TT200/TT99); Bổ sung 2 TK Hệ thống [CFS] (`22110090` - Loại trừ đầu tư cty con, `22210090` - Điều chỉnh đầu tư LDLK theo PP vốn chủ sở hữu); Đồng bộ toàn diện 8 sheet file Mapping v2. | Loại bỏ hoàn toàn sự trùng lặp Quỹ KTPL (431 vs 353) và tài khoản đã bãi bỏ (415); bổ sung đầy đủ tài khoản CFS chuyên dụng để hạch toán bút toán khử trùng vốn và điều chỉnh LDLK trên BCĐKT hợp nhất. |
+| **`PDCA-016`** | Mở rộng Group CoA Tập đoàn Hòa Phát (HPG) lên 761 TK chuẩn hóa 8 số (`XXXXYYYY`), tích hợp 87 TK đặc thù 5 khối ngành và 122 TK Thuyết minh phục vụ tự động lập Thuyết minh BCTC (`BS-TM*`, `PL-TM*`, `TSCD-TM*`). | Bổ sung phân loại mới `TK Thuyết minh` giúp liên kết trực tiếp giữa tài khoản kế toán với các chỉ tiêu thuyết minh CFS; phân định rõ ranh giới giữa TK Bắt buộc cốt lõi và TK Thuyết minh mở rộng. |
+| **`PDCA-017`** | Chuẩn hóa toàn diện tên tài khoản để phân biệt tường minh giữa Ngắn hạn vs. Dài hạn trên 90+ tài khoản công nợ và đầu tư (128, 131, 136, 138, 228, 229, 331, 335, 336, 338, 341, 343, 352). | Tên tài khoản bắt buộc phải có từ khóa 'ngắn hạn' hoặc 'dài hạn' (ví dụ: `13880011` Phải thu ngắn hạn cổ tức vs `13880019` Phải thu dài hạn cổ tức) để tránh nhầm lẫn bản chất kỳ hạn khi lập Báo cáo tài chính hợp nhất. |
+| **`PDCA-018`** | Thực thi Mapping 33 bộ sổ công ty con HPG (22.236 dòng) vào 1 sheet phẳng `Tong_Hop_Mapping`, loại trừ 100% công ty LDLK (`B00`), ánh xạ 100% 18.524 TK lá, lập sheet `Thong_Ke_TK_Thieu` (17.803 dòng) theo `Loại TK` và Summary Dashboard. | 1. Tự động nhận diện và loại trừ các bộ sổ LDLK (`cap_do = 'LK'`).<br>2. Xử lý tệp `.xls` thực chất là zip archive qua `io.BytesIO`.<br>3. Giải mã font TCVN3 (Bravo 6.0) trước khi map ngữ nghĩa.<br>4. Quét đệ quy các thư mục con lồng nhau (như `O30`).<br>5. Trong openpyxl, gán giá trị và định dạng ô trước khi gọi `merge_cells()` để tránh lỗi `MergedCell read-only`.<br>6. Định dạng Text `@` cho toàn bộ mã số TK. |
+
+
+
+
+
+

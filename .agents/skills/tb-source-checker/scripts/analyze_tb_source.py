@@ -18,6 +18,9 @@ import glob
 from datetime import date
 from pathlib import Path
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 import pandas as pd
 
 # ── Try importing openpyxl / xlsxwriter for rich Excel output ──────────────

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Đối chiếu BS với AR/AP chi tiết"
+  short_description: "Tìm và giải thích chênh lệch công nợ BS–AR/AP"
+  default_prompt: "Use $reconcile-bs-ar-ap-detail to analyze an Excel workbook, reconcile BS balances with AR/AP detail by account and object, and export an auditable Excel report."

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
 generate_tb_report.py
@@ -18,6 +18,9 @@ import sys
 import glob
 from datetime import date, datetime
 from pathlib import Path
+
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
 
 try:
     from openpyxl import Workbook

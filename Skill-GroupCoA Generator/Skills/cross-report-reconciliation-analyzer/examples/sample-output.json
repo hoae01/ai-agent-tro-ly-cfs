@@ -1,0 +1,1268 @@
+{
+  "metadata": {
+    "source_file": "C:\\Users\\PC\\OneDrive - FPT Corporation\\Documents\\AI Agent - Trợ lý CFS\\Input Template\\Kiểm tra chéo.xlsx",
+    "reporting_period": null,
+    "analysis_time": "2026-07-14T11:09:27.278216",
+    "tolerance": 0.0,
+    "materiality_threshold": null
+  },
+  "summary": {
+    "total_controls": 16,
+    "controls_with_discrepancies": 7,
+    "raw_discrepancy_rows": 41,
+    "distinct_issue_clusters": 21,
+    "priority_1": 10,
+    "priority_2": 8,
+    "priority_3": 3
+  },
+  "controls": [
+    {
+      "control_id": "control_1",
+      "control_name": "1. BS Equation Check - TT99",
+      "category": "I. Nhóm [BS, PL, CF]",
+      "has_discrepancies": true,
+      "raw_rows_count": 23,
+      "discrepant_rows_count": 3,
+      "max_difference": 1854316935.0
+    },
+    {
+      "control_id": "control_2",
+      "control_name": "2. PBT/CF vs. PBT/PnL",
+      "category": "I. Nhóm [BS, PL, CF]",
+      "has_discrepancies": false,
+      "raw_rows_count": 0,
+      "discrepant_rows_count": 0,
+      "max_difference": 0.0
+    },
+    {
+      "control_id": "control_3",
+      "control_name": "3. Cash/CF vs. Cash/BS",
+      "category": "I. Nhóm [BS, PL, CF]",
+      "has_discrepancies": true,
+      "raw_rows_count": 53,
+      "discrepant_rows_count": 21,
+      "max_difference": 18181724133.0
+    },
+    {
+      "control_id": "control_4",
+      "control_name": "4. BS Open Equation Check",
+      "category": "I. Nhóm [BS, PL, CF]",
+      "has_discrepancies": false,
+      "raw_rows_count": 0,
+      "discrepant_rows_count": 0,
+      "max_difference": 0.0
+    },
+    {
+      "control_id": "control_5",
+      "control_name": "5. Số dư TK Chi phí trung gian phải = 0",
+      "category": "I. Nhóm [BS, PL, CF]",
+      "has_discrepancies": true,
+      "raw_rows_count": 4,
+      "discrepant_rows_count": 4,
+      "max_difference": 157123359457.0
+    },
+    {
+      "control_id": "control_6",
+      "control_name": "Phải thu khách hàng ngắn hạn  EA",
+      "category": "I. Nhóm [BS, PL, CF]",
+      "has_discrepancies": true,
+      "raw_rows_count": 21,
+      "discrepant_rows_count": 3,
+      "max_difference": 622666304.0
+    },
+    {
+      "control_id": "control_7",
+      "control_name": "8. Phải trả người bán ngắn hạn  EA",
+      "category": "I. Nhóm [BS, PL, CF]",
+      "has_discrepancies": false,
+      "raw_rows_count": 0,
+      "discrepant_rows_count": 0,
+      "max_difference": 0.0
+    },
+    {
+      "control_id": "control_8",
+      "control_name": "9. Người mua trả tiền trước ngắn hạn  EA",
+      "category": "I. Nhóm [BS, PL, CF]",
+      "has_discrepancies": false,
+      "raw_rows_count": 0,
+      "discrepant_rows_count": 0,
+      "max_difference": 0.0
+    },
+    {
+      "control_id": "control_9",
+      "control_name": "10. Trả trước cho nhà cung cấp ngắn hạn  EA",
+      "category": "I. Nhóm [BS, PL, CF]",
+      "has_discrepancies": false,
+      "raw_rows_count": 0,
+      "discrepant_rows_count": 0,
+      "max_difference": 0.0
+    },
+    {
+      "control_id": "control_10",
+      "control_name": "11. Phải thu về cho vay ngắn hạn  EA",
+      "category": "I. Nhóm [BS, PL, CF]",
+      "has_discrepancies": false,
+      "raw_rows_count": 0,
+      "discrepant_rows_count": 0,
+      "max_difference": 0.0
+    },
+    {
+      "control_id": "control_11",
+      "control_name": "12. Phải thu về cho vay dài hạn  EA",
+      "category": "I. Nhóm [BS, PL, CF]",
+      "has_discrepancies": false,
+      "raw_rows_count": 0,
+      "discrepant_rows_count": 0,
+      "max_difference": 0.0
+    },
+    {
+      "control_id": "control_12",
+      "control_name": "13. Vay và nợ thuê tài chính ngắn hạn  EA",
+      "category": "I. Nhóm [BS, PL, CF]",
+      "has_discrepancies": false,
+      "raw_rows_count": 0,
+      "discrepant_rows_count": 0,
+      "max_difference": 0.0
+    },
+    {
+      "control_id": "control_13",
+      "control_name": "14. Vay và nợ thuê tài chính dài hạn  EA",
+      "category": "I. Nhóm [BS, PL, CF]",
+      "has_discrepancies": true,
+      "raw_rows_count": 12,
+      "discrepant_rows_count": 2,
+      "max_difference": 12230901183.0
+    },
+    {
+      "control_id": "control_14",
+      "control_name": "15. Phải trả ngắn hạn khác (Không bao gồm KPCĐ, BHXH, BHYT, BHTN)   EA",
+      "category": "I. Nhóm [BS, PL, CF]",
+      "has_discrepancies": true,
+      "raw_rows_count": 27,
+      "discrepant_rows_count": 5,
+      "max_difference": 1066438709.0
+    },
+    {
+      "control_id": "control_15",
+      "control_name": "16. Phải trả dài hạn khác  EA",
+      "category": "I. Nhóm [BS, PL, CF]",
+      "has_discrepancies": false,
+      "raw_rows_count": 0,
+      "discrepant_rows_count": 0,
+      "max_difference": 0.0
+    },
+    {
+      "control_id": "control_16",
+      "control_name": "17. Phải thu ngắn hạn khác  EA",
+      "category": "I. Nhóm [BS, PL, CF]",
+      "has_discrepancies": true,
+      "raw_rows_count": 26,
+      "discrepant_rows_count": 3,
+      "max_difference": 379601930.0
+    }
+  ],
+  "issue_clusters": [
+    {
+      "issue_id": "ISSUE-001",
+      "control_name": "1. BS Equation Check - TT99",
+      "value_a_name": "Tổng tài sản",
+      "value_b_name": "Tổng nguồn vốn",
+      "value_a": 43234393146.0,
+      "value_b": 41380076211.0,
+      "difference": 1854316935.0,
+      "absolute_difference": 1854316935.0,
+      "relative_difference": 0.042889856895598856,
+      "source_unit_candidate": "VNB",
+      "affected_rollup_units": [
+        "VIMC.CS",
+        "VNB.CS"
+      ],
+      "component_units": [],
+      "raw_rows": [
+        1,
+        2,
+        0
+      ],
+      "priority": "P1",
+      "confidence": "HIGH",
+      "analysis": "Phát hiện chênh lệch 1.854.316.935 tại đơn vị VNB. Chênh lệch đã lan truyền lên các cấp tổng hợp: VIMC.CS, VNB.CS.",
+      "cause_hypotheses": [
+        "Bảng cân đối số phát sinh (Trial Balance) của đơn vị chưa cân.",
+        "Thiếu tài khoản trong ánh xạ (mapping) chỉ tiêu tài sản hoặc nguồn vốn.",
+        "Bút toán điều chỉnh hợp nhất chỉ được hạch toán ở một vế (Tài sản hoặc Nguồn vốn)."
+      ],
+      "recommended_actions": [
+        "Yêu cầu đơn vị VNB kiểm tra Bảng cân đối số phát sinh (Trial Balance) xem đã cân hay chưa.",
+        "Rà soát lại danh mục tài khoản (Chart of Accounts) xem có tài khoản nào mới phát sinh chưa được ánh xạ lên Báo cáo tài chính.",
+        "Kiểm tra các bút toán điều chỉnh hoặc loại trừ hợp nhất tại đơn vị này."
+      ],
+      "evidence": [
+        "Dòng 15:  VNB.CS | A: 43.234.393.143 | B: 41.380.076.208 | Lệch: 1.854.316.935",
+        "Dòng 17:  VNB | A: 43.234.393.146 | B: 41.380.076.211 | Lệch: 1.854.316.935",
+        "Dòng 4:  VIMC.CS | A: 38.061.230.878.864 | B: 38.059.376.561.929 | Lệch: 1.854.316.935"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-014",
+      "control_name": "14. Vay và nợ thuê tài chính dài hạn  EA",
+      "value_a_name": "BS",
+      "value_b_name": "Note AR/AP",
+      "value_a": 1683786854721.0,
+      "value_b": 1696017755904.0,
+      "difference": -12230901183.0,
+      "absolute_difference": 12230901183.0,
+      "relative_difference": 0.007211540763900061,
+      "source_unit_candidate": "PHP.CS",
+      "affected_rollup_units": [
+        "VIMC.CS"
+      ],
+      "component_units": [],
+      "raw_rows": [
+        32,
+        31
+      ],
+      "priority": "P1",
+      "confidence": "LOW",
+      "analysis": "Phát hiện chênh lệch -12.230.901.183 tại đơn vị PHP.CS. Chênh lệch đã lan truyền lên các cấp tổng hợp: VIMC.CS.",
+      "cause_hypotheses": [
+        "Sai lệch trong phân loại nợ vay ngắn hạn và dài hạn giữa BS và Thuyết minh vay nợ.",
+        "Thiếu khế ước vay hoặc khoản vay mới chưa được đưa vào thuyết minh chi tiết."
+      ],
+      "recommended_actions": [
+        "Yêu cầu đơn vị PHP.CS kiểm tra danh sách các khoản vay ngắn hạn và dài hạn trên Thuyết minh vay nợ và đối chiếu với số dư TK 341 trên BS."
+      ],
+      "evidence": [
+        "Dòng 128:  PHP.CS | A: 1.683.786.854.721 | B: 1.696.017.755.904 | Lệch: -12.230.901.183",
+        "Dòng 122:  VIMC.CS | A: 3.716.588.476.461 | B: 3.728.819.377.644 | Lệch: -12.230.901.183"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-015",
+      "control_name": "15. Phải trả ngắn hạn khác (Không bao gồm KPCĐ, BHXH, BHYT, BHTN)   EA",
+      "value_a_name": "BS (Loại TK 3382, 3383, 3384, 3386)",
+      "value_b_name": "Note AR/AP",
+      "value_a": 87638868867.0,
+      "value_b": 88621307576.0,
+      "difference": -1066438709.0,
+      "absolute_difference": 1066438709.0,
+      "relative_difference": 0.012033660280688613,
+      "source_unit_candidate": "PHP + VNB",
+      "affected_rollup_units": [
+        "PHP.CS",
+        "VIMC.CS",
+        "VNB.CS"
+      ],
+      "component_units": [
+        {
+          "unit": "PHP",
+          "difference": -982438709.0,
+          "share_percentage": 92.12
+        },
+        {
+          "unit": "VNB",
+          "difference": -84000000.0,
+          "share_percentage": 7.88
+        }
+      ],
+      "raw_rows": [
+        33,
+        34,
+        35,
+        36,
+        37
+      ],
+      "priority": "P1",
+      "confidence": "MEDIUM",
+      "analysis": "Phát hiện chênh lệch -1.066.438.709 tại đơn vị PHP + VNB. Chênh lệch này tại cấp tổng hợp được cấu thành từ các đơn vị thành viên: PHP (-982.438.709 - chiếm 92.12%), VNB (-84.000.000 - chiếm 7.88%).",
+      "cause_hypotheses": [
+        "Thiếu tài khoản chi tiết công nợ phải trả trong bảng thuyết minh.",
+        "Sai lệch phân loại ngắn hạn/dài hạn giữa BS và Thuyết minh AP.",
+        "Giao dịch nội bộ chưa được đối chiếu và loại trừ đồng bộ."
+      ],
+      "recommended_actions": [
+        "Yêu cầu đơn vị PHP + VNB đối chiếu chi tiết danh sách tài khoản phải trả giữa Bảng cân đối và Thuyết minh AP.",
+        "Rà soát các khoản phải trả ngắn hạn khác để đảm bảo khớp số liệu thuyết minh."
+      ],
+      "evidence": [
+        "Dòng 136:  VIMC.CS | A: 1.964.372.030.457 | B: 1.965.438.469.166 | Lệch: -1.066.438.709",
+        "Dòng 144:  PHP.CS | A: 267.969.132.992 | B: 268.951.571.701 | Lệch: -982.438.709",
+        "Dòng 150:  PHP | A: 87.638.868.867 | B: 88.621.307.576 | Lệch: -982.438.709",
+        "Dòng 153:  VNB.CS | A: 1.307.856.207 | B: 1.391.856.207 | Lệch: -84.000.000",
+        "Dòng 154:  VNB | A: 1.307.856.207 | B: 1.391.856.207 | Lệch: -84.000.000"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-017",
+      "control_name": "17. Phải thu ngắn hạn khác  EA",
+      "value_a_name": "BS (loại BH)",
+      "value_b_name": "Note AR/AP",
+      "value_a": 456901930.0,
+      "value_b": 77300000.0,
+      "difference": 379601930.0,
+      "absolute_difference": 379601930.0,
+      "relative_difference": 0.8308170858459714,
+      "source_unit_candidate": "TTYT",
+      "affected_rollup_units": [
+        "PHP.CS",
+        "VIMC.CS"
+      ],
+      "component_units": [],
+      "raw_rows": [
+        40,
+        39,
+        38
+      ],
+      "priority": "P2",
+      "confidence": "HIGH",
+      "analysis": "Phát hiện chênh lệch 379.601.930 tại đơn vị TTYT. Chênh lệch đã lan truyền lên các cấp tổng hợp: PHP.CS, VIMC.CS.",
+      "cause_hypotheses": [
+        "Thiếu tài khoản chi tiết công nợ phải thu trong bảng thuyết minh.",
+        "Sai lệch phân loại giữa Ngắn hạn và Dài hạn trên Thuyết minh so với BS.",
+        "Bút toán loại trừ công nợ nội bộ mới hạch toán ở một phía."
+      ],
+      "recommended_actions": [
+        "Yêu cầu đơn vị TTYT đối chiếu chi tiết danh sách tài khoản phải thu giữa Bảng cân đối và Thuyết minh AR.",
+        "Kiểm tra việc phân loại ngắn hạn/dài hạn của các khoản phải thu."
+      ],
+      "evidence": [
+        "Dòng 177:  TTYT | A: 456.901.930 | B: 77.300.000 | Lệch: 379.601.930",
+        "Dòng 174:  PHP.CS | A: 307.369.780.300 | B: 306.990.178.370 | Lệch: 379.601.930",
+        "Dòng 166:  VIMC.CS | A: 1.455.161.921.874 | B: 1.454.782.319.944 | Lệch: 379.601.930"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-003",
+      "control_name": "3. Cash/CF vs. Cash/BS",
+      "value_a_name": "Cash/CF",
+      "value_b_name": "Cash/BS",
+      "value_a": 183032189.0,
+      "value_b": null,
+      "difference": 183032189.0,
+      "absolute_difference": 183032189.0,
+      "relative_difference": 1.0,
+      "source_unit_candidate": "ADJ@VIMC.CS",
+      "affected_rollup_units": [],
+      "component_units": [],
+      "raw_rows": [
+        23
+      ],
+      "priority": "P2",
+      "confidence": "LOW",
+      "analysis": "Phát hiện chênh lệch 183.032.189 tại đơn vị ADJ@VIMC.CS.",
+      "cause_hypotheses": [
+        "Sơ đồ ánh xạ (mapping) tài khoản tiền không đồng nhất giữa Bảng cân đối kế toán và Lưu chuyển tiền tệ.",
+        "Phân loại sai tiền gửi có kỳ hạn (trên 3 tháng) vào chỉ tiêu tiền và tương đương tiền.",
+        "Chưa chạy cập nhật số dư cuối kỳ trên Báo cáo lưu chuyển tiền tệ."
+      ],
+      "recommended_actions": [
+        "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị ADJ@VIMC.CS trên BS và CF.",
+        "Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.",
+        "Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+      ],
+      "evidence": [
+        "Dòng 78:  ADJ@VIMC.CS | A: 183.032.189 | B: - | Lệch: 183.032.189"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-003",
+      "control_name": "3. Cash/CF vs. Cash/BS",
+      "value_a_name": "Cash/CF",
+      "value_b_name": "Cash/BS",
+      "value_a": 215604334809.0,
+      "value_b": 206233359769.0,
+      "difference": 9370975040.0,
+      "absolute_difference": 9370975040.0,
+      "relative_difference": 0.04346375989286847,
+      "source_unit_candidate": "VIMC.HO",
+      "affected_rollup_units": [
+        "VIMC.HO.CS"
+      ],
+      "component_units": [],
+      "raw_rows": [
+        4,
+        5
+      ],
+      "priority": "P1",
+      "confidence": "HIGH",
+      "analysis": "Phát hiện chênh lệch 9.370.975.040 tại đơn vị VIMC.HO. Chênh lệch đã lan truyền lên các cấp tổng hợp: VIMC.HO.CS.",
+      "cause_hypotheses": [
+        "Sơ đồ ánh xạ (mapping) tài khoản tiền không đồng nhất giữa Bảng cân đối kế toán và Lưu chuyển tiền tệ.",
+        "Phân loại sai tiền gửi có kỳ hạn (trên 3 tháng) vào chỉ tiêu tiền và tương đương tiền.",
+        "Chưa chạy cập nhật số dư cuối kỳ trên Báo cáo lưu chuyển tiền tệ."
+      ],
+      "recommended_actions": [
+        "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị VIMC.HO trên BS và CF.",
+        "Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.",
+        "Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+      ],
+      "evidence": [
+        "Dòng 31:  VIMC.HO.CS | A: 434.933.747.431 | B: 425.562.772.391 | Lệch: 9.370.975.040",
+        "Dòng 38:  VIMC.HO | A: 215.604.334.809 | B: 206.233.359.769 | Lệch: 9.370.975.040"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-003",
+      "control_name": "3. Cash/CF vs. Cash/BS",
+      "value_a_name": "Cash/CF",
+      "value_b_name": "Cash/BS",
+      "value_a": 3756180212464.0,
+      "value_b": 3737998488331.0,
+      "difference": 18181724133.0,
+      "absolute_difference": 18181724133.0,
+      "relative_difference": 0.004840482379590901,
+      "source_unit_candidate": "VIMC.CS",
+      "affected_rollup_units": [],
+      "component_units": [],
+      "raw_rows": [
+        3
+      ],
+      "priority": "P1",
+      "confidence": "LOW",
+      "analysis": "Phát hiện chênh lệch 18.181.724.133 tại đơn vị VIMC.CS.",
+      "cause_hypotheses": [
+        "Sơ đồ ánh xạ (mapping) tài khoản tiền không đồng nhất giữa Bảng cân đối kế toán và Lưu chuyển tiền tệ.",
+        "Phân loại sai tiền gửi có kỳ hạn (trên 3 tháng) vào chỉ tiêu tiền và tương đương tiền.",
+        "Chưa chạy cập nhật số dư cuối kỳ trên Báo cáo lưu chuyển tiền tệ."
+      ],
+      "recommended_actions": [
+        "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị VIMC.CS trên BS và CF.",
+        "Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.",
+        "Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+      ],
+      "evidence": [
+        "Dòng 30:  VIMC.CS | A: 3.756.180.212.464 | B: 3.737.998.488.331 | Lệch: 18.181.724.133"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-003",
+      "control_name": "3. Cash/CF vs. Cash/BS",
+      "value_a_name": "Cash/CF",
+      "value_b_name": "Cash/BS",
+      "value_a": 220710638193.0,
+      "value_b": 220183453220.0,
+      "difference": 527184973.0,
+      "absolute_difference": 527184973.0,
+      "relative_difference": 0.0023885798043817175,
+      "source_unit_candidate": "VIMC_LINES.CS",
+      "affected_rollup_units": [],
+      "component_units": [],
+      "raw_rows": [
+        6
+      ],
+      "priority": "P2",
+      "confidence": "LOW",
+      "analysis": "Phát hiện chênh lệch 527.184.973 tại đơn vị VIMC_LINES.CS.",
+      "cause_hypotheses": [
+        "Sơ đồ ánh xạ (mapping) tài khoản tiền không đồng nhất giữa Bảng cân đối kế toán và Lưu chuyển tiền tệ.",
+        "Phân loại sai tiền gửi có kỳ hạn (trên 3 tháng) vào chỉ tiêu tiền và tương đương tiền.",
+        "Chưa chạy cập nhật số dư cuối kỳ trên Báo cáo lưu chuyển tiền tệ."
+      ],
+      "recommended_actions": [
+        "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị VIMC_LINES.CS trên BS và CF.",
+        "Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.",
+        "Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+      ],
+      "evidence": [
+        "Dòng 40:  VIMC_LINES.CS | A: 220.710.638.193 | B: 220.183.453.220 | Lệch: 527.184.973"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-003",
+      "control_name": "3. Cash/CF vs. Cash/BS",
+      "value_a_name": "Cash/CF",
+      "value_b_name": "Cash/BS",
+      "value_a": 11204928617.0,
+      "value_b": 11206686536.0,
+      "difference": -1757919.0,
+      "absolute_difference": 1757919.0,
+      "relative_difference": 0.0001568634042143427,
+      "source_unit_candidate": "VMD",
+      "affected_rollup_units": [
+        "VMD.CS"
+      ],
+      "component_units": [],
+      "raw_rows": [
+        7,
+        8
+      ],
+      "priority": "P3",
+      "confidence": "HIGH",
+      "analysis": "Phát hiện chênh lệch -1.757.919 tại đơn vị VMD. Chênh lệch đã lan truyền lên các cấp tổng hợp: VMD.CS.",
+      "cause_hypotheses": [
+        "Sơ đồ ánh xạ (mapping) tài khoản tiền không đồng nhất giữa Bảng cân đối kế toán và Lưu chuyển tiền tệ.",
+        "Phân loại sai tiền gửi có kỳ hạn (trên 3 tháng) vào chỉ tiêu tiền và tương đương tiền.",
+        "Chưa chạy cập nhật số dư cuối kỳ trên Báo cáo lưu chuyển tiền tệ."
+      ],
+      "recommended_actions": [
+        "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị VMD trên BS và CF.",
+        "Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.",
+        "Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+      ],
+      "evidence": [
+        "Dòng 41:  VMD.CS | A: 34.101.504.006 | B: 34.103.261.925 | Lệch: -1.757.919",
+        "Dòng 45:  VMD | A: 11.204.928.617 | B: 11.206.686.536 | Lệch: -1.757.919"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-003",
+      "control_name": "3. Cash/CF vs. Cash/BS",
+      "value_a_name": "Cash/CF",
+      "value_b_name": "Cash/BS",
+      "value_a": 5692692109.0,
+      "value_b": 5163749217.0,
+      "difference": 528942892.0,
+      "absolute_difference": 528942892.0,
+      "relative_difference": 0.09291612507266199,
+      "source_unit_candidate": "VIMC.DV",
+      "affected_rollup_units": [],
+      "component_units": [],
+      "raw_rows": [
+        9
+      ],
+      "priority": "P2",
+      "confidence": "HIGH",
+      "analysis": "Phát hiện chênh lệch 528.942.892 tại đơn vị VIMC.DV.",
+      "cause_hypotheses": [
+        "Sơ đồ ánh xạ (mapping) tài khoản tiền không đồng nhất giữa Bảng cân đối kế toán và Lưu chuyển tiền tệ.",
+        "Phân loại sai tiền gửi có kỳ hạn (trên 3 tháng) vào chỉ tiêu tiền và tương đương tiền.",
+        "Chưa chạy cập nhật số dư cuối kỳ trên Báo cáo lưu chuyển tiền tệ."
+      ],
+      "recommended_actions": [
+        "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị VIMC.DV trên BS và CF.",
+        "Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.",
+        "Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+      ],
+      "evidence": [
+        "Dòng 47:  VIMC.DV | A: 5.692.692.109 | B: 5.163.749.217 | Lệch: 528.942.892"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-003",
+      "control_name": "3. Cash/CF vs. Cash/BS",
+      "value_a_name": "Cash/CF",
+      "value_b_name": "Cash/BS",
+      "value_a": 162316269862.0,
+      "value_b": 160750615068.0,
+      "difference": 1565654794.0,
+      "absolute_difference": 1565654794.0,
+      "relative_difference": 0.0096457046193281,
+      "source_unit_candidate": "VINASHIP",
+      "affected_rollup_units": [
+        "VINASHIP.CS"
+      ],
+      "component_units": [],
+      "raw_rows": [
+        10,
+        11
+      ],
+      "priority": "P1",
+      "confidence": "HIGH",
+      "analysis": "Phát hiện chênh lệch 1.565.654.794 tại đơn vị VINASHIP. Chênh lệch đã lan truyền lên các cấp tổng hợp: VINASHIP.CS.",
+      "cause_hypotheses": [
+        "Sơ đồ ánh xạ (mapping) tài khoản tiền không đồng nhất giữa Bảng cân đối kế toán và Lưu chuyển tiền tệ.",
+        "Phân loại sai tiền gửi có kỳ hạn (trên 3 tháng) vào chỉ tiêu tiền và tương đương tiền.",
+        "Chưa chạy cập nhật số dư cuối kỳ trên Báo cáo lưu chuyển tiền tệ."
+      ],
+      "recommended_actions": [
+        "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị VINASHIP trên BS và CF.",
+        "Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.",
+        "Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+      ],
+      "evidence": [
+        "Dòng 51:  VINASHIP.CS | A: 166.140.339.116 | B: 164.574.684.322 | Lệch: 1.565.654.794",
+        "Dòng 53:  VINASHIP | A: 162.316.269.862 | B: 160.750.615.068 | Lệch: 1.565.654.794"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-003",
+      "control_name": "3. Cash/CF vs. Cash/BS",
+      "value_a_name": "Cash/CF",
+      "value_b_name": "Cash/BS",
+      "value_a": 589407561517.0,
+      "value_b": 588215986264.0,
+      "difference": 1191575253.0,
+      "absolute_difference": 1191575253.0,
+      "relative_difference": 0.002021649077479017,
+      "source_unit_candidate": "PHP.CS",
+      "affected_rollup_units": [
+        "ADJ@PHP.CS"
+      ],
+      "component_units": [],
+      "raw_rows": [
+        12,
+        13
+      ],
+      "priority": "P1",
+      "confidence": "LOW",
+      "analysis": "Phát hiện chênh lệch 1.191.575.253 tại đơn vị PHP.CS. Chênh lệch đã lan truyền lên các cấp tổng hợp: ADJ@PHP.CS.",
+      "cause_hypotheses": [
+        "Sơ đồ ánh xạ (mapping) tài khoản tiền không đồng nhất giữa Bảng cân đối kế toán và Lưu chuyển tiền tệ.",
+        "Phân loại sai tiền gửi có kỳ hạn (trên 3 tháng) vào chỉ tiêu tiền và tương đương tiền.",
+        "Chưa chạy cập nhật số dư cuối kỳ trên Báo cáo lưu chuyển tiền tệ."
+      ],
+      "recommended_actions": [
+        "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị PHP.CS trên BS và CF.",
+        "Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.",
+        "Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+      ],
+      "evidence": [
+        "Dòng 54:  PHP.CS | A: 589.407.561.517 | B: 588.215.986.264 | Lệch: 1.191.575.253",
+        "Dòng 60:  ADJ@PHP.CS | A: 1.191.575.253 | B: - | Lệch: 1.191.575.253"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-003",
+      "control_name": "3. Cash/CF vs. Cash/BS",
+      "value_a_name": "Cash/CF",
+      "value_b_name": "Cash/BS",
+      "value_a": 482461764676.0,
+      "value_b": 477924289260.0,
+      "difference": 4537475416.0,
+      "absolute_difference": 4537475416.0,
+      "relative_difference": 0.009404839405350945,
+      "source_unit_candidate": "SGN_PORT.HO",
+      "affected_rollup_units": [
+        "SGN_PORT.HO.CS"
+      ],
+      "component_units": [],
+      "raw_rows": [
+        15,
+        16
+      ],
+      "priority": "P1",
+      "confidence": "HIGH",
+      "analysis": "Phát hiện chênh lệch 4.537.475.416 tại đơn vị SGN_PORT.HO. Chênh lệch đã lan truyền lên các cấp tổng hợp: SGN_PORT.HO.CS.",
+      "cause_hypotheses": [
+        "Sơ đồ ánh xạ (mapping) tài khoản tiền không đồng nhất giữa Bảng cân đối kế toán và Lưu chuyển tiền tệ.",
+        "Phân loại sai tiền gửi có kỳ hạn (trên 3 tháng) vào chỉ tiêu tiền và tương đương tiền.",
+        "Chưa chạy cập nhật số dư cuối kỳ trên Báo cáo lưu chuyển tiền tệ."
+      ],
+      "recommended_actions": [
+        "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị SGN_PORT.HO trên BS và CF.",
+        "Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.",
+        "Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+      ],
+      "evidence": [
+        "Dòng 63:  SGN_PORT.HO.CS | A: 482.461.764.676 | B: 477.924.289.260 | Lệch: 4.537.475.416",
+        "Dòng 64:  SGN_PORT.HO | A: 482.461.764.676 | B: 477.924.289.260 | Lệch: 4.537.475.416"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-003",
+      "control_name": "3. Cash/CF vs. Cash/BS",
+      "value_a_name": "Cash/CF",
+      "value_b_name": "Cash/BS",
+      "value_a": 514303036250.0,
+      "value_b": 509113294115.0,
+      "difference": 5189742135.0,
+      "absolute_difference": 5189742135.0,
+      "relative_difference": 0.010090825387383663,
+      "source_unit_candidate": "SGN_PORT.CS",
+      "affected_rollup_units": [],
+      "component_units": [],
+      "raw_rows": [
+        14
+      ],
+      "priority": "P1",
+      "confidence": "LOW",
+      "analysis": "Phát hiện chênh lệch 5.189.742.135 tại đơn vị SGN_PORT.CS.",
+      "cause_hypotheses": [
+        "Sơ đồ ánh xạ (mapping) tài khoản tiền không đồng nhất giữa Bảng cân đối kế toán và Lưu chuyển tiền tệ.",
+        "Phân loại sai tiền gửi có kỳ hạn (trên 3 tháng) vào chỉ tiêu tiền và tương đương tiền.",
+        "Chưa chạy cập nhật số dư cuối kỳ trên Báo cáo lưu chuyển tiền tệ."
+      ],
+      "recommended_actions": [
+        "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị SGN_PORT.CS trên BS và CF.",
+        "Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.",
+        "Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+      ],
+      "evidence": [
+        "Dòng 62:  SGN_PORT.CS | A: 514.303.036.250 | B: 509.113.294.115 | Lệch: 5.189.742.135"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-003",
+      "control_name": "3. Cash/CF vs. Cash/BS",
+      "value_a_name": "Cash/CF",
+      "value_b_name": "Cash/BS",
+      "value_a": 4305868068.0,
+      "value_b": 3767173837.0,
+      "difference": 538694231.0,
+      "absolute_difference": 538694231.0,
+      "relative_difference": 0.12510699874978148,
+      "source_unit_candidate": "SAMSET",
+      "affected_rollup_units": [],
+      "component_units": [],
+      "raw_rows": [
+        17
+      ],
+      "priority": "P2",
+      "confidence": "HIGH",
+      "analysis": "Phát hiện chênh lệch 538.694.231 tại đơn vị SAMSET.",
+      "cause_hypotheses": [
+        "Sơ đồ ánh xạ (mapping) tài khoản tiền không đồng nhất giữa Bảng cân đối kế toán và Lưu chuyển tiền tệ.",
+        "Phân loại sai tiền gửi có kỳ hạn (trên 3 tháng) vào chỉ tiêu tiền và tương đương tiền.",
+        "Chưa chạy cập nhật số dư cuối kỳ trên Báo cáo lưu chuyển tiền tệ."
+      ],
+      "recommended_actions": [
+        "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị SAMSET trên BS và CF.",
+        "Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.",
+        "Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+      ],
+      "evidence": [
+        "Dòng 66:  SAMSET | A: 4.305.868.068 | B: 3.767.173.837 | Lệch: 538.694.231"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-003",
+      "control_name": "3. Cash/CF vs. Cash/BS",
+      "value_a_name": "Cash/CF",
+      "value_b_name": "Cash/BS",
+      "value_a": 6618637202.0,
+      "value_b": 6605748276.0,
+      "difference": 12888926.0,
+      "absolute_difference": 12888926.0,
+      "relative_difference": 0.0019473685604198493,
+      "source_unit_candidate": "SP.TECSERCO",
+      "affected_rollup_units": [],
+      "component_units": [],
+      "raw_rows": [
+        18
+      ],
+      "priority": "P3",
+      "confidence": "HIGH",
+      "analysis": "Phát hiện chênh lệch 12.888.926 tại đơn vị SP.TECSERCO.",
+      "cause_hypotheses": [
+        "Sơ đồ ánh xạ (mapping) tài khoản tiền không đồng nhất giữa Bảng cân đối kế toán và Lưu chuyển tiền tệ.",
+        "Phân loại sai tiền gửi có kỳ hạn (trên 3 tháng) vào chỉ tiêu tiền và tương đương tiền.",
+        "Chưa chạy cập nhật số dư cuối kỳ trên Báo cáo lưu chuyển tiền tệ."
+      ],
+      "recommended_actions": [
+        "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị SP.TECSERCO trên BS và CF.",
+        "Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.",
+        "Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+      ],
+      "evidence": [
+        "Dòng 67:  SP.TECSERCO | A: 6.618.637.202 | B: 6.605.748.276 | Lệch: 12.888.926"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-003",
+      "control_name": "3. Cash/CF vs. Cash/BS",
+      "value_a_name": "Cash/CF",
+      "value_b_name": "Cash/BS",
+      "value_a": 382481109.0,
+      "value_b": 286948232.0,
+      "difference": 95532877.0,
+      "absolute_difference": 95532877.0,
+      "relative_difference": 0.24977149132873905,
+      "source_unit_candidate": "SPL",
+      "affected_rollup_units": [],
+      "component_units": [],
+      "raw_rows": [
+        19
+      ],
+      "priority": "P2",
+      "confidence": "HIGH",
+      "analysis": "Phát hiện chênh lệch 95.532.877 tại đơn vị SPL.",
+      "cause_hypotheses": [
+        "Sơ đồ ánh xạ (mapping) tài khoản tiền không đồng nhất giữa Bảng cân đối kế toán và Lưu chuyển tiền tệ.",
+        "Phân loại sai tiền gửi có kỳ hạn (trên 3 tháng) vào chỉ tiêu tiền và tương đương tiền.",
+        "Chưa chạy cập nhật số dư cuối kỳ trên Báo cáo lưu chuyển tiền tệ."
+      ],
+      "recommended_actions": [
+        "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị SPL trên BS và CF.",
+        "Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.",
+        "Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+      ],
+      "evidence": [
+        "Dòng 68:  SPL | A: 382.481.109 | B: 286.948.232 | Lệch: 95.532.877"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-003",
+      "control_name": "3. Cash/CF vs. Cash/BS",
+      "value_a_name": "Cash/CF",
+      "value_b_name": "Cash/BS",
+      "value_a": 12548788149.0,
+      "value_b": 12543637464.0,
+      "difference": 5150685.0,
+      "absolute_difference": 5150685.0,
+      "relative_difference": 0.0004104527814831628,
+      "source_unit_candidate": "SASTECO",
+      "affected_rollup_units": [],
+      "component_units": [],
+      "raw_rows": [
+        20
+      ],
+      "priority": "P3",
+      "confidence": "HIGH",
+      "analysis": "Phát hiện chênh lệch 5.150.685 tại đơn vị SASTECO.",
+      "cause_hypotheses": [
+        "Sơ đồ ánh xạ (mapping) tài khoản tiền không đồng nhất giữa Bảng cân đối kế toán và Lưu chuyển tiền tệ.",
+        "Phân loại sai tiền gửi có kỳ hạn (trên 3 tháng) vào chỉ tiêu tiền và tương đương tiền.",
+        "Chưa chạy cập nhật số dư cuối kỳ trên Báo cáo lưu chuyển tiền tệ."
+      ],
+      "recommended_actions": [
+        "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị SASTECO trên BS và CF.",
+        "Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.",
+        "Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+      ],
+      "evidence": [
+        "Dòng 69:  SASTECO | A: 12.548.788.149 | B: 12.543.637.464 | Lệch: 5.150.685"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-003",
+      "control_name": "3. Cash/CF vs. Cash/BS",
+      "value_a_name": "Cash/CF",
+      "value_b_name": "Cash/BS",
+      "value_a": 57150105766.0,
+      "value_b": 56996546017.0,
+      "difference": 153559749.0,
+      "absolute_difference": 153559749.0,
+      "relative_difference": 0.002686954764856384,
+      "source_unit_candidate": "CCT",
+      "affected_rollup_units": [
+        "CCT.CS"
+      ],
+      "component_units": [],
+      "raw_rows": [
+        21,
+        22
+      ],
+      "priority": "P2",
+      "confidence": "HIGH",
+      "analysis": "Phát hiện chênh lệch 153.559.749 tại đơn vị CCT. Chênh lệch đã lan truyền lên các cấp tổng hợp: CCT.CS.",
+      "cause_hypotheses": [
+        "Sơ đồ ánh xạ (mapping) tài khoản tiền không đồng nhất giữa Bảng cân đối kế toán và Lưu chuyển tiền tệ.",
+        "Phân loại sai tiền gửi có kỳ hạn (trên 3 tháng) vào chỉ tiêu tiền và tương đương tiền.",
+        "Chưa chạy cập nhật số dư cuối kỳ trên Báo cáo lưu chuyển tiền tệ."
+      ],
+      "recommended_actions": [
+        "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị CCT trên BS và CF.",
+        "Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.",
+        "Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+      ],
+      "evidence": [
+        "Dòng 73:  CCT.CS | A: 57.498.669.747 | B: 57.345.109.998 | Lệch: 153.559.749",
+        "Dòng 75:  CCT | A: 57.150.105.766 | B: 56.996.546.017 | Lệch: 153.559.749"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-005",
+      "control_name": "5. Số dư TK Chi phí trung gian phải = 0",
+      "value_a_name": "Số dư TK 621 + 622 + 623 + 627",
+      "value_b_name": "0",
+      "value_a": 18806363184.0,
+      "value_b": null,
+      "difference": 157123359457.0,
+      "absolute_difference": 157123359457.0,
+      "relative_difference": 8.354797677770934,
+      "source_unit_candidate": "VIMC.HO + VLC",
+      "affected_rollup_units": [
+        "VIMC.HO.CS",
+        "VIMC.CS"
+      ],
+      "component_units": [
+        {
+          "unit": "VIMC.HO",
+          "difference": 18806363184.0,
+          "share_percentage": 11.97
+        },
+        {
+          "unit": "VLC",
+          "difference": 138316996273.0,
+          "share_percentage": 88.03
+        }
+      ],
+      "raw_rows": [
+        24,
+        25,
+        27,
+        26
+      ],
+      "priority": "P1",
+      "confidence": "MEDIUM",
+      "analysis": "Phát hiện chênh lệch 157.123.359.457 tại đơn vị VIMC.HO + VLC. Chênh lệch này tại cấp tổng hợp được cấu thành từ các đơn vị thành viên: VIMC.HO (18.806.363.184 - chiếm 11.97%), VLC (138.316.996.273 - chiếm 88.03%).",
+      "cause_hypotheses": [
+        "Chưa thực hiện bút toán kết chuyển chi phí cuối kỳ sang TK 154 hoặc 632.",
+        "Bút toán kết chuyển bị thiếu hoặc sai tỷ lệ.",
+        "Có phát sinh bút toán hạch toán thủ công sau khi đã khóa sổ và kết chuyển."
+      ],
+      "recommended_actions": [
+        "Yêu cầu đơn vị VIMC.HO + VLC rà soát số dư các tài khoản đầu 62x (621, 622, 623, 627) và thực hiện kết chuyển đầy đủ.",
+        "Kiểm tra nhật ký chung xem có bút toán nào hạch toán sai tài khoản đối ứng sau khi khóa sổ."
+      ],
+      "evidence": [
+        "Dòng 86:  VIMC.CS | A: 157.123.359.457 | B: - | Lệch: 157.123.359.457",
+        "Dòng 87:  VIMC.HO.CS | A: 157.123.359.457 | B: - | Lệch: 157.123.359.457",
+        "Dòng 89:  VIMC.HO | A: 18.806.363.184 | B: - | Lệch: 18.806.363.184",
+        "Dòng 88:  VLC | A: 138.316.996.273 | B: - | Lệch: 138.316.996.273"
+      ]
+    },
+    {
+      "issue_id": "ISSUE-021",
+      "control_name": "Phải thu khách hàng ngắn hạn  EA",
+      "value_a_name": "BS",
+      "value_b_name": "Note AR/AP",
+      "value_a": 8923304872.0,
+      "value_b": 9545971176.0,
+      "difference": -622666304.0,
+      "absolute_difference": 622666304.0,
+      "relative_difference": 0.06522817768038901,
+      "source_unit_candidate": "VNB",
+      "affected_rollup_units": [
+        "VIMC.CS",
+        "VNB.CS"
+      ],
+      "component_units": [],
+      "raw_rows": [
+        29,
+        30,
+        28
+      ],
+      "priority": "P2",
+      "confidence": "HIGH",
+      "analysis": "Phát hiện chênh lệch -622.666.304 tại đơn vị VNB. Chênh lệch đã lan truyền lên các cấp tổng hợp: VIMC.CS, VNB.CS.",
+      "cause_hypotheses": [
+        "Thiếu tài khoản chi tiết công nợ phải thu trong bảng thuyết minh.",
+        "Sai lệch phân loại giữa Ngắn hạn và Dài hạn trên Thuyết minh so với BS.",
+        "Bút toán loại trừ công nợ nội bộ mới hạch toán ở một phía."
+      ],
+      "recommended_actions": [
+        "Yêu cầu đơn vị VNB đối chiếu chi tiết danh sách tài khoản phải thu giữa Bảng cân đối và Thuyết minh AR.",
+        "Kiểm tra việc phân loại ngắn hạn/dài hạn của các khoản phải thu."
+      ],
+      "evidence": [
+        "Dòng 104:  VNB.CS | A: 8.923.304.872 | B: 9.545.971.176 | Lệch: -622.666.304",
+        "Dòng 105:  VNB | A: 8.923.304.872 | B: 9.545.971.176 | Lệch: -622.666.304",
+        "Dòng 93:  VIMC.CS | A: 3.521.231.762.816 | B: 3.521.854.429.120 | Lệch: -622.666.304"
+      ]
+    }
+  ],
+  "unit_actions": [
+    {
+      "unit": "ADJ@VIMC.CS",
+      "issues_count": 1,
+      "actions": [
+        {
+          "issue_id": "ISSUE-003",
+          "control_name": "3. Cash/CF vs. Cash/BS",
+          "difference": 183032189.0,
+          "priority": "P2",
+          "recommended_action": "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị ADJ@VIMC.CS trên BS và CF.; Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.; Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+        }
+      ]
+    },
+    {
+      "unit": "CCT",
+      "issues_count": 1,
+      "actions": [
+        {
+          "issue_id": "ISSUE-003",
+          "control_name": "3. Cash/CF vs. Cash/BS",
+          "difference": 153559749.0,
+          "priority": "P2",
+          "recommended_action": "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị CCT trên BS và CF.; Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.; Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+        }
+      ]
+    },
+    {
+      "unit": "PHP",
+      "issues_count": 1,
+      "actions": [
+        {
+          "issue_id": "ISSUE-015",
+          "control_name": "15. Phải trả ngắn hạn khác (Không bao gồm KPCĐ, BHXH, BHYT, BHTN)   EA",
+          "difference": -1066438709.0,
+          "priority": "P1",
+          "recommended_action": "Yêu cầu đơn vị PHP + VNB đối chiếu chi tiết danh sách tài khoản phải trả giữa Bảng cân đối và Thuyết minh AP.; Rà soát các khoản phải trả ngắn hạn khác để đảm bảo khớp số liệu thuyết minh."
+        }
+      ]
+    },
+    {
+      "unit": "PHP.CS",
+      "issues_count": 2,
+      "actions": [
+        {
+          "issue_id": "ISSUE-014",
+          "control_name": "14. Vay và nợ thuê tài chính dài hạn  EA",
+          "difference": -12230901183.0,
+          "priority": "P1",
+          "recommended_action": "Yêu cầu đơn vị PHP.CS kiểm tra danh sách các khoản vay ngắn hạn và dài hạn trên Thuyết minh vay nợ và đối chiếu với số dư TK 341 trên BS."
+        },
+        {
+          "issue_id": "ISSUE-003",
+          "control_name": "3. Cash/CF vs. Cash/BS",
+          "difference": 1191575253.0,
+          "priority": "P1",
+          "recommended_action": "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị PHP.CS trên BS và CF.; Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.; Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+        }
+      ]
+    },
+    {
+      "unit": "SAMSET",
+      "issues_count": 1,
+      "actions": [
+        {
+          "issue_id": "ISSUE-003",
+          "control_name": "3. Cash/CF vs. Cash/BS",
+          "difference": 538694231.0,
+          "priority": "P2",
+          "recommended_action": "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị SAMSET trên BS và CF.; Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.; Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+        }
+      ]
+    },
+    {
+      "unit": "SASTECO",
+      "issues_count": 1,
+      "actions": [
+        {
+          "issue_id": "ISSUE-003",
+          "control_name": "3. Cash/CF vs. Cash/BS",
+          "difference": 5150685.0,
+          "priority": "P3",
+          "recommended_action": "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị SASTECO trên BS và CF.; Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.; Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+        }
+      ]
+    },
+    {
+      "unit": "SGN_PORT.CS",
+      "issues_count": 1,
+      "actions": [
+        {
+          "issue_id": "ISSUE-003",
+          "control_name": "3. Cash/CF vs. Cash/BS",
+          "difference": 5189742135.0,
+          "priority": "P1",
+          "recommended_action": "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị SGN_PORT.CS trên BS và CF.; Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.; Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+        }
+      ]
+    },
+    {
+      "unit": "SGN_PORT.HO",
+      "issues_count": 1,
+      "actions": [
+        {
+          "issue_id": "ISSUE-003",
+          "control_name": "3. Cash/CF vs. Cash/BS",
+          "difference": 4537475416.0,
+          "priority": "P1",
+          "recommended_action": "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị SGN_PORT.HO trên BS và CF.; Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.; Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+        }
+      ]
+    },
+    {
+      "unit": "SP.TECSERCO",
+      "issues_count": 1,
+      "actions": [
+        {
+          "issue_id": "ISSUE-003",
+          "control_name": "3. Cash/CF vs. Cash/BS",
+          "difference": 12888926.0,
+          "priority": "P3",
+          "recommended_action": "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị SP.TECSERCO trên BS và CF.; Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.; Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+        }
+      ]
+    },
+    {
+      "unit": "SPL",
+      "issues_count": 1,
+      "actions": [
+        {
+          "issue_id": "ISSUE-003",
+          "control_name": "3. Cash/CF vs. Cash/BS",
+          "difference": 95532877.0,
+          "priority": "P2",
+          "recommended_action": "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị SPL trên BS và CF.; Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.; Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+        }
+      ]
+    },
+    {
+      "unit": "TTYT",
+      "issues_count": 1,
+      "actions": [
+        {
+          "issue_id": "ISSUE-017",
+          "control_name": "17. Phải thu ngắn hạn khác  EA",
+          "difference": 379601930.0,
+          "priority": "P2",
+          "recommended_action": "Yêu cầu đơn vị TTYT đối chiếu chi tiết danh sách tài khoản phải thu giữa Bảng cân đối và Thuyết minh AR.; Kiểm tra việc phân loại ngắn hạn/dài hạn của các khoản phải thu."
+        }
+      ]
+    },
+    {
+      "unit": "VIMC.CS",
+      "issues_count": 1,
+      "actions": [
+        {
+          "issue_id": "ISSUE-003",
+          "control_name": "3. Cash/CF vs. Cash/BS",
+          "difference": 18181724133.0,
+          "priority": "P1",
+          "recommended_action": "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị VIMC.CS trên BS và CF.; Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.; Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+        }
+      ]
+    },
+    {
+      "unit": "VIMC.DV",
+      "issues_count": 1,
+      "actions": [
+        {
+          "issue_id": "ISSUE-003",
+          "control_name": "3. Cash/CF vs. Cash/BS",
+          "difference": 528942892.0,
+          "priority": "P2",
+          "recommended_action": "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị VIMC.DV trên BS và CF.; Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.; Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+        }
+      ]
+    },
+    {
+      "unit": "VIMC.HO",
+      "issues_count": 2,
+      "actions": [
+        {
+          "issue_id": "ISSUE-003",
+          "control_name": "3. Cash/CF vs. Cash/BS",
+          "difference": 9370975040.0,
+          "priority": "P1",
+          "recommended_action": "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị VIMC.HO trên BS và CF.; Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.; Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+        },
+        {
+          "issue_id": "ISSUE-005",
+          "control_name": "5. Số dư TK Chi phí trung gian phải = 0",
+          "difference": 157123359457.0,
+          "priority": "P1",
+          "recommended_action": "Yêu cầu đơn vị VIMC.HO + VLC rà soát số dư các tài khoản đầu 62x (621, 622, 623, 627) và thực hiện kết chuyển đầy đủ.; Kiểm tra nhật ký chung xem có bút toán nào hạch toán sai tài khoản đối ứng sau khi khóa sổ."
+        }
+      ]
+    },
+    {
+      "unit": "VIMC_LINES.CS",
+      "issues_count": 1,
+      "actions": [
+        {
+          "issue_id": "ISSUE-003",
+          "control_name": "3. Cash/CF vs. Cash/BS",
+          "difference": 527184973.0,
+          "priority": "P2",
+          "recommended_action": "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị VIMC_LINES.CS trên BS và CF.; Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.; Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+        }
+      ]
+    },
+    {
+      "unit": "VINASHIP",
+      "issues_count": 1,
+      "actions": [
+        {
+          "issue_id": "ISSUE-003",
+          "control_name": "3. Cash/CF vs. Cash/BS",
+          "difference": 1565654794.0,
+          "priority": "P1",
+          "recommended_action": "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị VINASHIP trên BS và CF.; Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.; Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+        }
+      ]
+    },
+    {
+      "unit": "VLC",
+      "issues_count": 1,
+      "actions": [
+        {
+          "issue_id": "ISSUE-005",
+          "control_name": "5. Số dư TK Chi phí trung gian phải = 0",
+          "difference": 157123359457.0,
+          "priority": "P1",
+          "recommended_action": "Yêu cầu đơn vị VIMC.HO + VLC rà soát số dư các tài khoản đầu 62x (621, 622, 623, 627) và thực hiện kết chuyển đầy đủ.; Kiểm tra nhật ký chung xem có bút toán nào hạch toán sai tài khoản đối ứng sau khi khóa sổ."
+        }
+      ]
+    },
+    {
+      "unit": "VMD",
+      "issues_count": 1,
+      "actions": [
+        {
+          "issue_id": "ISSUE-003",
+          "control_name": "3. Cash/CF vs. Cash/BS",
+          "difference": -1757919.0,
+          "priority": "P3",
+          "recommended_action": "Rà soát bảng mapping chỉ tiêu Tiền & tương đương tiền của đơn vị VMD trên BS và CF.; Kiểm tra lại việc phân loại các khoản đầu tư ngắn hạn/tiền gửi kỳ hạn của đơn vị.; Cập nhật công thức và chạy lại báo cáo lưu chuyển tiền tệ."
+        }
+      ]
+    },
+    {
+      "unit": "VNB",
+      "issues_count": 3,
+      "actions": [
+        {
+          "issue_id": "ISSUE-001",
+          "control_name": "1. BS Equation Check - TT99",
+          "difference": 1854316935.0,
+          "priority": "P1",
+          "recommended_action": "Yêu cầu đơn vị VNB kiểm tra Bảng cân đối số phát sinh (Trial Balance) xem đã cân hay chưa.; Rà soát lại danh mục tài khoản (Chart of Accounts) xem có tài khoản nào mới phát sinh chưa được ánh xạ lên Báo cáo tài chính.; Kiểm tra các bút toán điều chỉnh hoặc loại trừ hợp nhất tại đơn vị này."
+        },
+        {
+          "issue_id": "ISSUE-015",
+          "control_name": "15. Phải trả ngắn hạn khác (Không bao gồm KPCĐ, BHXH, BHYT, BHTN)   EA",
+          "difference": -1066438709.0,
+          "priority": "P1",
+          "recommended_action": "Yêu cầu đơn vị PHP + VNB đối chiếu chi tiết danh sách tài khoản phải trả giữa Bảng cân đối và Thuyết minh AP.; Rà soát các khoản phải trả ngắn hạn khác để đảm bảo khớp số liệu thuyết minh."
+        },
+        {
+          "issue_id": "ISSUE-021",
+          "control_name": "Phải thu khách hàng ngắn hạn  EA",
+          "difference": -622666304.0,
+          "priority": "P2",
+          "recommended_action": "Yêu cầu đơn vị VNB đối chiếu chi tiết danh sách tài khoản phải thu giữa Bảng cân đối và Thuyết minh AR.; Kiểm tra việc phân loại ngắn hạn/dài hạn của các khoản phải thu."
+        }
+      ]
+    }
+  ],
+  "data_quality_warnings": [
+    {
+      "warning_type": "NO_DATA_FOR_CONTROL",
+      "control_name": "2. PBT/CF vs. PBT/PnL",
+      "details": "Phép kiểm tra '2. PBT/CF vs. PBT/PnL' được phát hiện trong file nhưng không có dữ liệu."
+    },
+    {
+      "warning_type": "NO_DATA_FOR_CONTROL",
+      "control_name": "4. BS Open Equation Check",
+      "details": "Phép kiểm tra '4. BS Open Equation Check' được phát hiện trong file nhưng không có dữ liệu."
+    },
+    {
+      "warning_type": "NO_DATA_FOR_CONTROL",
+      "control_name": "8. Phải trả người bán ngắn hạn  EA",
+      "details": "Phép kiểm tra '8. Phải trả người bán ngắn hạn  EA' được phát hiện trong file nhưng không có dữ liệu."
+    },
+    {
+      "warning_type": "NO_DATA_FOR_CONTROL",
+      "control_name": "9. Người mua trả tiền trước ngắn hạn  EA",
+      "details": "Phép kiểm tra '9. Người mua trả tiền trước ngắn hạn  EA' được phát hiện trong file nhưng không có dữ liệu."
+    },
+    {
+      "warning_type": "NO_DATA_FOR_CONTROL",
+      "control_name": "10. Trả trước cho nhà cung cấp ngắn hạn  EA",
+      "details": "Phép kiểm tra '10. Trả trước cho nhà cung cấp ngắn hạn  EA' được phát hiện trong file nhưng không có dữ liệu."
+    },
+    {
+      "warning_type": "NO_DATA_FOR_CONTROL",
+      "control_name": "11. Phải thu về cho vay ngắn hạn  EA",
+      "details": "Phép kiểm tra '11. Phải thu về cho vay ngắn hạn  EA' được phát hiện trong file nhưng không có dữ liệu."
+    },
+    {
+      "warning_type": "NO_DATA_FOR_CONTROL",
+      "control_name": "12. Phải thu về cho vay dài hạn  EA",
+      "details": "Phép kiểm tra '12. Phải thu về cho vay dài hạn  EA' được phát hiện trong file nhưng không có dữ liệu."
+    },
+    {
+      "warning_type": "NO_DATA_FOR_CONTROL",
+      "control_name": "13. Vay và nợ thuê tài chính ngắn hạn  EA",
+      "details": "Phép kiểm tra '13. Vay và nợ thuê tài chính ngắn hạn  EA' được phát hiện trong file nhưng không có dữ liệu."
+    },
+    {
+      "warning_type": "NO_DATA_FOR_CONTROL",
+      "control_name": "16. Phải trả dài hạn khác  EA",
+      "details": "Phép kiểm tra '16. Phải trả dài hạn khác  EA' được phát hiện trong file nhưng không có dữ liệu."
+    }
+  ]
+}

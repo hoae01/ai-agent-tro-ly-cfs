@@ -1,0 +1,197 @@
+﻿account,account_name,OpeningValue,DrValue,CrValue,ClosingValue
+1111,Tiền Việt Nam,0,0,0,0
+11211,Tiền gửi không kỳ hạn Việt Nam đồng tại NHCT Việt Nam CN TP Vinh,89989666,22099047932,21535069552,653968046
+11212,Tiền gửi không kỳ hạn Việt Nam tại đồng tại NHNT Việt Nam CN Vinh,3120368477,65278529757,62924411923,5474486311
+1122,Tiền gửi ngoại tệ không kỳ hạn USD,17880319199,14466239307,25565937040,6780621466
+12811,Tiền gửi có kỳ hạn trên 3 tháng,0,7000000000,0,7000000000
+13111,Phải thu của khách hàng HĐ SXKD Cửa Lò,2796962870,3717376061,3871600292,2642738639
+13112,Khách hàng trả tiền trước ngắn hạn - HĐ SXKD - VND CL,-304341876,5642197480,5395209896,-57354292
+13121,Phải thu khách hàng Bến thủy HĐ SXKD - VND,915213745,2942865008,2418147682,1439931071
+13122,Khách hàng trả tiền trước ngắn hạn - HĐ SXKD - VND BT,0,292912810,292912810,0
+13131,Phải thu của khách hàng Văn phòng (VND),23601836154,41259570241,43015618321,21845788074
+13132,Phải thu của khách hàng Văn phòng (USD),9167824935,9792153661,14665308516,4294670080
+13133,Khách hàng trả tiền trước ngắn hạn - HĐ SXKD - VND VP,-153654666,5418080639,5199121788,65304185
+13134,Khách hàng trả tiền trước ngắn hạn - HĐSXKD - USD VP,-145888232,145888232,0,0
+1331,"Thuế GTGT được khấu trừ của hàng hóa, dịch vụ",0,2209384575,2209384575,0
+1381,Tài sản thiếu chờ xử lý,350029851,0,0,350029851
+1382,Phải thu lãi tiền gửi ngân hàng,0,0,0,0
+1384,"Phải thu Cổ tức, Lợi nhuận được chia",0,1800000000,1800000000,0
+13888,Phải thu khác,508486389,22986181,466509348,64963222
+141,Tạm ứng,278724824,1535000000,1498192338,315532486
+1521,Nguyên vật liệu chính,2442514725,4285707525,3972219577,2756002673
+1531,"Công cụ, dụng cụ",357825292,299895000,260675524,397044768
+1541,"Chi phí sản xuất, kinh doanh dở dang-Cửa Lò",0,71749717820,47354888496,24394829324
+1542,"Chi phí sản xuất, kinh doanh dở dang-Bến Thủy",0,783194974,2401462447,-1618267473
+1561,Giá mua hàng hóa,0,5555556,5555556,0
+2111,"Nhà cửa, vật kiến trúc",353032472186,0,0,353032472186
+2112,"Máy móc, thiết bị truyền dẫn",16237845130,1916250000,0,18154095130
+2113,"Phương tiện vận tải, thiết bị",340346173867,0,4027272726,336318901141
+2114,"Thiết bị, dụng cụ quản lý",1311612778,610353536,0,1921966314
+2118,TSCĐ khác,18699582010,620370370,0,19319952380
+2135,Chương trình phần mềm,2625862000,0,0,2625862000
+21411,"Hao mòn Nhà cửa,vật kiến trúc",-289859814894,4027272726,1733419522,-287565961690
+21412,"Hao mòn Máy móc,thiết bị động lực",-14365559527,0,73601280,-14439160807
+21413,"Hao mòn Phương tiện vận tải, xếp dỡ",-183599792867,0,3996523826,-187596316693
+21414,"Hao mòn Thiết bị,dụng cụ quản lý",-1012126490,0,15558980,-1027685470
+21418,Hao mòn TSCĐ khác,-18200291996,0,101740118,-18302032114
+21435,Hao mòn chương trình phần mềm,-691845871,0,74333334,-766179205
+222,"Đầu tư vào công ty liên doanh, liên kết",4860000000,0,0,4860000000
+22933,Dự phòng phải thu khách hàng ngắn hạn - theo đối tượng,-1402447321,0,0,-1402447321
+22935,Dự phòng cho các khoản phải thu khác - ngắn hạn,-350029851,0,0,-350029851
+24111,Mua sắm TSCĐ BPQL,400000000,601000000,0,1001000000
+24112,Mua sắm TSCĐ XNXD Cửa lò,0,0,0,0
+24122,XDCB XNXD Cửa lò,277500000,417168667,0,694668667
+24123,XDCB XNXD Bến Thủy,46296296,0,0,46296296
+24132,"Sữa chữa, bảo dưỡng định kỳ TSCĐ XN Cửa lò",375518519,604863370,0,980381889
+24133,"Sữa chữa, bảo dưỡng định kỳ TSCĐ Bến thủy",95370370,1863519163,0,1958889533
+242111,Chi phí chờ phân bổ Ngắn hạn Cửa lò - Công cụ dụng cụ,355555554,0,136111112,219444442
+242113,Chi phí chờ phân bổ Ngắn hạn Cửa lò - Chi phí sữa chữa,650632543,205205200,209632686,646205057
+242117,Chi phí chờ phân bổ Ngắn hạn Cửa lò - Chi phí đăng kiểm + phí đường bộ,0,2777273,0,2777273
+242121,Chi phí chờ phân bổ Ngắn hạn Bến Thủy - Công cụ dụng cụ,15277777,0,3055556,12222221
+242123,Chi phí chờ phân bổ Ngắn hạn Bến Thủy - Sữa chữa,65557871,0,26223148,39334723
+242141,Chi phí chờ phân bổ Ngắn hạn Văn phòng - Công cụ dụng cụ,108564820,0,28362652,80202168
+242211,Chi phí chờ phân bổ dài hạn Cửa lò - Công cụ dụng cụ,561983804,0,374575092,187408712
+242212,Chi phí chờ phân bổ dài hạn Cửa lò - Sữa chữa,13614691513,0,1332774513,12281917000
+242218,Chi phí chờ phân bổ dài hạn Cửa lò - Các khoản khác,153357976,0,18042114,135315862
+242222,Chi phí chờ phân bổ dài XNXD Bến Thủy - Sữa chữa,743780668,601692593,140774080,1204699181
+242228,Chi phí chờ phân bổ dài hạn - các khoản khác Bến thủy,54629676,0,6427022,48202654
+242241,Chi phí chờ phân bổ dài hạn Văn phòng - Công cụ dụng cụ,4270827,0,1708334,2562493
+242242,Chi phí chờ phân bổ dài hạn Văn phòng - Sữa chữa,935279403,0,110032870,825246533
+3311,Phải trả cho người bán cung cấp dịch vụ SX,2759890543,15325087873,16725947941,4160750611
+3312,Phải trả người bán về Đầu tư,1130260000,20952386283,6391283136,-13430843147
+3313,Trả trước cho người bán ngắn hạn - HD SXKD - VND,-4579591263,434500000,4712291263,-301800000
+332,"Phải trả cổ tức, lợi nhuận",13996288000,13950270000,0,46018000
+33311,Thuế GTGT đầu ra,718190529,2927575240,3848994768,1639610057
+3334,Thuế thu nhập doanh nghiệp,1516501673,0,0,1516501673
+3335,Thuế thu nhập cá nhân,500355,200525654,199273805,-751494
+3337,"Thuế nhà đất, tiền thuê đất",0,58224136,865356539,807132403
+33382,Các loại thuế khác,0,23902585,0,-23902585
+3339,"Phí, lệ phí và các khoản phải nộp khác",0,0,0,0
+3341,Phải trả công nhân viên,1860102241,2365425001,2123012932,1617690172
+3342,Quỹ lương ban điều hành,0,66040,0,-66040
+3343,Quỹ lương XN XDCL,14834829798,10686155855,10543338294,14692012237
+3344,Quỹ lương Bên thủy,1620441089,1145305960,1167848774,1642983903
+3345,Quỹ lương khen thưởng LĐSX,388808000,555048000,465800000,299560000
+3356,Chi phí dịch vụ mua ngoài,272974627,840969497,789841197,221846327
+3382,Kinh phí công đoàn,0,166105800,147314399,-18791401
+3383,Bảo hiểm xã hội,0,2972132904,2062862551,-909270353
+33883,Phải trả khác về lãi vay,16098674,392688987,392688987,16098674
+33884,"Phải trả, phải nộp khác",239525805,607242084,475181369,107465090
+34111,Các khoản đi vay ngắn hạn,0,0,0,0
+34112,Các khoản đi vay dài hạn,15050000000,1581000000,0,13469000000
+34113,Vay dài hạn đến hạn trả (VND),6324000000,1581000000,1581000000,6324000000
+3531,Quỹ khen thưởng,1465807418,43950000,0,1421857418
+3532,Quỹ phúc lợi,3939823581,573719333,0,3366104248
+3534,Quỹ thưởng người quản lý,118286,0,0,118286
+41111,Cổ phiếu phổ thông có quyền biểu quyết,215172000000,0,0,215172000000
+4131,CLTG do đánh giá lại các khoản mục tiền tệ có gốc ngoại tệ,0,0,0,0
+4141,Quỹ đầu tư phát triển,16670815915,0,0,16670815915
+4211,Lợi nhuận sau thuế chưa phân phối năm trước,907502828,0,0,907502828
+4212,Lợi nhuận sau thuế chưa phân phối năm nay,0,0,0,0
+51131,Doanh thu cung cấp dịch vụ cửa lò,0,674260600,56158957670,55484697070
+51132,Doanh thu cung cấp dịch vụ bến thủy,0,0,3604089222,3604089222
+51133,Doanh thu cung cấp dịch vụ văn phòng,0,0,200605572,200605572
+51181,Doanh thu khác Cửa Lò,0,0,5249416313,5249416313
+5152,Lãi tài khoản thanh toán,0,0,3842550,3842550
+5154,Thu lãi tiền gửi,0,0,0,0
+51563,Lãi CLTG đánh giá lại cuối kỳ - Tiền,0,0,0,0
+51564,Thu lãi bán ngoại tệ,0,0,45320185,45320185
+5158,"Cổ tức, lợi nhuận được chia",0,0,1800000000,1800000000
+62111,Chi phí nhiên liệu trực tiếp Cửa Lò,0,2630443340,2630443340,0
+62112,Chi phí nhiên liệu phân bổ Cửa Lò,0,86213856,86213856,0
+62121,Chi phí vật tư trực tiếp Cửa Lò,0,551821689,551821689,0
+62122,Chi phí vật tư phân bổ Cửa Lò,0,533539555,533539555,0
+62131,Chi phí Nhiên liệu  trực tiếp Bến Thủy,0,298652196,298652196,0
+62132,Chi phí Nhiên liệu  phân bổ Bến Thủy,0,1548941,1548941,0
+62211,Chi phí lương trực tiếp Cửa Lò,0,7532559535,7532559535,0
+62212,Chi phí KPCĐ trực tiếp Cửa Lò,0,56970978,56970978,0
+62213,"Chi phí BHXH, BHYT, BHTN trực tiếp Cửa Lò",0,612438021,612438021,0
+62221,Chi phí lương phân bổ Cửa Lò,0,1712759526,1712759526,0
+62222,Chi phí KPCĐ  phân bổ Cửa Lò,0,13149557,13149557,0
+62223,"Chi phí BHXH, BHYT, BHTN phân bổ Cửa Lò",0,141357735,141357735,0
+62231,Chi phí lương trực tiếp Bến Thủy,0,710482978,710482978,0
+62232,Chi phí KPCĐ trực tiếp Bến Thủy,0,6188255,6188255,0
+62233,"Chi phí BHXH, BNYT, BHTN trực tiếp Bến Thủy",0,66523741,66523741,0
+62241,Chi phí lương phân bổ Bến Thủy,0,36211497,36211497,0
+62242,Chi phí KPCĐ phân bổ Bến Thủy,0,295120,295120,0
+62243,"Chi phí BHXH, BHYT, BHTN phân bổ Bến Thủy",0,3172547,3172547,0
+627111,Chi phí Lương nhân viên Cửa Lò (dùng riêng),0,1299426127,1299426127,0
+627112,Chi phí KPCĐ nhân viên Cửa Lò (dùng riêng),0,9779307,9779307,0
+627113,"Chi phí BHXH , BHYT, BHTN nhân viên Cửa Lò (dùng riêng)",0,105127565,105127565,0
+627121,Chi phí Lương nhân viên Cửa lò (dùng chung),0,173393106,173393106,0
+627122,Chi phí KPCĐ nhân viên Cửa lò (dùng chung),0,1320757,1320757,0
+627123,"Chi phí BHXH, BHYT, BHTN nhân viên Cửa lò (dùng chung)",0,14198130,14198130,0
+627131,Chi phí lương  nhân viên Bến Thủy (dùng riêng),0,375499085,375499085,0
+627132,Chi phí  KPCĐ nhân viên Bến Thủy (dùng riêng),0,3351341,3351341,0
+627133,"Chi phí BHXH, BHYT, BHTN nhân viên Bến Thủy (dùng riêng)",0,36026916,36026916,0
+627141,Chi phí lương nhân viên Bến Thủy (dùng chung),0,64255214,64255214,0
+627142,Chi phí KPCĐ nhân viên Bến Thủy (dùng chung),0,580884,580884,0
+627143,"Chi phí BHXH, BHYT, BHTN nhân viên Bến Thủy (dùng chung)",0,6244496,6244496,0
+62721,Chi phí vật liệu Cửa Lò (dùng riêng),0,2033897738,2033897738,0
+62722,Chi phí vật liệu Cửa Lò (dùng chung),0,1835704400,1835704400,0
+62723,Chi phí vật liệu Bến Thủy (dùng riêng),0,36695327,36695327,0
+62724,Chi phí vật liệu Bến thủy (dùng chung),0,187589821,187589821,0
+62731,Chi phí dụng cụ sản xuất Cửa Lò (dùng riêng),0,229453703,229453703,0
+62732,Chi phí dụng cụ sản xuất Cửa Lò (dùng chung),0,988411480,988411480,0
+62733,Chi phí dụng cụ sản xuất Bến thủy (dùng riêng),0,950000,950000,0
+62734,Chi phí dụng cụ sản xuất Bến thủy (dùng chung),0,25938852,25938852,0
+62741,Chi phí khấu hao TSCĐ trực tiếp Cửa lò,0,4389370956,4389370956,0
+62742,Chi phí khấu hao TSCĐ phân bổ Cửa lò,0,1296943104,1296943104,0
+62743,Chi phí khấu hao TSCĐ trực tiếp Bến thủy,0,125711310,125711310,0
+627711,"Thuê tài sản , phương tiện tại Cửa Lò",0,10424964948,10424964948,0
+627712,Bốc xếp thuê ngoài tại Cửa Lò,0,858739870,858739870,0
+627718,Chi phí mua ngoài khác tại Cửa Lò (dùng riêng),0,560148568,560148568,0
+627722,Chi phí động lực Cửa Lò,0,592052572,592052572,0
+627723,Chi phí tiền nước Cửa Lò,0,156629230,156629230,0
+627728,Chi phí mua ngoài khác Cửa Lò (dùng chung),0,100729261,100729261,0
+627731,"Thuê tài sản , phương tiện tại Bến Thủy",0,79710280,79710280,0
+627741,Chi phí động lực Bến Thủy,0,100548365,100548365,0
+627742,Chi phí tiền nước Bến Thủy,0,248172,248172,0
+627748,Chi phí mua ngoài khác Bến Thủy (dùng chung),0,0,0,0
+627811,Ăn giữa ca tại Cửa Lò,0,72288000,72288000,0
+627818,Chi phí bằng tiền khác tại Cửa Lò (dùng riêng) khác,0,18065000,18065000,0
+627821,Tiền thuê đất tại Cửa Lò,0,245970614,245970614,0
+627822,"Chi phí hội nghị, tiếp khách cửa lò",0,232117133,232117133,0
+627828,Chi phí bằng tiền khác tại Cửa Lò (dùng chung) khác,0,429452117,429452117,0
+627829,Chi phí loại trừ khi tính thuế tndn (cửa lò),0,36405699,36405699,0
+627831,Ăn giữa ca tại Bến Thủy,0,8320000,8320000,0
+627838,Chi phí bằng tiền khác tại Bến Thủy (dùng riêng) khác,0,5740000,5740000,0
+627841,Tiền thuê đất tại Bến Thủy,0,430570849,430570849,0
+627842,"Chi phí hội nghị, tiếp khách Bến thủy",0,84035938,84035938,0
+627848,Chi phí bằng tiền khác tại Bến Thủy (dùng chung) khác,0,67757576,67757576,0
+6321,Giá vốn của dịch vụ bốc xếp - CL,0,39975843177,0,39975843177
+6322,Giá vốn của dịch vụ bốc xếp - BT,0,2762849701,0,2762849701
+6354,Lãi tiền vay,0,392688987,0,392688987
+63561,Lỗ CLTG đánh giá lại cuối kỳ - các khoản phải thu,0,0,0,0
+63564,Lỗ bán ngoại tệ,0,103181962,0,103181962
+64211,Chi phí lương nhân viên quản lý,0,2395412932,0,2395412932
+64212,Chi phí lương  BĐH,0,0,0,0
+64213,Chi phí KPCĐ,0,18959200,0,18959200
+64214,Chi phí BHXH,0,203811400,0,203811400
+64221,Chi phí nhiên liệu quản lý,0,156500573,0,156500573
+64222,Chi phí sửa chữa thường xuyên quản lý,0,178425876,0,178425876
+64231,"CPQL - Chi phí đồ dùng văn phòng - Máy tính, máy in",0,19561728,0,19561728
+64233,CPQL - Chi phí đồ dùng văn phòng-Văn phòng phẩm,0,37235000,0,37235000
+64234,"CPQL - Chi phí đồ dùng văn phòng - hành chính, vật rẻ",0,0,0,0
+64235,"CPQL - Chi phí đồ dùng văn phòng - Công cu,̣ dụng cụ",0,26946295,0,26946295
+64236,CPQL - Chi phí đồ dùng văn phòng - Chi phí khác,0,0,0,0
+6424,Chi phí khấu hao TSCĐ,0,183151690,0,183151690
+64251,"CPQL - Thuế, phí và lệ phí -Thuê đất",0,188815076,0,188815076
+64253,"CPQL - Thuế, phí và lệ phí - khác",0,32507905,0,32507905
+64261,CPQL - Chi phí dự phòng - Phải thu khó đòi,0,0,0,0
+64271,Chi phí động lực Văn phòng,0,97240260,0,97240260
+64272,Tiền nước sinh hoạt văn phòng,0,22665079,0,22665079
+64278,Chi phí dịch vụ mua ngoài khác văn phòng,0,70303263,0,70303263
+64281,"Chi phí hội nghị, tiếp khách",0,1731782527,0,1731782527
+64282,Công tác phí,0,126342775,0,126342775
+64288,Chi phí khác,0,1211915248,9450000,1202465248
+64289,Chi phí loại trừ khi tính thuế TNDN,0,18511821,0,18511821
+71181,Thu nhập bất thường khác Cửa lò,0,0,1900000,1900000
+71182,Thu nhập bất thường khác Bến thuỷ,0,0,639634000,639634000
+71183,Thu nhập bất thường khác Văn phòng,0,0,0,0
+8111,"Chi về nhượng bán, thanh lý TSCĐ",0,15238000,0,15238000
+8115,Tiền phạt chậm nộp và truy thu thuế,0,0,0,0
+81181,Chi phí bất thường khác Cửa lò,0,0,0,0
+81183,Chi phí bất thường khác văn phòng,0,0,0,0
+8211,Chi phí thuế TNDN hiện hành,0,0,0,0
+9111,Kết quả hoạt động sản xuất kinh doanh,0,0,0,0

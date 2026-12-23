@@ -1,0 +1,260 @@
+ 1. Row  32 | Code: 12810010 | Loai: TK Bắt buộc phải có
+    Name: Tiền gửi có kỳ hạn ngắn hạn (gốc <= 3 tháng - Tương đương tiền)
+    Comment: Trùng
+    Note: TK Bắt buộc phải có của Tập đoàn Hòa Phát
+
+ 2. Row  33 | Code: 12810011 | Loai: TK Chuẩn TT99
+    Name: Tiền gửi có kỳ hạn gốc <= 3 tháng (VND)
+    Comment: Nếu không có Thuyết minh nào cần thì không cần tách theo từng ngoại tệ
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+ 3. Row  34 | Code: 12810012 | Loai: TK Chuẩn TT99
+    Name: Tiền gửi có kỳ hạn gốc trên 3 tháng, và kỳ hạn còn lại <= 12 tháng (VND)
+    Comment: Nếu không có Thuyết minh nào cần thì không cần tách theo từng ngoại tệ
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+ 4. Row  35 | Code: 12810013 | Loai: TK Chuẩn TT99
+    Name: Tiền gửi có kỳ hạn còn lại > 12 tháng (VND)
+    Comment: Nếu không có Thuyết minh nào cần thì không cần tách theo từng ngoại tệ
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+ 5. Row  36 | Code: 12810020 | Loai: TK Bắt buộc phải có
+    Name: Tiền gửi có kỳ hạn ngắn hạn (gốc > 3 tháng, kỳ hạn còn lại <= 12 tháng)
+    Comment: Trùng
+    Note: TK Bắt buộc phải có của Tập đoàn Hòa Phát
+
+ 6. Row  37 | Code: 12810021 | Loai: TK Chuẩn TT99
+    Name: Tiền gửi có kỳ hạn gốc <= 3 tháng (USD)
+    Comment: Nếu không có Thuyết minh nào cần thì không cần TK USD, bỏ đi
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+ 7. Row  38 | Code: 12810022 | Loai: TK Chuẩn TT99
+    Name: Tiền gửi có kỳ hạn gốc trên 3 tháng, và kỳ hạn còn lại <= 12 tháng (USD)
+    Comment: Nếu không có Thuyết minh nào cần thì không cần TK USD, bỏ đi
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+ 8. Row  39 | Code: 12810023 | Loai: TK Chuẩn TT99
+    Name: Tiền gửi có kỳ hạn còn lại > 12 tháng (USD)
+    Comment: Nếu không có Thuyết minh nào cần thì không cần TK USD, bỏ đi
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+ 9. Row  40 | Code: 12810030 | Loai: TK Bắt buộc phải có
+    Name: Tiền gửi có kỳ hạn dài hạn (kỳ hạn còn lại > 12 tháng)
+    Comment: Trùng
+    Note: TK Bắt buộc phải có của Tập đoàn Hòa Phát
+
+10. Row  41 | Code: 12820010 | Loai: TK Phải chi tiết
+    Name: Trái phiếu có kỳ hạn còn lại dưới 12 tháng
+    Comment: Trùng
+    Note: TK Phải chi tiết trên PMKT đơn vị thành viên (Bổ sung từ Sheet Phải chi tiết)
+
+11. Row  44 | Code: 12820020 | Loai: TK Phải chi tiết
+    Name: Trái phiếu có kỳ hạn còn lại trên 12 tháng
+    Comment: Trùng
+    Note: TK Phải chi tiết trên PMKT đơn vị thành viên (Bổ sung từ Sheet Phải chi tiết)
+
+12. Row  45 | Code: 12830010 | Loai: TK Phải chi tiết
+    Name: Phải thu về cho vay ngắn hạn (kỳ hạn còn lại <= 12 tháng)
+    Comment: Trùng
+    Note: TK Phải chi tiết trên PMKT đơn vị thành viên (Bổ sung từ Sheet Phải chi tiết)
+
+13. Row  48 | Code: 12830020 | Loai: TK Phải chi tiết
+    Name: Phải thu về cho vay dài hạn (kỳ hạn còn lại > 12 tháng)
+    Comment: Trùng
+    Note: TK Phải chi tiết trên PMKT đơn vị thành viên (Bổ sung từ Sheet Phải chi tiết)
+
+14. Row  54 | Code: 12840020 | Loai: TK Bắt buộc phải có
+    Name: Dự thu lãi tiền gửi ngắn hạn (kỳ hạn còn lại <= 12 tháng)
+    Comment: Trùng với TK 12840011, 12840012
+    Note: TK Bắt buộc phải có của Tập đoàn Hòa Phát (Bổ sung từ Sheet Bắt buộc)
+
+15. Row  55 | Code: 12840030 | Loai: TK Bắt buộc phải có
+    Name: Dự thu lãi tiền gửi dài hạn (kỳ hạn còn lại > 12 tháng)
+    Comment: Trùng với TK 12840014
+    Note: TK Bắt buộc phải có của Tập đoàn Hòa Phát (Bổ sung từ Sheet Bắt buộc)
+
+16. Row  56 | Code: 12880011 | Loai: TK Phải chi tiết
+    Name: Đầu tư ngắn hạn khác có kỳ hạn gốc không quá 3 tháng
+    Comment: Không cần thiết tách kỳ hạn chi tiết, chỉ cần ngắn hạn và dài hạn là được, bổ sung thêm các tài khoản tương ứng cho phần Đầu tư nắm giữ đến ngày đáo hạn - Các khoản đầu tư khác
+    Note: TK Phải chi tiết trên PMKT đơn vị thành viên
+
+17. Row  57 | Code: 12880012 | Loai: TK Phải chi tiết
+    Name: Đầu tư ngắn hạn khác (kỳ hạn còn lại <= 12 tháng)
+    Comment: Không cần thiết tách kỳ hạn chi tiết, chỉ cần ngắn hạn và dài hạn là được, bổ sung thêm các tài khoản tương ứng cho phần Đầu tư nắm giữ đến ngày đáo hạn - Các khoản đầu tư khác
+    Note: TK Phải chi tiết trên PMKT đơn vị thành viên
+
+18. Row  58 | Code: 12880013 | Loai: TK Phải chi tiết
+    Name: Đầu tư dài hạn khác (kỳ hạn còn lại > 12 tháng)
+    Comment: Không cần thiết tách kỳ hạn chi tiết, chỉ cần ngắn hạn và dài hạn là được, bổ sung thêm các tài khoản tương ứng cho phần Đầu tư nắm giữ đến ngày đáo hạn - Các khoản đầu tư khác
+    Note: TK Phải chi tiết trên PMKT đơn vị thành viên
+
+19. Row  73 | Code: 13120010 | Loai: TK Bắt buộc phải có
+    Name: Người mua trả tiền trước ngắn hạn
+    Comment: Trùng
+    Note: TK Bắt buộc phải có của Tập đoàn Hòa Phát
+
+20. Row  76 | Code: 13120020 | Loai: TK Bắt buộc phải có
+    Name: Người mua trả tiền trước dài hạn (kỳ hạn còn lại > 12 tháng)
+    Comment: Trùng
+    Note: TK Bắt buộc phải có của Tập đoàn Hòa Phát
+
+21. Row  81 | Code: 13310030 | Loai: TK Phải chi tiết
+    Name: Thuế GTGT được khấu trừ của TSCĐ
+    Comment: Trùng với TK 13320010
+    Note: TK Phải chi tiết trên PMKT đơn vị thành viên (Bổ sung từ Sheet Phải chi tiết)
+
+22. Row 112 | Code: 13830011 | Loai: TK Chuẩn TT99
+    Name: Phải thu ngắn hạn khác - Dự thu lãi tiền gửi gốc <= 3 tháng (VND)
+    Comment: 128 có TK này rồi? Loại các TK này ra
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+23. Row 113 | Code: 13830012 | Loai: TK Chuẩn TT99
+    Name: Phải thu ngắn hạn khác - Dự thu lãi tiền gửi gốc > 3 tháng, kỳ hạn còn lại <= 12 tháng (VND)
+    Comment: 128 có TK này rồi? Loại các TK này ra
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+24. Row 114 | Code: 13830013 | Loai: TK Chuẩn TT99
+    Name: Phải thu dài hạn khác - Dự thu lãi tiền gửi kỳ hạn còn lại > 12 tháng (VND)
+    Comment: 128 có TK này rồi? Loại các TK này ra
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+25. Row 115 | Code: 13830014 | Loai: TK Chuẩn TT99
+    Name: Phải thu ngắn hạn khác - Dự thu lãi tiền gửi không kỳ hạn
+    Comment: 128 có TK này rồi? Loại các TK này ra
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+26. Row 116 | Code: 13830021 | Loai: TK Chuẩn TT99
+    Name: Phải thu lãi tiền gửi ngân hàng - dài hạn
+    Comment: Trùng
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+27. Row 123 | Code: 13880013 | Loai: TK Chuẩn TT99
+    Name: Phải thu ngắn hạn về lãi tiền gửi, tiền cho vay
+    Comment: Trùng
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+28. Row 124 | Code: 13880014 | Loai: TK Chuẩn TT99
+    Name: Phải thu dài hạn về lãi tiền gửi, tiền cho vay
+    Comment: Trùng
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+29. Row 132 | Code: 13880090 | Loai: TK Thuyết minh
+    Name: Phải thu ngắn hạn khác (chuẩn TT99)
+    Comment: Trùng
+    Note: Phải thu khác ngắn hạn theo chuẩn TT99 phục vụ Thuyết minh BS-TM03
+
+30. Row 138 | Code: 14110010 | Loai: TK Phải chi tiết
+    Name: Tạm ứng phục vụ sản xuất kinh doanh - ngắn hạn
+    Comment: Trùng với TK 14111001
+    Note: TK Phải chi tiết trên PMKT đơn vị thành viên (Bổ sung từ Sheet Phải chi tiết)
+
+31. Row 139 | Code: 14110020 | Loai: TK Phải chi tiết
+    Name: Tạm ứng phục vụ sản xuất kinh doanh - dài hạn
+    Comment: Trùng với TK 14111020
+    Note: TK Phải chi tiết trên PMKT đơn vị thành viên (Bổ sung từ Sheet Phải chi tiết)
+
+32. Row 142 | Code: 14410010 | Loai: TK Chuẩn TT99
+    Name: Cầm cố, ký quỹ, ký cược ngắn hạn
+    Comment: Trùng, có TK 244 rồi
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+33. Row 172 | Code: 15422001 | Loai: TK Chuẩn TT99
+    Name: CPSXKD DD dài hạn - Chi phí Nguyên vật liệu
+    Comment: 154 dài hạn k cần nhiều Tk như ngắn hạn à?
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+34. Row 237 | Code: 21450010 | Loai: TK Đặc thù của HPG
+    Name: Hao mòn tài sản sinh học (Mô hình giá gốc)
+    Comment: Trùng với TK 21512201
+    Note: Khối Nông nghiệp: Khấu hao đàn giống theo TT99
+
+35. Row 272 | Code: 22930110 | Loai: TK Bắt buộc phải có
+    Name: Dự phòng phải thu khách hàng ngắn hạn
+    Comment: Trùng TK trên
+    Note: TK Bắt buộc phải có của Tập đoàn Hòa Phát (Bổ sung từ Sheet Bắt buộc)
+
+36. Row 273 | Code: 22930210 | Loai: TK Bắt buộc phải có
+    Name: Dự phòng phải thu khách hàng dài hạn
+    Comment: Trùng TK trên
+    Note: TK Bắt buộc phải có của Tập đoàn Hòa Phát
+
+37. Row 278 | Code: 22930810 | Loai: TK Chuẩn TT99
+    Name: Dự phòng lãi cho vay ngắn hạn
+    Comment: Thiếu dự phòng lãi cho vay dài hạn
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+38. Row 279 | Code: 22931121 | Loai: TK Bắt buộc phải có
+    Name: Dự phòng phải thu về cho vay ngắn hạn
+    Comment: Trùng 22930310
+    Note: TK Bắt buộc phải có của Tập đoàn Hòa Phát (Bổ sung từ Sheet Bắt buộc)
+
+39. Row 322 | Code: 31110010 | Loai: TK Chuẩn TT99
+    Name: Vay ngắn hạn VND
+    Comment: Trùng với loạt TK 341 rồi mà, bỏ cái này đi
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+40. Row 323 | Code: 31120010 | Loai: TK Chuẩn TT99
+    Name: Vay ngắn hạn - Ngoại tệ
+    Comment: Trùng với loạt TK 341 rồi mà, bỏ cái này đi
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+41. Row 324 | Code: 31510010 | Loai: TK Chuẩn TT99
+    Name: Vay dài hạn đến hạn trả VND
+    Comment: Trùng với loạt TK 341 rồi mà, bỏ cái này đi
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+42. Row 325 | Code: 31510020 | Loai: TK Chuẩn TT99
+    Name: Vay dài hạn đến hạn trả - Ngoại tệ
+    Comment: Trùng với loạt TK 341 rồi mà, bỏ cái này đi
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+43. Row 529 | Code: 51130011 | Loai: TK Chuẩn TT99
+    Name: Doanh thu dịch vụ vận tải biển
+    Comment: Có Tài khoản nào của các đơn vị thành viên HPG dùng đến TK này không? Nếu có thì để vào phần Ghi chú và phân loại TK Đặc thù của HPG
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+44. Row 530 | Code: 51130012 | Loai: TK Chuẩn TT99
+    Name: Doanh thu dịch vụ khai thác cảng biển
+    Comment: Có Tài khoản nào của các đơn vị thành viên HPG dùng đến TK này không? Nếu có thì để vào phần Ghi chú và phân loại TK Đặc thù của HPG
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+45. Row 531 | Code: 51130013 | Loai: TK Chuẩn TT99
+    Name: Doanh thu dịch vụ logistics
+    Comment: Có Tài khoản nào của các đơn vị thành viên HPG dùng đến TK này không? Nếu có thì để vào phần Ghi chú và phân loại TK Đặc thù của HPG
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+46. Row 580 | Code: 52130002 | Loai: TK Chuẩn TT99
+    Name: Hàng bán bị trả lại: Doanh thu bán thành phẩm
+    Comment: Có Tài khoản nào của các đơn vị thành viên HPG dùng đến TK này không? Nếu có thì để vào phần Ghi chú và phân loại TK Đặc thù của HPG
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+47. Row 581 | Code: 52130003 | Loai: TK Chuẩn TT99
+    Name: Hàng bán bị trả lại: Doanh thu dịch vụ vận tải biển
+    Comment: Có Tài khoản nào của các đơn vị thành viên HPG dùng đến TK này không? Nếu có thì để vào phần Ghi chú và phân loại TK Đặc thù của HPG
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+48. Row 582 | Code: 52130004 | Loai: TK Chuẩn TT99
+    Name: Hàng bán bị trả lại: Doanh thu dịch vụ khai thác cảng biển
+    Comment: Có Tài khoản nào của các đơn vị thành viên HPG dùng đến TK này không? Nếu có thì để vào phần Ghi chú và phân loại TK Đặc thù của HPG
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+49. Row 656 | Code: 63230011 | Loai: TK Chuẩn TT99
+    Name: Giá vốn dịch vụ vận tải biển
+    Comment: Có Tài khoản nào của các đơn vị thành viên HPG dùng đến TK này không? Nếu có thì để vào phần Ghi chú và phân loại TK Đặc thù của HPG
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+50. Row 657 | Code: 63230012 | Loai: TK Chuẩn TT99
+    Name: Giá vốn dịch vụ khai thác cảng biển
+    Comment: Có Tài khoản nào của các đơn vị thành viên HPG dùng đến TK này không? Nếu có thì để vào phần Ghi chú và phân loại TK Đặc thù của HPG
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+51. Row 658 | Code: 63230013 | Loai: TK Chuẩn TT99
+    Name: Giá vốn dịch vụ logistics
+    Comment: Có Tài khoản nào của các đơn vị thành viên HPG dùng đến TK này không? Nếu có thì để vào phần Ghi chú và phân loại TK Đặc thù của HPG
+    Note: Chuẩn mực kế toán TT99/2025/TT-BTC
+
+52. Row 663 | Code: 63230030 | Loai: TK Đặc thù của HPG
+    Name: Giá vốn dịch vụ cảng biển, bốc dỡ và lưu bãi
+    Comment: Có Tài khoản nào của các đơn vị thành viên HPG dùng đến TK này không? Nếu có thì để vào phần Ghi chú và phân loại TK Đặc thù của HPG
+    Note: Khối Cảng: Giá vốn dịch vụ khai thác cảng Dung Quất
+
